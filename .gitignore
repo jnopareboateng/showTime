@@ -18,3 +18,5 @@ test-results/
 
 # OS/editor noise
 .DS_Store
+clever-*.md
+showtime-current.*
