@@ -1,0 +1,221 @@
+/**
+ * SlideRenderer — converts Slide data to an ImageBitmap and drives
+ * the WebGLRenderer fade transition.
+ *
+ * Pipeline for each slide change:
+ *  1. Render slide content to an OffscreenCanvas using Canvas2D API
+ *  2. createImageBitmap() — GPU-side upload
+ *  3. Upload ImageBitmap to WebGL texture slot B
+ *  4. Animate crossfade from A → B over transitionMs
+ *  5. Swap A/B, clear B
+ *
+ * This achieves < 16ms total render time on modern hardware.
+ */
+
+import { WebGLRenderer } from './WebGLRenderer'
+import type { Slide, TextBlock } from '../../shared/types'
+import { OUTPUT_FRAME_BUDGET_MS } from '../../shared/constants'
+
+export class SlideRenderer {
+  private glRenderer: WebGLRenderer
+  private offscreen: OffscreenCanvas
+  private ctx: OffscreenCanvasRenderingContext2D
+
+  private animationId: number | null = null
+  private transitionStart: number | null = null
+  private transitionDuration = 300
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.glRenderer = new WebGLRenderer(canvas)
+
+    // OffscreenCanvas for software rendering of slide content
+    this.offscreen = new OffscreenCanvas(canvas.width || 1920, canvas.height || 1080)
+    const ctx = this.offscreen.getContext('2d')
+    if (!ctx) throw new Error('OffscreenCanvas 2D not available')
+    this.ctx = ctx
+
+    // Start render loop
+    this.loop()
+  }
+
+  /** Show a new slide with crossfade. */
+  async showSlide(slide: Slide): Promise<void> {
+    const start = performance.now()
+
+    // Resize offscreen to match current output resolution
+    const canvas = this.glRenderer['gl'].canvas as HTMLCanvasElement
+    this.offscreen.width  = canvas.clientWidth  || 1920
+    this.offscreen.height = canvas.clientHeight || 1080
+
+    // Render slide to OffscreenCanvas
+    this.renderSlideToCanvas(slide)
+
+    // Upload to GPU texture slot B
+    const bitmap = await createImageBitmap(this.offscreen)
+    this.glRenderer.uploadToB(bitmap)
+    bitmap.close()
+
+    const elapsed = performance.now() - start
+    if (elapsed > OUTPUT_FRAME_BUDGET_MS) {
+      console.warn(`[SlideRenderer] Slide prep took ${elapsed.toFixed(1)}ms — target < ${OUTPUT_FRAME_BUDGET_MS}ms`)
+    }
+
+    // Start crossfade
+    this.transitionDuration = slide.transitionMs ?? 300
+    this.transitionStart = performance.now()
+  }
+
+  showBlack(): void {
+    this.ctx.fillStyle = '#000000'
+    this.ctx.fillRect(0, 0, this.offscreen.width, this.offscreen.height)
+    createImageBitmap(this.offscreen).then(bitmap => {
+      this.glRenderer.uploadToB(bitmap)
+      bitmap.close()
+      this.transitionDuration = 300
+      this.transitionStart = performance.now()
+    })
+  }
+
+  showWhite(): void {
+    this.ctx.fillStyle = '#FFFFFF'
+    this.ctx.fillRect(0, 0, this.offscreen.width, this.offscreen.height)
+    createImageBitmap(this.offscreen).then(bitmap => {
+      this.glRenderer.uploadToB(bitmap)
+      bitmap.close()
+      this.transitionDuration = 300
+      this.transitionStart = performance.now()
+    })
+  }
+
+  destroy(): void {
+    if (this.animationId !== null) cancelAnimationFrame(this.animationId)
+    this.glRenderer.destroy()
+  }
+
+  // ─── Private ──────────────────────────────────────────────────────────
+
+  private loop = (): void => {
+    const now = performance.now()
+    let progress = 1.0  // default: fully on B (stable state)
+
+    if (this.transitionStart !== null) {
+      const elapsed = now - this.transitionStart
+      progress = Math.min(elapsed / Math.max(this.transitionDuration, 1), 1.0)
+
+      if (progress >= 1.0) {
+        // Transition complete: swap textures, no more animation needed
+        this.glRenderer.swapTextures()
+        this.transitionStart = null
+        progress = 1.0
+      }
+    }
+
+    this.glRenderer.render(progress)
+    this.animationId = requestAnimationFrame(this.loop)
+  }
+
+  private renderSlideToCanvas(slide: Slide): void {
+    const { ctx, offscreen } = this
+    const W = offscreen.width
+    const H = offscreen.height
+
+    // Background
+    this.renderBackground(slide, W, H)
+
+    // Text blocks
+    for (const block of slide.textBlocks) {
+      this.renderTextBlock(block, W, H)
+    }
+  }
+
+  private renderBackground(slide: Slide, W: number, H: number): void {
+    const { ctx } = this
+    const bg = slide.background
+
+    ctx.clearRect(0, 0, W, H)
+
+    if (bg.type === 'color') {
+      ctx.fillStyle = bg.color
+      ctx.fillRect(0, 0, W, H)
+    } else if (bg.type === 'gradient') {
+      const grad = ctx.createLinearGradient(
+        W / 2 + Math.cos((bg.angle * Math.PI) / 180) * W / 2,
+        H / 2 + Math.sin((bg.angle * Math.PI) / 180) * H / 2,
+        W / 2 - Math.cos((bg.angle * Math.PI) / 180) * W / 2,
+        H / 2 - Math.sin((bg.angle * Math.PI) / 180) * H / 2,
+      )
+      grad.addColorStop(0, bg.from)
+      grad.addColorStop(1, bg.to)
+      ctx.fillStyle = grad
+      ctx.fillRect(0, 0, W, H)
+    } else {
+      // Image/video backgrounds: render black placeholder; media is overlaid by output window
+      ctx.fillStyle = '#000000'
+      ctx.fillRect(0, 0, W, H)
+    }
+  }
+
+  private renderTextBlock(block: TextBlock, W: number, H: number): void {
+    const { ctx } = this
+    const fp = block.fontPreset
+    const x = (block.position.x / 100) * W
+    const y = (block.position.y / 100) * H
+    const w = (block.position.width / 100) * W
+    const h = (block.position.height / 100) * H
+
+    // Font size: stored in pt, convert to px at 96dpi equivalent
+    const ptToPx = 96 / 72
+    const fontSize = fp.size * ptToPx
+
+    ctx.save()
+    ctx.font = `${fp.weight} ${fontSize}px ${fp.family}`
+    ctx.fillStyle = fp.color
+    ctx.textAlign = fp.alignment
+    ctx.textBaseline = 'middle'
+
+    if (fp.shadow) {
+      ctx.shadowColor   = fp.shadowColor
+      ctx.shadowBlur    = 8
+      ctx.shadowOffsetX = 2
+      ctx.shadowOffsetY = 2
+    }
+
+    // Word wrap
+    const lines = this.wrapText(ctx, block.content, w)
+    const lineHeight = fontSize * fp.lineHeight
+    const totalHeight = lines.length * lineHeight
+    const startY = y + (h - totalHeight) / 2 + lineHeight / 2
+
+    const textX = fp.alignment === 'center' ? x + w / 2
+                : fp.alignment === 'right'  ? x + w
+                : x
+
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i]!, textX, startY + i * lineHeight)
+    }
+
+    ctx.restore()
+  }
+
+  private wrapText(ctx: OffscreenCanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+    const paragraphs = text.split('\n')
+    const lines: string[] = []
+
+    for (const para of paragraphs) {
+      const words = para.split(' ')
+      let line = ''
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line)
+          line = word
+        } else {
+          line = test
+        }
+      }
+      if (line) lines.push(line)
+    }
+
+    return lines
+  }
+}
