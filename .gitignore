@@ -1,0 +1,20 @@
+node_modules/
+package-lock.json
+dist/
+build/
+out/
+
+# Local assistant/tooling state
+.claude/
+.playwright*
+.playwright-mcp/
+
+# Build caches
+*.tsbuildinfo
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# OS/editor noise
+.DS_Store
