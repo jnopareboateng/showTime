@@ -1,12 +1,21 @@
 #!/usr/bin/env python
 import argparse
 import asyncio
+import contextlib
+import io
 import json
+import os
 import re
 import sys
 from urllib.parse import quote_plus
 
 from crawl4ai import AsyncWebCrawler
+
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
 
 
 def to_plain_text(markdown: str) -> str:
@@ -20,8 +29,10 @@ def to_plain_text(markdown: str) -> str:
 
 async def do_search(query: str) -> dict:
     url = f"https://duckduckgo.com/html/?q={quote_plus(query + ' lyrics')}"
-    async with AsyncWebCrawler() as crawler:
-      result = await crawler.arun(url=url)
+    sink = io.StringIO()
+    with contextlib.redirect_stdout(sink), contextlib.redirect_stderr(sink):
+        async with AsyncWebCrawler(verbose=False) as crawler:
+            result = await crawler.arun(url=url)
     if not result or not result.success:
         return {"ok": False, "candidates": [], "error": "Search crawl failed"}
 
@@ -56,8 +67,10 @@ async def do_search(query: str) -> dict:
 
 
 async def do_fetch(url: str, title: str) -> dict:
-    async with AsyncWebCrawler() as crawler:
-        result = await crawler.arun(url=url)
+    sink = io.StringIO()
+    with contextlib.redirect_stdout(sink), contextlib.redirect_stderr(sink):
+        async with AsyncWebCrawler(verbose=False) as crawler:
+            result = await crawler.arun(url=url)
     if not result or not result.success:
         return {"ok": False, "draft": None, "error": "Page crawl failed"}
 
@@ -101,10 +114,13 @@ async def main() -> int:
     fetch.add_argument("--title", default="")
 
     args = parser.parse_args()
-    if args.command == "search":
-        payload = await do_search(args.query.strip())
-    else:
-        payload = await do_fetch(args.url.strip(), args.title.strip())
+    try:
+        if args.command == "search":
+            payload = await do_search(args.query.strip())
+        else:
+            payload = await do_fetch(args.url.strip(), args.title.strip())
+    except Exception as exc:
+        payload = {"ok": False, "candidates": [], "draft": None, "error": str(exc)}
 
     sys.stdout.write(json.dumps(payload))
     return 0

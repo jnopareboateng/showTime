@@ -25,6 +25,11 @@ function runRunner(args: string[]): Promise<string> {
     const child = spawn(python, [script, ...args], {
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
+      env: {
+        ...process.env,
+        PYTHONUTF8: '1',
+        PYTHONIOENCODING: 'utf-8',
+      },
     })
 
     let stdout = ''
