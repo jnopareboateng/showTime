@@ -1,0 +1,87 @@
+/**
+ * Slide factory — converts structured data (Bible passages, song sections)
+ * into Slide objects ready for the output renderer.
+ *
+ * Keeps theme application logic centralised.
+ */
+
+import type { Slide, Theme, BiblePassage, FontPreset, Background } from '@shared/types'
+
+const DEFAULT_BACKGROUND: Background = {
+  type: 'color',
+  color: '#000000',
+}
+
+const DEFAULT_BODY_FONT: FontPreset = {
+  id: 'default-body',
+  name: 'Default Body',
+  family: 'Open Sans, Arial, sans-serif',
+  size: 72,
+  weight: 400,
+  color: '#FFFFFF',
+  shadow: true,
+  shadowColor: '#00000088',
+  lineHeight: 1.3,
+  letterSpacing: 0,
+  alignment: 'center',
+}
+
+const DEFAULT_TITLE_FONT: FontPreset = {
+  id: 'default-title',
+  name: 'Default Title',
+  family: 'Montserrat, Arial Bold, sans-serif',
+  size: 40,
+  weight: 700,
+  color: '#DDDDDD',
+  shadow: true,
+  shadowColor: '#00000066',
+  lineHeight: 1.2,
+  letterSpacing: 0,
+  alignment: 'center',
+}
+
+export function createVerseSlides(
+  passage: BiblePassage,
+  theme?: Theme | null,
+): Slide[] {
+  const bg = theme?.background ?? DEFAULT_BACKGROUND
+  const bodyFont = theme?.bodyFont ?? DEFAULT_BODY_FONT
+  const titleFont = theme?.titleFont ?? DEFAULT_TITLE_FONT
+
+  return passage.verses.map(verse => {
+    const reference = `${verse.book} ${verse.chapter}:${verse.verse} (${verse.translation})`
+
+    const slide: Slide = {
+      id: `verse-${verse.bookId}-${verse.chapter}-${verse.verse}-${verse.translation}`,
+      background: bg,
+      textBlocks: [
+        {
+          content: verse.text,
+          fontPreset: bodyFont,
+          position: { x: 5, y: 15, width: 90, height: 70 },
+        },
+        {
+          content: reference,
+          fontPreset: { ...titleFont, size: 28, weight: 400 },
+          position: { x: 5, y: 87, width: 90, height: 10 },
+        },
+      ],
+      notes: '',
+      transition: 'fade',
+      transitionMs: 300,
+    }
+    return slide
+  })
+}
+
+/** Empty black slide — used for blackout and initial state. */
+export function createBlankSlide(color = '#000000'): Slide {
+  return {
+    id: `blank-${color}`,
+    background: { type: 'color', color },
+    textBlocks: [],
+    notes: '',
+    transition: 'none',
+    transitionMs: 0,
+  }
+}

@@ -1,0 +1,74 @@
+import { app, BrowserWindow } from 'electron'
+import { initDb, closeDb } from './db/index'
+import { createOperatorWindow, destroyOperatorWindow } from './windows/operator-window'
+import { destroyAllOutputWindows } from './windows/output-window'
+import { registerBibleHandlers } from './ipc/bible-handlers'
+import { registerDisplayHandlers } from './ipc/display-handlers'
+import { registerPlaylistHandlers } from './ipc/playlist-handlers'
+import { registerSettingsHandlers } from './ipc/settings-handlers'
+
+// Prevent GPU acceleration issues — keep explicit for now, revisit in perf pass
+app.commandLine.appendSwitch('enable-gpu-rasterization')
+app.commandLine.appendSwitch('ignore-gpu-blacklist')
+
+// Single instance lock — prevent two ShowTime processes competing for DB
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+  process.exit(0)
+}
+
+app.on('second-instance', () => {
+  // Focus existing window if user tries to open a second instance
+  const wins = BrowserWindow.getAllWindows()
+  const main = wins.find(w => !w.isDestroyed())
+  if (main) {
+    if (main.isMinimized()) main.restore()
+    main.focus()
+  }
+})
+
+app.whenReady().then(() => {
+  // Set app user model id for Windows (ignored on other platforms)
+  if (process.platform === 'win32') {
+    app.setAppUserModelId('com.showtime.app')
+  }
+
+  // Initialise database (creates schema on first launch)
+  initDb()
+
+  // Register all IPC handlers before creating windows
+  registerBibleHandlers()
+  registerDisplayHandlers()
+  registerPlaylistHandlers()
+  registerSettingsHandlers()
+
+  // Create main operator window
+  createOperatorWindow()
+
+  // Open DevTools on F12 in development
+  if (!app.isPackaged) {
+    app.on('browser-window-created', (_, window) => {
+      window.webContents.on('before-input-event', (_, input) => {
+        if (input.key === 'F12') window.webContents.openDevTools()
+      })
+    })
+  }
+})
+
+app.on('window-all-closed', () => {
+  // On macOS keep process alive until explicit quit
+  if (process.platform !== 'darwin') app.quit()
+})
+
+app.on('activate', () => {
+  // macOS: re-open if no windows
+  if (BrowserWindow.getAllWindows().length === 0) {
+    createOperatorWindow()
+  }
+})
+
+app.on('before-quit', () => {
+  destroyAllOutputWindows()
+  destroyOperatorWindow()
+  closeDb()
+})
