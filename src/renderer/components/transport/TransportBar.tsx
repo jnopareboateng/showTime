@@ -1,26 +1,30 @@
 import { useAppStore } from '../../stores/app-store'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useDisplayStore } from '../../stores/display-store'
+import type { DisplayInfo, OutputAssignment } from '@shared/types'
 
-const DIVIDER = (
-  <div
-    className="flex-shrink-0 self-stretch"
-    style={{ width: '1px', background: '#1e1e2c', margin: '8px 0' }}
-  />
-)
+const btn =
+  'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors select-none flex-shrink-0'
 
-/** Shared button base — broadcast deck style */
-const btnBase =
-  'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-all duration-100 select-none flex-shrink-0 min-h-btn'
+function pickBestLiveDisplay(displays: DisplayInfo[]): DisplayInfo | null {
+  if (!displays.length) return null
+  const external = displays.find(d => !d.isPrimary)
+  return external ?? displays[0] ?? null
+}
 
 export default function TransportBar(): JSX.Element {
-  const mode        = useAppStore(s => s.mode)
-  const toggleMode  = useAppStore(s => s.toggleMode)
-  const advance     = usePlaylistStore(s => s.advance)
-  const previous    = usePlaylistStore(s => s.previous)
+  const mode = useAppStore(s => s.mode)
+  const toggleMode = useAppStore(s => s.toggleMode)
+
+  const advance = usePlaylistStore(s => s.advance)
+  const previous = usePlaylistStore(s => s.previous)
   const setPlaylist = usePlaylistStore(s => s.setPlaylist)
+
   const outputState = useDisplayStore(s => s.outputState)
-  const setOutput   = useDisplayStore(s => s.setOutputState)
+  const setOutput = useDisplayStore(s => s.setOutputState)
+  const setDisplays = useDisplayStore(s => s.setDisplays)
+
+  const isLive = mode === 'LIVE'
 
   const handleNew = async (): Promise<void> => {
     const p = await window.api.playlist.new()
@@ -32,217 +36,105 @@ export default function TransportBar(): JSX.Element {
     if (p) setPlaylist(p)
   }
 
-  const handleBlackout = async (): Promise<void> => {
-    setOutput('blackout')
-    await window.api.output.blackout()
-  }
-  const handleWhite = async (): Promise<void> => {
-    setOutput('white')
-    await window.api.output.white()
-  }
-  const handleLogo = async (): Promise<void> => {
-    setOutput('logo')
-    await window.api.output.logo()
-  }
-  const handleClear = async (): Promise<void> => {
-    setOutput('clear')
-    await window.api.output.clear()
+  const handleOutputAction = async (action: 'blackout' | 'white' | 'logo' | 'clear'): Promise<void> => {
+    setOutput(action)
+    if (action === 'blackout') await window.api.output.blackout()
+    if (action === 'white') await window.api.output.white()
+    if (action === 'logo') await window.api.output.logo()
+    if (action === 'clear') await window.api.output.clear()
   }
 
-  const isLive = mode === 'LIVE'
+  const handleToggleLive = async (): Promise<void> => {
+    if (!isLive) {
+      const displays = await window.api.display.list()
+      setDisplays(displays)
+
+      const target = pickBestLiveDisplay(displays)
+      if (target) {
+        const assignment: OutputAssignment = {
+          displayId: target.id,
+          role: 'live',
+          rotation: 0,
+          resolution: null,
+        }
+        await window.api.display.assign(assignment)
+      }
+      setOutput('live')
+    }
+    toggleMode()
+  }
 
   return (
     <div
-      className="flex items-center gap-2.5 px-4 py-2 flex-shrink-0"
-      style={{
-        background: '#0a0a12',
-        borderBottom: '1px solid #1a1a26',
-        minHeight: '48px',
-      }}
+      className="flex items-center gap-2 px-3 py-2 flex-shrink-0"
+      style={{ background: '#080f1f', borderBottom: '1px solid #10182f', minHeight: 50 }}
     >
-      {/* ── File ops ─────────────────────────────────────── */}
-      <div className="flex items-center gap-1.5">
-        <button
-          onClick={handleNew}
-          className={btnBase}
-          style={{
-            background: '#18182a',
-            border: '1px solid #2a2a3e',
-            color: '#9090aa',
-          }}
-          title="New playlist (Ctrl+N)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#22223a'; (e.currentTarget as HTMLButtonElement).style.color = '#c0c0d8' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#18182a'; (e.currentTarget as HTMLButtonElement).style.color = '#9090aa' }}
-        >
+      <div className="flex items-center gap-1">
+        <button onClick={() => void handleNew()} className={btn} style={{ background: '#111a30', color: '#c6d0ee' }}>
           New
         </button>
-        <button
-          onClick={handleOpen}
-          className={btnBase}
-          style={{
-            background: '#18182a',
-            border: '1px solid #2a2a3e',
-            color: '#9090aa',
-          }}
-          title="Open playlist (Ctrl+O)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#22223a'; (e.currentTarget as HTMLButtonElement).style.color = '#c0c0d8' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#18182a'; (e.currentTarget as HTMLButtonElement).style.color = '#9090aa' }}
-        >
+        <button onClick={() => void handleOpen()} className={btn} style={{ background: '#111a30', color: '#c6d0ee' }}>
           Open
         </button>
       </div>
 
-      {DIVIDER}
+      <div style={{ width: 1, alignSelf: 'stretch', background: '#182241', margin: '4px 2px' }} />
 
-      {/* ── Transport ─────────────────────────────────────── */}
-      <div className="flex items-center gap-1.5">
-        <button
-          onClick={previous}
-          className={btnBase}
-          style={{
-            background: '#18182a',
-            border: '1px solid #2a2a3e',
-            color: '#9090aa',
-            fontFamily: "'SF Mono', Menlo, monospace",
-          }}
-          title="Previous slide (Backspace)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#22223a'; (e.currentTarget as HTMLButtonElement).style.color = '#c0c0d8' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#18182a'; (e.currentTarget as HTMLButtonElement).style.color = '#9090aa' }}
-        >
-          <span style={{ opacity: 0.5, fontSize: '10px' }}>◄</span>
-          <span>Prev</span>
+      <div className="flex items-center gap-1">
+        <button onClick={previous} className={btn} style={{ background: '#0f172a', color: '#dbeafe' }}>
+          Prev
         </button>
-        <button
-          onClick={advance}
-          className={btnBase}
-          style={{
-            background: '#1a3a7a',
-            border: '1px solid #2563EB',
-            color: '#ffffff',
-            fontFamily: "'SF Mono', Menlo, monospace",
-            boxShadow: '0 0 8px rgba(37,99,235,0.2)',
-          }}
-          title="Next slide (Space / Enter)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#2563EB'; (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 0 12px rgba(37,99,235,0.4)' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#1a3a7a'; (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 0 8px rgba(37,99,235,0.2)' }}
-        >
-          <span>Next</span>
-          <span style={{ opacity: 0.6, fontSize: '10px' }}>►</span>
+        <button onClick={advance} className={btn} style={{ background: '#1d4ed8', color: '#ffffff' }}>
+          Next
         </button>
       </div>
 
-      {DIVIDER}
+      <div style={{ width: 1, alignSelf: 'stretch', background: '#182241', margin: '4px 2px' }} />
 
-      {/* ── Output controls ───────────────────────────────── */}
-      <div className="flex items-center gap-1.5">
-        {/* Blackout */}
+      <div className="flex items-center gap-1">
         <button
-          onClick={handleBlackout}
-          className={btnBase}
-          style={{
-            background: outputState === 'blackout' ? '#111' : '#0d0d0d',
-            border: `1px solid ${outputState === 'blackout' ? '#555' : '#2a2a2a'}`,
-            color: outputState === 'blackout' ? '#e0e0e0' : '#666',
-          }}
-          title="Blackout (B)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#555'; (e.currentTarget as HTMLButtonElement).style.color = '#ccc' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = outputState === 'blackout' ? '#555' : '#2a2a2a'; (e.currentTarget as HTMLButtonElement).style.color = outputState === 'blackout' ? '#e0e0e0' : '#666' }}
+          onClick={() => void handleOutputAction('blackout')}
+          className={btn}
+          style={{ background: outputState === 'blackout' ? '#374151' : '#111827', color: '#d1d5db' }}
         >
           Blackout
         </button>
-
-        {/* White */}
         <button
-          onClick={handleWhite}
-          className={btnBase}
-          style={{
-            background: outputState === 'white' ? '#fff' : 'rgba(255,255,255,0.08)',
-            border: '1px solid rgba(255,255,255,0.15)',
-            color: outputState === 'white' ? '#111' : 'rgba(255,255,255,0.45)',
-          }}
-          title="White (W)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.15)'; (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.8)' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = outputState === 'white' ? '#fff' : 'rgba(255,255,255,0.08)'; (e.currentTarget as HTMLButtonElement).style.color = outputState === 'white' ? '#111' : 'rgba(255,255,255,0.45)' }}
+          onClick={() => void handleOutputAction('white')}
+          className={btn}
+          style={{ background: outputState === 'white' ? '#f3f4f6' : '#1f2937', color: outputState === 'white' ? '#111827' : '#e5e7eb' }}
         >
           White
         </button>
-
-        {/* Logo */}
         <button
-          onClick={handleLogo}
-          className={btnBase}
-          style={{
-            background: outputState === 'logo' ? 'rgba(245,158,11,0.15)' : '#18182a',
-            border: `1px solid ${outputState === 'logo' ? '#F59E0B' : '#2a2a3e'}`,
-            color: outputState === 'logo' ? '#F59E0B' : '#6a6a7a',
-          }}
-          title="Logo (L)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#F59E0B'; (e.currentTarget as HTMLButtonElement).style.color = '#F59E0B' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = outputState === 'logo' ? '#F59E0B' : '#2a2a3e'; (e.currentTarget as HTMLButtonElement).style.color = outputState === 'logo' ? '#F59E0B' : '#6a6a7a' }}
+          onClick={() => void handleOutputAction('logo')}
+          className={btn}
+          style={{ background: outputState === 'logo' ? '#78350f' : '#1f2937', color: '#fbbf24' }}
         >
           Logo
         </button>
-
-        {/* Clear */}
         <button
-          onClick={handleClear}
-          className={btnBase}
-          style={{
-            background: outputState === 'clear' ? 'rgba(239,68,68,0.12)' : '#18182a',
-            border: `1px solid ${outputState === 'clear' ? '#EF4444' : '#2a2a3e'}`,
-            color: outputState === 'clear' ? '#EF4444' : '#6a6a7a',
-          }}
-          title="Clear output (Esc)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#EF4444'; (e.currentTarget as HTMLButtonElement).style.color = '#EF4444' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = outputState === 'clear' ? '#EF4444' : '#2a2a3e'; (e.currentTarget as HTMLButtonElement).style.color = outputState === 'clear' ? '#EF4444' : '#6a6a7a' }}
+          onClick={() => void handleOutputAction('clear')}
+          className={btn}
+          style={{ background: outputState === 'clear' ? '#7f1d1d' : '#1f2937', color: '#fca5a5' }}
         >
           Clear
         </button>
       </div>
 
-      {/* ── Spacer ─────────────────────────────────────────── */}
       <div className="flex-1" />
 
-      {/* ── Mode toggle ───────────────────────────────────── */}
       <button
-        onClick={toggleMode}
-        className={`${btnBase} font-semibold`}
+        onClick={() => void handleToggleLive()}
+        className={btn}
         style={
           isLive
-            ? {
-                background: '#10B981',
-                border: '1px solid #10B981',
-                color: '#fff',
-                boxShadow: '0 0 12px rgba(16,185,129,0.3)',
-                animation: 'livePulse 2s ease-in-out infinite',
-                paddingLeft: '16px',
-                paddingRight: '16px',
-              }
-            : {
-                background: 'transparent',
-                border: '1px solid rgba(16,185,129,0.4)',
-                color: '#10B981',
-                paddingLeft: '16px',
-                paddingRight: '16px',
-              }
+            ? { background: '#10b981', color: '#051217', paddingLeft: 16, paddingRight: 16 }
+            : { background: '#052e24', border: '1px solid #10b981', color: '#6ee7b7', paddingLeft: 16, paddingRight: 16 }
         }
-        title="Toggle Prep / Live mode (Ctrl+Shift+P)"
-        onMouseEnter={e => {
-          if (!isLive) {
-            (e.currentTarget as HTMLButtonElement).style.background = 'rgba(16,185,129,0.1)'
-          }
-        }}
-        onMouseLeave={e => {
-          if (!isLive) {
-            (e.currentTarget as HTMLButtonElement).style.background = 'transparent'
-          }
-        }}
+        title="Go live on external display when available"
       >
-        {isLive ? (
-          'Exit Live'
-        ) : (
-          'Go Live'
-        )}
+        {isLive ? 'Exit Live' : 'Go Live'}
       </button>
     </div>
   )

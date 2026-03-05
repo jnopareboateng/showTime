@@ -25,7 +25,7 @@ export function createOutputWindow(
     y: bounds.y,
     width: bounds.width,
     height: bounds.height,
-    fullscreen: !!app.isPackaged,
+    fullscreen: role === 'live' || !!app.isPackaged,
     frame: false,
     transparent: false,
     backgroundColor: '#000000',  // black default — never white flash

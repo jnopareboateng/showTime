@@ -52,11 +52,6 @@ export default function App(): JSX.Element {
 
   return (
     <div className="w-screen h-screen flex flex-col overflow-hidden" style={{ background: '#0c0c14' }}>
-      {/* Live mode indicator bar */}
-      {mode === 'LIVE' && (
-        <div className="flex-shrink-0 h-1 bg-live live-pulse" role="status" aria-label="Live mode active" />
-      )}
-
       {/* Main layout */}
       <div className="flex-1 overflow-hidden">
         {mode === 'PREP' ? <PrepLayout /> : <LiveLayout />}

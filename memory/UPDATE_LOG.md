@@ -13,3 +13,6 @@
 - Implemented Songs tab community search/fetch/review/save UX.
 - Added first automated tests for crawl response parsing and lyrics chunking.
 - Added `docs/spec.md`, `docs/plan.md`, and `docs/implementation.md`.
+- Reworked operator UI layout with draggable split panes for better workspace control.
+- Cleaned up transport bar visual density and removed top live border strip.
+- Fixed live output behavior to auto-target external display when available.

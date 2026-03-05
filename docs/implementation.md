@@ -24,3 +24,16 @@
 - Added tests:
   - `src/main/services/crawl4ai-service.test.ts`
   - `src/shared/lyrics-utils.test.ts`
+
+## 2026-03-05 (UI/Display pass)
+- Reworked top transport bar styling for a cleaner, less noisy control surface.
+- Added draggable split handles for workspace panes:
+  - Left service pane width
+  - Right media pane width (Prep)
+  - Bottom content pane height
+- Removed hardcoded content panel height to honor live pane resizing.
+- Added default live output bootstrap in display IPC:
+  - If no output window exists, auto-create one.
+  - Prefer non-primary (external) display when available.
+- Updated Go Live behavior to explicitly assign output display before switching mode.
+- Enabled output window fullscreen for live role in dev and packaged runs.

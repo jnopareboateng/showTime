@@ -10,6 +10,18 @@ import {
 import { getOperatorWindow } from '../windows/operator-window'
 import type { DisplayInfo, DisplayProfile, OutputAssignment, OutputSlidePayload } from '@shared/types'
 
+function ensureLiveOutputWindow(): void {
+  const hasLiveWindow = getAllOutputWindows().some(w => w.role === 'live')
+  if (hasLiveWindow) return
+
+  const displays = screen.getAllDisplays()
+  if (!displays.length) return
+
+  const target = displays.find(d => d.id !== screen.getPrimaryDisplay().id) ?? displays[0]
+  if (!target) return
+  createOutputWindow(String(target.id), 'live')
+}
+
 export function registerDisplayHandlers(): void {
   ipcMain.handle(IPC.DISPLAY_LIST, (): DisplayInfo[] => {
     return screen.getAllDisplays().map(d => ({
@@ -58,8 +70,8 @@ export function registerDisplayHandlers(): void {
     return rows.map(r => JSON.parse(r.data) as DisplayProfile)
   })
 
-  // Live output commands — forwarded to all matching output windows
   ipcMain.handle(IPC.OUTPUT_SHOW_SLIDE, (_event, payload: OutputSlidePayload) => {
+    ensureLiveOutputWindow()
     const start = Date.now()
     const outputs = getAllOutputWindows()
     for (const out of outputs) {
@@ -69,23 +81,23 @@ export function registerDisplayHandlers(): void {
     }
     const elapsed = Date.now() - start
     if (elapsed > 100) {
-      console.warn(`[output:show-slide] IPC dispatch took ${elapsed}ms — target < 100ms`)
+      console.warn(`[output:show-slide] IPC dispatch took ${elapsed}ms - target < 100ms`)
     }
     return true
   })
 
   const broadcastToAll = (channel: string) => {
+    ensureLiveOutputWindow()
     for (const out of getAllOutputWindows()) {
       out.window.webContents.send(channel)
     }
   }
 
   ipcMain.handle(IPC.OUTPUT_BLACKOUT, () => { broadcastToAll(IPC.OUTPUT_BLACKOUT); return true })
-  ipcMain.handle(IPC.OUTPUT_WHITE,    () => { broadcastToAll(IPC.OUTPUT_WHITE);    return true })
-  ipcMain.handle(IPC.OUTPUT_LOGO,     () => { broadcastToAll(IPC.OUTPUT_LOGO);     return true })
-  ipcMain.handle(IPC.OUTPUT_CLEAR,    () => { broadcastToAll(IPC.OUTPUT_CLEAR);    return true })
+  ipcMain.handle(IPC.OUTPUT_WHITE,    () => { broadcastToAll(IPC.OUTPUT_WHITE); return true })
+  ipcMain.handle(IPC.OUTPUT_LOGO,     () => { broadcastToAll(IPC.OUTPUT_LOGO); return true })
+  ipcMain.handle(IPC.OUTPUT_CLEAR,    () => { broadcastToAll(IPC.OUTPUT_CLEAR); return true })
 
-  // Screen change events — push to operator renderer
   screen.on('display-added', () => pushDisplayChanged())
   screen.on('display-removed', () => pushDisplayChanged())
   screen.on('display-metrics-changed', () => pushDisplayChanged())

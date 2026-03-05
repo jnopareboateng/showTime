@@ -26,9 +26,8 @@ export default function ContentPanel(): JSX.Element {
 
   return (
     <div
-      className="flex-shrink-0 flex flex-col"
+      className="h-full flex flex-col"
       style={{
-        height: '320px',
         background: '#08080f',
         borderTop: '1px solid #1a1a26',
       }}
