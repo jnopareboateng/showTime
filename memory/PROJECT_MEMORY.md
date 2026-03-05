@@ -33,7 +33,7 @@
 
 ## Active Issues to Monitor
 - Electron-only interaction parity (drag/drop + keyboard in LIVE mode) needs manual smoke checks.
-- No unit test coverage present yet (`yarn test` currently reports no test files).
+- Test coverage is now present but still narrow (lyrics import + parser utilities only).
 
 ## 2026-03-05 Additions
 - Lyrics community import now has a concrete implementation path:
@@ -44,3 +44,9 @@
   - list/get/save/delete songs
   - community search/fetch/save
 - New baseline tests exist for response schema validation and lyrics chunking utils.
+- Output transitions now use eased crossfade and no longer flash during slide switch.
+- LIVE mode has hard-default arrow-key navigation:
+  - Right/Down -> next
+  - Left/Up -> previous
+- Active branch for current polish track:
+  - `feature/ui-polish-lyrics-loading-metadata`

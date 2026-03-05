@@ -19,3 +19,7 @@
 - Smoothed output slide transitions using eased crossfades.
 - Added blocking loading overlay for lyrics import search/fetch/save flow.
 - Added stronger song metadata capture before saving imported lyrics.
+- Fixed output slide flicker by stabilizing post-swap render state in WebGL transition loop.
+- Added LIVE-mode arrow-key navigation defaults (Left/Up previous, Right/Down next).
+- Created and pushed feature branch:
+  - `feature/ui-polish-lyrics-loading-metadata`
