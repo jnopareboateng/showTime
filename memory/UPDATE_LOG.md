@@ -16,3 +16,6 @@
 - Reworked operator UI layout with draggable split panes for better workspace control.
 - Cleaned up transport bar visual density and removed top live border strip.
 - Fixed live output behavior to auto-target external display when available.
+- Smoothed output slide transitions using eased crossfades.
+- Added blocking loading overlay for lyrics import search/fetch/save flow.
+- Added stronger song metadata capture before saving imported lyrics.

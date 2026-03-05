@@ -3,6 +3,19 @@ import { usePlaylistStore } from '../../stores/playlist-store'
 import { useAppStore } from '../../stores/app-store'
 import type { Song, SongItem, CommunityLyricsCandidate, CommunityLyricsDraft } from '@shared/types'
 
+type BusyStage = 'search' | 'fetch' | 'save' | null
+
+function createEmptyDraft(sourceUrl = ''): CommunityLyricsDraft {
+  return {
+    title: '',
+    artist: '',
+    ccliNumber: '',
+    copyright: '',
+    lyrics: '',
+    sourceUrl,
+  }
+}
+
 export default function SongsTab(): JSX.Element {
   const playlist = usePlaylistStore(s => s.playlist)
   const setPlaylist = usePlaylistStore(s => s.setPlaylist)
@@ -21,12 +34,18 @@ export default function SongsTab(): JSX.Element {
   const [communityResults, setCommunityResults] = useState<CommunityLyricsCandidate[]>([])
   const [selectedDraft, setSelectedDraft] = useState<CommunityLyricsDraft | null>(null)
   const [linesPerSlide, setLinesPerSlide] = useState(4)
-  const [isSearching, setIsSearching] = useState(false)
-  const [isFetching, setIsFetching] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
+  const [busyStage, setBusyStage] = useState<BusyStage>(null)
   const [message, setMessage] = useState('')
 
   const consentGiven = settings.communityImportConsent
+
+  const busyLabel =
+    busyStage === 'search' ? 'Searching sources...'
+      : busyStage === 'fetch' ? 'Fetching and parsing lyrics...'
+      : busyStage === 'save' ? 'Saving song to library...'
+      : ''
+
+  const isBusy = busyStage !== null
 
   useEffect(() => {
     let active = true
@@ -71,7 +90,7 @@ export default function SongsTab(): JSX.Element {
       return
     }
 
-    setIsSearching(true)
+    setBusyStage('search')
     setMessage('')
     setSelectedDraft(null)
     try {
@@ -86,29 +105,43 @@ export default function SongsTab(): JSX.Element {
         }
       }
     } finally {
-      setIsSearching(false)
+      setBusyStage(null)
     }
   }
 
   const fetchCandidate = async (candidate: CommunityLyricsCandidate): Promise<void> => {
-    setIsFetching(true)
+    setBusyStage('fetch')
     setMessage('')
     try {
       const result = await window.api.songs.communityFetch(candidate.url, candidate.title)
       if (!result.ok || !result.draft) {
-        setSelectedDraft(null)
+        setSelectedDraft(createEmptyDraft(candidate.url))
         setMessage(result.error || 'Failed to fetch lyrics from selected source.')
         return
       }
-      setSelectedDraft(result.draft)
+      setSelectedDraft({
+        ...createEmptyDraft(candidate.url),
+        ...result.draft,
+        title: result.draft.title || candidate.title,
+        sourceUrl: result.draft.sourceUrl || candidate.url,
+      })
     } finally {
-      setIsFetching(false)
+      setBusyStage(null)
     }
   }
 
   const saveDraft = async (): Promise<void> => {
     if (!selectedDraft) return
-    setIsSaving(true)
+    if (!selectedDraft.title.trim()) {
+      setMessage('Song title is required before saving.')
+      return
+    }
+    if (!selectedDraft.lyrics.trim()) {
+      setMessage('Lyrics cannot be empty.')
+      return
+    }
+
+    setBusyStage('save')
     setMessage('')
     try {
       const result = await window.api.songs.communitySave(selectedDraft, linesPerSlide)
@@ -123,7 +156,7 @@ export default function SongsTab(): JSX.Element {
       setSongs(refreshed)
       setMessage(`Saved: ${result.song.title}`)
     } finally {
-      setIsSaving(false)
+      setBusyStage(null)
     }
   }
 
@@ -133,7 +166,7 @@ export default function SongsTab(): JSX.Element {
       id: crypto.randomUUID(),
       type: 'song',
       songId: song.id,
-      label: song.title,
+      label: song.artist ? `${song.title} - ${song.artist}` : song.title,
       themeOverride: null,
       slides,
     }
@@ -155,7 +188,19 @@ export default function SongsTab(): JSX.Element {
   }
 
   return (
-    <div className="h-full grid" style={{ gridTemplateColumns: '340px 1fr', overflow: 'hidden' }}>
+    <div className="h-full grid relative" style={{ gridTemplateColumns: '340px 1fr', overflow: 'hidden' }}>
+      {isBusy && (
+        <div
+          className="absolute inset-0 z-40 flex items-center justify-center"
+          style={{ background: 'rgba(3,7,18,0.62)', backdropFilter: 'blur(2px)' }}
+        >
+          <div className="px-4 py-3 rounded-md" style={{ background: '#0f172a', border: '1px solid #1e293b' }}>
+            <div className="text-sm" style={{ color: '#bfdbfe' }}>{busyLabel}</div>
+            <div className="text-[11px] mt-1" style={{ color: '#64748b' }}>Please wait...</div>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col" style={{ borderRight: '1px solid #1a1a26' }}>
         <div style={{ padding: '12px' }}>
           <input
@@ -183,8 +228,9 @@ export default function SongsTab(): JSX.Element {
             return (
               <div key={song.id} className="px-3 py-2" style={{ borderTop: '1px solid #121221' }}>
                 <div className="text-sm" style={{ color: '#d1d5db' }}>{song.title}</div>
+                <div className="text-[11px]" style={{ color: '#94a3b8' }}>{song.artist || 'Unknown artist'}</div>
                 <div className="text-[11px]" style={{ color: '#6b7280' }}>
-                  {song.artist || 'Unknown artist'} • {song.importSource}
+                  {song.importSource} {song.ccliNumber ? `• CCLI ${song.ccliNumber}` : ''}
                 </div>
                 <button
                   onClick={() => void addSongToService(song)}
@@ -216,11 +262,11 @@ export default function SongsTab(): JSX.Element {
             />
             <button
               onClick={() => void runCommunitySearch()}
-              disabled={isSearching || !consentGiven}
+              disabled={isBusy || !consentGiven}
               className="px-3 py-2 text-xs rounded"
               style={{ background: consentGiven ? '#16a34a' : '#475569', color: '#f8fafc' }}
             >
-              {isSearching ? 'Searching...' : 'Search'}
+              Search
             </button>
           </div>
 
@@ -253,6 +299,7 @@ export default function SongsTab(): JSX.Element {
               <button
                 key={candidate.id}
                 onClick={() => void fetchCandidate(candidate)}
+                disabled={isBusy}
                 className="w-full text-left px-3 py-3"
                 style={{ borderTop: '1px solid #121221', color: '#d1d5db' }}
               >
@@ -266,16 +313,48 @@ export default function SongsTab(): JSX.Element {
           <div className="p-4 overflow-y-auto">
             {!selectedDraft && (
               <p className="text-xs" style={{ color: '#6b7280' }}>
-                Select a result to fetch lyrics and review before saving.
+                Select a result to fetch lyrics, confirm metadata, then save.
               </p>
             )}
 
-            {isFetching && <p className="text-xs" style={{ color: '#93c5fd' }}>Fetching lyrics...</p>}
-
             {selectedDraft && (
               <>
-                <div className="mb-2 text-sm" style={{ color: '#e5e7eb' }}>{selectedDraft.title}</div>
-                <div className="mb-2 text-[11px]" style={{ color: '#9ca3af' }}>{selectedDraft.sourceUrl}</div>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <input
+                    type="text"
+                    value={selectedDraft.title}
+                    onChange={e => setSelectedDraft({ ...selectedDraft, title: e.target.value })}
+                    placeholder="Song title (required)"
+                    className="px-2 py-1.5 rounded text-xs"
+                    style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8' }}
+                  />
+                  <input
+                    type="text"
+                    value={selectedDraft.artist}
+                    onChange={e => setSelectedDraft({ ...selectedDraft, artist: e.target.value })}
+                    placeholder="Artist"
+                    className="px-2 py-1.5 rounded text-xs"
+                    style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8' }}
+                  />
+                  <input
+                    type="text"
+                    value={selectedDraft.ccliNumber}
+                    onChange={e => setSelectedDraft({ ...selectedDraft, ccliNumber: e.target.value })}
+                    placeholder="CCLI number"
+                    className="px-2 py-1.5 rounded text-xs"
+                    style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8' }}
+                  />
+                  <input
+                    type="text"
+                    value={selectedDraft.copyright}
+                    onChange={e => setSelectedDraft({ ...selectedDraft, copyright: e.target.value })}
+                    placeholder="Copyright"
+                    className="px-2 py-1.5 rounded text-xs"
+                    style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8' }}
+                  />
+                </div>
+
+                <div className="mb-2 text-[11px] truncate" style={{ color: '#9ca3af' }}>{selectedDraft.sourceUrl}</div>
                 <label className="text-[11px]" style={{ color: '#9ca3af' }}>
                   Lines per slide
                   <input
@@ -298,11 +377,11 @@ export default function SongsTab(): JSX.Element {
                 <div className="mt-3 flex gap-2">
                   <button
                     onClick={() => void saveDraft()}
-                    disabled={isSaving}
+                    disabled={isBusy}
                     className="px-3 py-2 text-xs rounded"
                     style={{ background: '#2563eb', color: '#f8fafc' }}
                   >
-                    {isSaving ? 'Saving...' : 'Save to Library'}
+                    Save to Library
                   </button>
                   <button
                     onClick={() => setSelectedDraft(null)}

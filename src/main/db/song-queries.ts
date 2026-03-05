@@ -159,7 +159,16 @@ export function saveCommunityDraftAsSong(
   draft: CommunityLyricsDraft,
   linesPerSlide = DEFAULT_LINES_PER_SLIDE,
 ): Song {
-  const slides = createSlidesFromLyrics(draft.lyrics, linesPerSlide)
+  const normalizedTitle = draft.title.trim()
+  const normalizedArtist = draft.artist.trim()
+  const normalizedCcli = draft.ccliNumber.trim()
+  const normalizedCopyright = draft.copyright.trim()
+  const normalizedLyrics = normalizeLyrics(draft.lyrics)
+
+  if (!normalizedTitle) throw new Error('Song title is required')
+  if (!normalizedLyrics) throw new Error('Lyrics content is required')
+
+  const slides = createSlidesFromLyrics(normalizedLyrics, linesPerSlide)
   const section: SongSection = {
     id: crypto.randomUUID(),
     type: 'verse',
@@ -170,10 +179,10 @@ export function saveCommunityDraftAsSong(
   const now = Date.now()
   const song: Song = {
     id: crypto.randomUUID(),
-    title: draft.title.trim() || 'Untitled Song',
-    artist: draft.artist.trim(),
-    ccliNumber: '',
-    copyright: '',
+    title: normalizedTitle,
+    artist: normalizedArtist,
+    ccliNumber: normalizedCcli,
+    copyright: normalizedCopyright,
     arrangement: [section],
     importSource: 'community',
     createdAt: now,

@@ -60,8 +60,9 @@ export class SlideRenderer {
       console.warn(`[SlideRenderer] Slide prep took ${elapsed.toFixed(1)}ms — target < ${OUTPUT_FRAME_BUDGET_MS}ms`)
     }
 
-    // Start crossfade
-    this.transitionDuration = slide.transitionMs ?? 300
+    // Start crossfade with a smoother baseline duration.
+    const requested = slide.transition === 'none' ? 0 : (slide.transitionMs ?? 380)
+    this.transitionDuration = Math.max(0, requested)
     this.transitionStart = performance.now()
   }
 
@@ -71,7 +72,7 @@ export class SlideRenderer {
     createImageBitmap(this.offscreen).then(bitmap => {
       this.glRenderer.uploadToB(bitmap)
       bitmap.close()
-      this.transitionDuration = 300
+      this.transitionDuration = 260
       this.transitionStart = performance.now()
     })
   }
@@ -82,7 +83,7 @@ export class SlideRenderer {
     createImageBitmap(this.offscreen).then(bitmap => {
       this.glRenderer.uploadToB(bitmap)
       bitmap.close()
-      this.transitionDuration = 300
+      this.transitionDuration = 260
       this.transitionStart = performance.now()
     })
   }
@@ -100,7 +101,10 @@ export class SlideRenderer {
 
     if (this.transitionStart !== null) {
       const elapsed = now - this.transitionStart
-      progress = Math.min(elapsed / Math.max(this.transitionDuration, 1), 1.0)
+      const linear = this.transitionDuration <= 0
+        ? 1.0
+        : Math.min(elapsed / Math.max(this.transitionDuration, 1), 1.0)
+      progress = easeInOutCubic(linear)
 
       if (progress >= 1.0) {
         // Transition complete: swap textures, no more animation needed
@@ -218,4 +222,9 @@ export class SlideRenderer {
 
     return lines
   }
+}
+
+function easeInOutCubic(t: number): number {
+  if (t < 0.5) return 4 * t * t * t
+  return 1 - Math.pow(-2 * t + 2, 3) / 2
 }

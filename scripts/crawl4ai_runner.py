@@ -96,6 +96,8 @@ async def do_fetch(url: str, title: str) -> dict:
     draft = {
         "title": title.strip() or "Imported Song",
         "artist": "",
+        "ccliNumber": "",
+        "copyright": "",
         "lyrics": lyrics,
         "sourceUrl": url,
     }

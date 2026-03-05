@@ -9,6 +9,8 @@ export interface CommunityLyricsCandidate {
 export interface CommunityLyricsDraft {
   title: string
   artist: string
+  ccliNumber: string
+  copyright: string
   lyrics: string
   sourceUrl: string
 }
