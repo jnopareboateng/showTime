@@ -21,6 +21,10 @@ import type {
   OutputSlidePayload,
   Playlist,
   Settings,
+  Song,
+  CommunityFetchResponse,
+  CommunityLyricsDraft,
+  CommunitySearchResponse,
 } from '@shared/types'
 
 const api = {
@@ -63,6 +67,30 @@ const api = {
 
     save: (playlist: Playlist, filePath?: string): Promise<string | null> =>
       ipcRenderer.invoke(IPC.PLAYLIST_SAVE, playlist, filePath),
+  },
+
+  // —— Songs / Community lyrics ————————————————————————————————————————————
+  songs: {
+    list: (query = '', limit = 50): Promise<Song[]> =>
+      ipcRenderer.invoke(IPC.SONG_LIST, query, limit),
+
+    get: (id: string): Promise<Song | null> =>
+      ipcRenderer.invoke(IPC.SONG_GET, id),
+
+    save: (song: Song): Promise<Song | null> =>
+      ipcRenderer.invoke(IPC.SONG_SAVE, song),
+
+    remove: (id: string): Promise<boolean> =>
+      ipcRenderer.invoke(IPC.SONG_DELETE, id),
+
+    communitySearch: (query: string): Promise<CommunitySearchResponse> =>
+      ipcRenderer.invoke(IPC.SONG_COMMUNITY_SEARCH, query),
+
+    communityFetch: (url: string, title = ''): Promise<CommunityFetchResponse> =>
+      ipcRenderer.invoke(IPC.SONG_COMMUNITY_FETCH, url, title),
+
+    communitySave: (draft: CommunityLyricsDraft, linesPerSlide = 4): Promise<{ ok: boolean; song: Song | null; error?: string }> =>
+      ipcRenderer.invoke(IPC.SONG_COMMUNITY_SAVE, draft, linesPerSlide),
   },
 
   // ─── Output ─────────────────────────────────────────────────────────────

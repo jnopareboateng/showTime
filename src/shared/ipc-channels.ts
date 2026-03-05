@@ -18,6 +18,15 @@ export const IPC = {
   PLAYLIST_NEW:           'playlist:new',
   PLAYLIST_RECENT:        'playlist:recent',
 
+  // —— Song Library / Community Import ————————————————————————————————————————
+  SONG_LIST:              'song:list',
+  SONG_GET:               'song:get',
+  SONG_SAVE:              'song:save',
+  SONG_DELETE:            'song:delete',
+  SONG_COMMUNITY_SEARCH:  'song:community-search',
+  SONG_COMMUNITY_FETCH:   'song:community-fetch',
+  SONG_COMMUNITY_SAVE:    'song:community-save',
+
   // ─── Live Output ──────────────────────────────────────────────────────────
   OUTPUT_SHOW_SLIDE:      'output:show-slide',    // main → output renderer
   OUTPUT_BLACKOUT:        'output:blackout',

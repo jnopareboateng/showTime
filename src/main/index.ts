@@ -6,6 +6,7 @@ import { registerBibleHandlers } from './ipc/bible-handlers'
 import { registerDisplayHandlers } from './ipc/display-handlers'
 import { registerPlaylistHandlers } from './ipc/playlist-handlers'
 import { registerSettingsHandlers } from './ipc/settings-handlers'
+import { registerSongHandlers } from './ipc/song-handlers'
 
 // Prevent GPU acceleration issues — keep explicit for now, revisit in perf pass
 app.commandLine.appendSwitch('enable-gpu-rasterization')
@@ -41,6 +42,7 @@ app.whenReady().then(() => {
   registerDisplayHandlers()
   registerPlaylistHandlers()
   registerSettingsHandlers()
+  registerSongHandlers()
 
   // Create main operator window
   createOperatorWindow()
