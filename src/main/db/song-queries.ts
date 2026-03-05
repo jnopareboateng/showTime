@@ -1,5 +1,6 @@
 import { getDb } from './index'
 import type { Slide, Song, SongSection, CommunityLyricsDraft } from '@shared/types'
+import { chunkLyricsLines, normalizeLyrics } from '@shared/lyrics-utils'
 
 interface SongRow {
   id: string
@@ -112,23 +113,8 @@ export function deleteSong(id: string): boolean {
   return result.changes > 0
 }
 
-function chunkLines(input: string, linesPerSlide: number): string[] {
-  const lines = input
-    .split(/\r?\n/)
-    .map(line => line.trim())
-    .filter(Boolean)
-
-  const chunks: string[] = []
-  for (let i = 0; i < lines.length; i += linesPerSlide) {
-    const group = lines.slice(i, i + linesPerSlide)
-    chunks.push(group.join('\n'))
-  }
-  return chunks
-}
-
 function createSlidesFromLyrics(lyrics: string, linesPerSlide: number): Slide[] {
-  const clamped = Math.max(1, Math.min(12, linesPerSlide))
-  const slides = chunkLines(lyrics, clamped).map((content, index) => ({
+  const slides = chunkLyricsLines(normalizeLyrics(lyrics), linesPerSlide).map((content, index) => ({
     id: `song-${index + 1}-${crypto.randomUUID()}`,
     background: { type: 'color' as const, color: '#000000' },
     textBlocks: [

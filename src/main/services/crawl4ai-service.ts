@@ -55,8 +55,7 @@ function runRunner(args: string[]): Promise<string> {
   })
 }
 
-export async function communitySearchLyrics(query: string): Promise<CommunitySearchResponse> {
-  const raw = await runRunner(['search', '--query', query])
+export function parseCommunitySearchResponse(raw: string): CommunitySearchResponse {
   const parsed = JSON.parse(raw) as CommunitySearchResponse
   if (!parsed || typeof parsed.ok !== 'boolean' || !Array.isArray(parsed.candidates)) {
     throw new Error('Invalid Crawl4AI search response')
@@ -64,13 +63,22 @@ export async function communitySearchLyrics(query: string): Promise<CommunitySea
   return parsed
 }
 
-export async function communityFetchLyrics(url: string, title = ''): Promise<CommunityFetchResponse> {
-  const args = ['fetch', '--url', url]
-  if (title.trim()) args.push('--title', title)
-  const raw = await runRunner(args)
+export function parseCommunityFetchResponse(raw: string): CommunityFetchResponse {
   const parsed = JSON.parse(raw) as CommunityFetchResponse
   if (!parsed || typeof parsed.ok !== 'boolean') {
     throw new Error('Invalid Crawl4AI fetch response')
   }
   return parsed
+}
+
+export async function communitySearchLyrics(query: string): Promise<CommunitySearchResponse> {
+  const raw = await runRunner(['search', '--query', query])
+  return parseCommunitySearchResponse(raw)
+}
+
+export async function communityFetchLyrics(url: string, title = ''): Promise<CommunityFetchResponse> {
+  const args = ['fetch', '--url', url]
+  if (title.trim()) args.push('--title', title)
+  const raw = await runRunner(args)
+  return parseCommunityFetchResponse(raw)
 }

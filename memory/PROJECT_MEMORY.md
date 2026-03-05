@@ -34,3 +34,13 @@
 ## Active Issues to Monitor
 - Electron-only interaction parity (drag/drop + keyboard in LIVE mode) needs manual smoke checks.
 - No unit test coverage present yet (`yarn test` currently reports no test files).
+
+## 2026-03-05 Additions
+- Lyrics community import now has a concrete implementation path:
+  - Electron main -> Python Crawl4AI runner subprocess.
+  - Consent gate uses `settings.communityImportConsent`.
+  - Songs tab includes search/fetch/review/save flow.
+- Song library IPC and DB plumbing exists for:
+  - list/get/save/delete songs
+  - community search/fetch/save
+- New baseline tests exist for response schema validation and lyrics chunking utils.
