@@ -139,6 +139,29 @@ export function useKeyboard(): void {
         }
       }
 
+      // LIVE mode hard defaults: arrow keys always navigate slides unless typing.
+      if (
+        mode === 'LIVE' &&
+        !isEditing &&
+        !e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.shiftKey
+      ) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault()
+          const slide = usePlaylistStore.getState().activeSlide()
+          dispatchAction('advance', slide)
+          return
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault()
+          const slide = usePlaylistStore.getState().activeSlide()
+          dispatchAction('previous', slide)
+          return
+        }
+      }
+
       // Always allow mode toggle regardless of input focus
       const keyStr = buildKeyString(e)
       const action = shortcutMap.get(keyStr)

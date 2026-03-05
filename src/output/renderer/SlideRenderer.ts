@@ -96,7 +96,7 @@ export class SlideRenderer {
 
   private loop = (): void => {
     const now = performance.now()
-    let progress = 1.0  // default: fully on B (stable state)
+    let progress = 0.0  // stable state: fully on A
 
     if (this.transitionStart !== null) {
       const elapsed = now - this.transitionStart
@@ -106,7 +106,7 @@ export class SlideRenderer {
         // Transition complete: swap textures, no more animation needed
         this.glRenderer.swapTextures()
         this.transitionStart = null
-        progress = 1.0
+        progress = 0.0
       }
     }
 
