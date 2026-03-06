@@ -7,30 +7,22 @@ interface Props {
 }
 
 const SIZES = {
-  sm:  'w-[160px] h-[90px]',
-  md:  'w-[320px] h-[180px]',
-  lg:  'w-[640px] h-[360px]',
-  xl:  'w-[480px] h-[270px]',
+  sm: 'w-[160px] h-[90px]',
+  md: 'w-[320px] h-[180px]',
+  lg: 'w-[760px] h-[428px]',
+  xl: 'w-[480px] h-[270px]',
 }
 
-/**
- * CSS-rendered slide thumbnail.
- * Approximates the slide appearance without WebGL — suitable for operator preview.
- * The actual output uses the WebGL renderer.
- *
- * Sizes:
- *   sm  — 160×90  (slide tray)
- *   md  — 320×180 (compact preview)
- *   lg  — 640×360 (large preview)
- *   xl  — 480×270 (PROGRAM monitor in dual-monitor layout)
- */
 export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JSX.Element {
   if (!slide) {
     return (
       <div
-        className={`${SIZES[size]} bg-[#0e0e18] rounded flex items-center justify-center flex-shrink-0 relative overflow-hidden`}
+        className={`${SIZES[size]} rounded flex items-center justify-center flex-shrink-0 relative overflow-hidden`}
+        style={{
+          background:
+            'radial-gradient(circle at top, rgba(34, 74, 140, 0.18), rgba(8, 14, 27, 0.98) 52%), linear-gradient(180deg, #09111f 0%, #050913 100%)',
+        }}
       >
-        {/* Subtle grid for empty state depth */}
         <div
           className="absolute inset-0 opacity-[0.04]"
           style={{
@@ -39,10 +31,26 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
             backgroundSize: '16px 16px',
           }}
         />
+        <div
+          className="absolute inset-x-0 top-0 h-[1px]"
+          style={{ background: 'rgba(140, 174, 228, 0.14)' }}
+        />
         {label && (
-          <span className="text-[#3a3a52] text-xs tracking-wide relative z-10" style={{ fontFamily: "'SF Mono', Menlo, monospace" }}>
-            {label}
-          </span>
+          <div className="relative z-10 flex flex-col items-center gap-3 px-4 text-center">
+            <div
+              className="w-10 h-10 rounded-full"
+              style={{
+                border: '1px solid rgba(88, 121, 177, 0.28)',
+                background: 'rgba(9, 18, 33, 0.78)',
+              }}
+            />
+            <span
+              className="text-[#7f98bf] text-xs tracking-[0.18em] uppercase"
+              style={{ fontFamily: "'SF Mono', Menlo, monospace" }}
+            >
+              {label}
+            </span>
+          </div>
         )}
       </div>
     )
@@ -61,14 +69,13 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
     backgroundStyle = { backgroundColor: '#111' }
   }
 
-  const firstTextBlock  = slide.textBlocks[0]
+  const firstTextBlock = slide.textBlocks[0]
   const secondTextBlock = slide.textBlocks[1]
 
-  // Font scale tuned per thumbnail dimension
-  const firstScale  = size === 'xl' ? 0.08 : size === 'lg' ? 0.06 : 0.04
+  const firstScale = size === 'xl' ? 0.08 : size === 'lg' ? 0.06 : 0.04
   const secondScale = size === 'xl' ? 0.05 : size === 'lg' ? 0.04 : 0.03
-  const firstMin    = size === 'xl' ? 9    : size === 'lg' ? 7    : 5
-  const secondMin   = size === 'xl' ? 6    : size === 'lg' ? 5    : 4
+  const firstMin = size === 'xl' ? 9 : size === 'lg' ? 7 : 5
+  const secondMin = size === 'xl' ? 6 : size === 'lg' ? 5 : 4
 
   return (
     <div

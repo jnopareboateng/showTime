@@ -6,41 +6,105 @@ import TransportBar from '../transport/TransportBar'
 import ContentPanel from '../content-panel/ContentPanel'
 import ResizeHandle from './ResizeHandle'
 
-const LEFT_MIN = 240
+const LEFT_MIN = 260
 const LEFT_MAX = 520
-const RIGHT_MIN = 220
+const LEFT_COLLAPSED = 52
+const RIGHT_MIN = 240
 const RIGHT_MAX = 460
+const RIGHT_COLLAPSED = 52
 const BOTTOM_MIN = 220
 const BOTTOM_MAX = 520
+
+function PaneToggle({
+  side,
+  label,
+  collapsed,
+  onClick,
+}: {
+  side: 'left' | 'right'
+  label: string
+  collapsed: boolean
+  onClick: () => void
+}): JSX.Element {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="h-full w-full flex items-center justify-center"
+      title={collapsed ? `Show ${label}` : `Hide ${label}`}
+      style={{
+        background: 'linear-gradient(180deg, rgba(7,14,28,0.98) 0%, rgba(6,11,22,0.98) 100%)',
+        color: '#88a0c6',
+      }}
+    >
+      <span
+        className="text-[10px] uppercase tracking-[0.26em]"
+        style={{
+          writingMode: side === 'left' ? 'vertical-rl' : 'vertical-lr',
+          transform: side === 'left' ? 'rotate(180deg)' : undefined,
+        }}
+      >
+        {collapsed ? `${label} Open` : `${label} Hide`}
+      </span>
+    </button>
+  )
+}
 
 export default function PrepLayout(): JSX.Element {
   const [leftWidth, setLeftWidth] = useState(300)
   const [rightWidth, setRightWidth] = useState(280)
   const [bottomHeight, setBottomHeight] = useState(280)
+  const [leftCollapsed, setLeftCollapsed] = useState(false)
+  const [rightCollapsed, setRightCollapsed] = useState(false)
 
   return (
     <div className="h-full flex flex-col" style={{ background: '#070a14' }}>
-      <TransportBar />
+      <div
+        className="flex-shrink-0 min-h-[72px]"
+        style={{ borderBottom: '1px solid rgba(148,163,184,0.12)' }}
+      >
+        <TransportBar />
+      </div>
 
       <div className="flex-1 flex overflow-hidden min-h-0">
         <div
           className="flex-shrink-0 flex flex-col overflow-hidden"
-          style={{ width: leftWidth, borderRight: '1px solid #10182f', background: '#0b1020' }}
+          style={{
+            width: leftCollapsed ? LEFT_COLLAPSED : leftWidth,
+            borderRight: '1px solid #10182f',
+            background: '#0b1020',
+          }}
         >
-          <PlaylistPanel />
+          {leftCollapsed ? (
+            <PaneToggle
+              side="left"
+              label="Playlist"
+              collapsed
+              onClick={() => setLeftCollapsed(false)}
+            />
+          ) : (
+            <PlaylistPanel />
+          )}
         </div>
 
-        <ResizeHandle
-          orientation="vertical"
-          onDrag={delta => setLeftWidth(prev => Math.max(LEFT_MIN, Math.min(LEFT_MAX, prev + delta)))}
-        />
+        {!leftCollapsed && (
+          <ResizeHandle
+            orientation="vertical"
+            onDrag={delta => setLeftWidth(prev => Math.max(LEFT_MIN, Math.min(LEFT_MAX, prev + delta)))}
+          />
+        )}
 
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           <div
-            className="flex-1 flex items-center justify-center overflow-hidden"
-            style={{ background: '#070a14', padding: '16px', minHeight: 160 }}
+            className="flex-1 overflow-hidden"
+            style={{ background: '#070a14', padding: '14px 16px 10px', minHeight: 160 }}
           >
-            <OperatorPreview />
+            <OperatorPreview
+              leftRailCollapsed={leftCollapsed}
+              rightRailCollapsed={rightCollapsed}
+              onToggleLeftRail={() => setLeftCollapsed(prev => !prev)}
+              onToggleRightRail={() => setRightCollapsed(prev => !prev)}
+            />
           </div>
 
           <ResizeHandle
@@ -53,16 +117,31 @@ export default function PrepLayout(): JSX.Element {
           </div>
         </div>
 
-        <ResizeHandle
-          orientation="vertical"
-          onDrag={delta => setRightWidth(prev => Math.max(RIGHT_MIN, Math.min(RIGHT_MAX, prev - delta)))}
-        />
+        {!rightCollapsed && (
+          <ResizeHandle
+            orientation="vertical"
+            onDrag={delta => setRightWidth(prev => Math.max(RIGHT_MIN, Math.min(RIGHT_MAX, prev - delta)))}
+          />
+        )}
 
         <div
           className="flex-shrink-0 flex flex-col overflow-hidden"
-          style={{ width: rightWidth, borderLeft: '1px solid #10182f', background: '#0b1020' }}
+          style={{
+            width: rightCollapsed ? RIGHT_COLLAPSED : rightWidth,
+            borderLeft: '1px solid #10182f',
+            background: '#0b1020',
+          }}
         >
-          <MediaLibrary />
+          {rightCollapsed ? (
+            <PaneToggle
+              side="right"
+              label="Media"
+              collapsed
+              onClick={() => setRightCollapsed(false)}
+            />
+          ) : (
+            <MediaLibrary />
+          )}
         </div>
       </div>
     </div>
