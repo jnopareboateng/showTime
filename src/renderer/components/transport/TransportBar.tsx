@@ -2,6 +2,7 @@ import { useAppStore } from '../../stores/app-store'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useDisplayStore } from '../../stores/display-store'
 
+
 const DIVIDER = (
   <div
     className="flex-shrink-0 self-stretch"
@@ -14,13 +15,19 @@ const btnBase =
   'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-all duration-100 select-none flex-shrink-0 min-h-btn'
 
 export default function TransportBar(): JSX.Element {
-  const mode        = useAppStore(s => s.mode)
-  const toggleMode  = useAppStore(s => s.toggleMode)
-  const advance     = usePlaylistStore(s => s.advance)
-  const previous    = usePlaylistStore(s => s.previous)
-  const setPlaylist = usePlaylistStore(s => s.setPlaylist)
-  const outputState = useDisplayStore(s => s.outputState)
-  const setOutput   = useDisplayStore(s => s.setOutputState)
+  const mode             = useAppStore(s => s.mode)
+  const toggleMode       = useAppStore(s => s.toggleMode)
+  const advance          = usePlaylistStore(s => s.advance)
+  const previous         = usePlaylistStore(s => s.previous)
+  const setPlaylist      = usePlaylistStore(s => s.setPlaylist)
+  const playlist         = usePlaylistStore(s => s.playlist)
+  const outputState      = useDisplayStore(s => s.outputState)
+  const setOutput        = useDisplayStore(s => s.setOutputState)
+  const adHocScripture   = useDisplayStore(s => s.adHocScripture)
+  const setAdHocScripture = useDisplayStore(s => s.setAdHocScripture)
+  const setLiveSlide     = useDisplayStore(s => s.setLiveSlide)
+
+  const clearAdHoc = (): void => { if (adHocScripture) setAdHocScripture(false) }
 
   const handleNew = async (): Promise<void> => {
     const p = await window.api.playlist.new()
@@ -47,6 +54,15 @@ export default function TransportBar(): JSX.Element {
   const handleClear = async (): Promise<void> => {
     setOutput('clear')
     await window.api.output.clear()
+  }
+
+  const handleReturnToPlaylist = async (): Promise<void> => {
+    const slide = usePlaylistStore.getState().activeSlide()
+    if (!slide) return
+    setOutput('live')
+    setLiveSlide(slide)
+    setAdHocScripture(false)
+    await window.api.output.showSlide({ slideJson: JSON.stringify(slide), transitionMs: 300, role: 'live' })
   }
 
   const isLive = mode === 'LIVE'
@@ -97,7 +113,7 @@ export default function TransportBar(): JSX.Element {
       {/* ── Transport ─────────────────────────────────────── */}
       <div className="flex items-center gap-1.5">
         <button
-          onClick={previous}
+          onClick={() => { clearAdHoc(); previous() }}
           className={btnBase}
           style={{
             background: '#18182a',
@@ -113,7 +129,7 @@ export default function TransportBar(): JSX.Element {
           <span>Prev</span>
         </button>
         <button
-          onClick={advance}
+          onClick={() => { clearAdHoc(); advance() }}
           className={btnBase}
           style={{
             background: '#1a3a7a',
@@ -199,6 +215,26 @@ export default function TransportBar(): JSX.Element {
           Clear
         </button>
       </div>
+
+      {/* ── Ad-hoc scripture indicator ────────────────────── */}
+      {adHocScripture && playlist && (
+        <>
+          {DIVIDER}
+          <button
+            onClick={() => void handleReturnToPlaylist()}
+            className={btnBase}
+            style={{
+              background: 'rgba(245,158,11,0.12)',
+              border: '1px solid rgba(245,158,11,0.5)',
+              color: '#F59E0B',
+              animation: 'livePulse 2s ease-in-out infinite',
+            }}
+            title="Scripture sent ad-hoc — click to return output to current playlist slide"
+          >
+            ↩ Return to Playlist
+          </button>
+        </>
+      )}
 
       {/* ── Spacer ─────────────────────────────────────────── */}
       <div className="flex-1" />

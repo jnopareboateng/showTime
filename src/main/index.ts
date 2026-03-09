@@ -3,7 +3,7 @@ import { initDb, closeDb } from './db/index'
 import { createOperatorWindow, destroyOperatorWindow } from './windows/operator-window'
 import { destroyAllOutputWindows } from './windows/output-window'
 import { registerBibleHandlers } from './ipc/bible-handlers'
-import { registerDisplayHandlers } from './ipc/display-handlers'
+import { registerDisplayHandlers, registerF11Fullscreen } from './ipc/display-handlers'
 import { registerPlaylistHandlers } from './ipc/playlist-handlers'
 import { registerSettingsHandlers } from './ipc/settings-handlers'
 
@@ -44,6 +44,7 @@ app.whenReady().then(() => {
 
   // Create main operator window
   createOperatorWindow()
+  registerF11Fullscreen()
 
   // Open DevTools on F12 in development
   if (!app.isPackaged) {

@@ -75,7 +75,7 @@
 | 2.20 | Translation switch — live re-send of current passage | ✅ |
 | 2.21 | Scripture collection: add, reorder, remove, clear | ✅ |
 | 2.22 | Add All to Service (creates playlist if none exists) | ✅ |
-| 2.23 | "Return to playlist" action after ad-hoc scripture send | ⬜ |
+| 2.23 | "Return to playlist" action after ad-hoc scripture send | ✅ |
 
 ### Keyboard Shortcuts
 | # | Item | Status |
@@ -86,7 +86,7 @@
 | 2.27 | Ctrl+F / `/` → bible search | ✅ |
 | 2.28 | Ctrl+T → cycle translation | ✅ |
 | 2.29 | Ctrl+1–9 → jump to item | ✅ |
-| 2.30 | F11 → fullscreen output | ⬜ |
+| 2.30 | F11 → fullscreen output | ✅ |
 
 ---
 
@@ -203,7 +203,7 @@
 | # | Item | Status |
 |---|------|--------|
 | 7.1 | Undo system (undoDepth from settings, Ctrl+Z) | ⬜ |
-| 7.2 | Store unit tests: `playlist-store`, `bible-store` | ⬜ |
+| 7.2 | Store unit tests: `playlist-store`, `bible-store` | ✅ |
 | 7.3 | Integration test: scripture collection → queue append | ⬜ |
 | 7.4 | Electron smoke checklist (manual pre-release) | ⬜ |
 | 7.5 | Packaging: macOS `.dmg`, Windows `.exe` via electron-builder | ⬜ |

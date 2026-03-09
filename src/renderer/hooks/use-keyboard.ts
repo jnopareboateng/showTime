@@ -33,7 +33,8 @@ export function useKeyboard(): void {
   const cycleTranslation = useBibleStore(s => s.cycleTranslation)
   const overlayMode      = useBibleStore(s => s.overlayMode)
 
-  const setOutputState = useDisplayStore(s => s.setOutputState)
+  const setOutputState    = useDisplayStore(s => s.setOutputState)
+  const setAdHocScripture = useDisplayStore(s => s.setAdHocScripture)
 
   const dispatchAction = useCallback(
     async (action: KeyAction, currentSlide: Slide | null): Promise<void> => {
@@ -55,9 +56,11 @@ export function useKeyboard(): void {
       switch (action) {
         case 'advance':
           advance()
+          setAdHocScripture(false)
           break
         case 'previous':
           previous()
+          setAdHocScripture(false)
           break
         case 'blackout':
           setOutputState('blackout')
@@ -88,7 +91,7 @@ export function useKeyboard(): void {
           break
         }
         case 'fullscreen':
-          // Electron handles F11 at OS level — this is a no-op in renderer
+          await window.api.output.toggleFullscreen()
           break
         case 'cycle-translation':
           cycleTranslation()
@@ -107,7 +110,7 @@ export function useKeyboard(): void {
     [
       advance, previous, jumpToItem, undo, pushUndo,
       openOverlay, closeOverlay, cycleTranslation,
-      setOutputState, toggleMode, overlayMode,
+      setOutputState, setAdHocScripture, toggleMode, overlayMode,
       activeItemIndex, activeSlideIndex,
     ],
   )

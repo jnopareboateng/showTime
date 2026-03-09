@@ -25,6 +25,7 @@ export const IPC = {
   OUTPUT_LOGO:            'output:logo',
   OUTPUT_CLEAR:           'output:clear',
   OUTPUT_SLIDE_READY:     'output:slide-ready',   // output → main (ACK < 100ms)
+  OUTPUT_TOGGLE_FULLSCREEN: 'output:toggle-fullscreen',
 
   // ─── Display / Screens ────────────────────────────────────────────────────
   DISPLAY_LIST:           'display:list',

@@ -70,6 +70,7 @@ const api = {
     showSlide: (payload: OutputSlidePayload): Promise<boolean> =>
       ipcRenderer.invoke(IPC.OUTPUT_SHOW_SLIDE, payload),
 
+    toggleFullscreen: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_TOGGLE_FULLSCREEN),
     blackout: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_BLACKOUT),
     white:    (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_WHITE),
     logo:     (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_LOGO),

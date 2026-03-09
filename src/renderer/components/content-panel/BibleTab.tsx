@@ -57,6 +57,7 @@ export default function BibleTab(): JSX.Element {
   const clearCollection      = useBibleStore(s => s.clearCollection)
   const setOutputState       = useDisplayStore(s => s.setOutputState)
   const setLiveSlide         = useDisplayStore(s => s.setLiveSlide)
+  const setAdHocScripture    = useDisplayStore(s => s.setAdHocScripture)
   const playlist             = usePlaylistStore(s => s.playlist)
   const setPlaylist          = usePlaylistStore(s => s.setPlaylist)
   const updatePlaylist       = usePlaylistStore(s => s.updatePlaylist)
@@ -156,6 +157,7 @@ export default function BibleTab(): JSX.Element {
               setOutputState={setOutputState}
               setLiveSlide={setLiveSlide}
               addToCollection={addToCollection}
+              setAdHocScripture={setAdHocScripture}
             />
           ) : (
             <FulltextSearch
@@ -167,6 +169,7 @@ export default function BibleTab(): JSX.Element {
               setOutputState={setOutputState}
               setLiveSlide={setLiveSlide}
               addToCollection={addToCollection}
+              setAdHocScripture={setAdHocScripture}
             />
           )}
         </div>
@@ -204,6 +207,7 @@ interface SharedProps {
   setOutputState: (s: 'live' | 'blackout' | 'white' | 'logo' | 'clear') => void
   setLiveSlide: (s: Slide | null) => void
   addToCollection: (passage: BiblePassage) => void
+  setAdHocScripture: (value: boolean) => void
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -295,7 +299,7 @@ function rankSuggestions(results: BookAutocompleteResult[], input: string): Book
 }
 
 function ReferenceSearch({
-  activeTranslation, playlist, setPlaylist, updatePlaylist, setLastPassage, setOutputState, setLiveSlide, addToCollection,
+  activeTranslation, playlist, setPlaylist, updatePlaylist, setLastPassage, setOutputState, setLiveSlide, addToCollection, setAdHocScripture,
 }: SharedProps): JSX.Element {
   const inputRef    = useRef<HTMLInputElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -341,7 +345,7 @@ function ReferenceSearch({
    */
   const sendPassage = useCallback(async (
     book: BibleBook,
-    addToService: boolean,
+    shouldAddToService: boolean,
     ch: number,
     v: number,
     ve: number | null,
@@ -356,8 +360,9 @@ function ReferenceSearch({
         return
       }
       setLastPassage(passage)
-      if (!addToService) {
+      if (!shouldAddToService) {
         setOutputState('live')
+        setAdHocScripture(true)
         const slides = createVerseSlides(passage)
         if (slides[0]) {
           setLiveSlide(slides[0])
@@ -366,7 +371,7 @@ function ReferenceSearch({
         setStatus('sent')
         setTimeout(() => setStatus('idle'), 1500)
       } else {
-        await addToService(passage)
+        await addToService(passage)  // outer callback from useCallback
         setStatus('sent')
         setTimeout(() => {
           setStatus('idle')
@@ -385,7 +390,7 @@ function ReferenceSearch({
       setStatus('error')
       setErrorMsg('Error fetching verse')
     }
-  }, [activeTranslation, addToService, setLastPassage, setOutputState, setLiveSlide])
+  }, [activeTranslation, addToService, setLastPassage, setOutputState, setLiveSlide, setAdHocScripture])
 
   const prevTranslationRef = useRef(activeTranslation)
   useEffect(() => {
