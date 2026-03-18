@@ -43,6 +43,10 @@ const outputApi = {
   ackSlideReady: (): void => {
     ipcRenderer.send(IPC.OUTPUT_SLIDE_READY)
   },
+
+  resolveMediaPath: (id: string): Promise<string | null> => {
+    return ipcRenderer.invoke(IPC.MEDIA_RESOLVE_PATH, id)
+  },
 }
 
 contextBridge.exposeInMainWorld('outputApi', outputApi)

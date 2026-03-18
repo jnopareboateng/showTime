@@ -51,6 +51,11 @@ export function createOutputWindow(
     win.loadFile(join(__dirname, '../renderer/output/index.html'))
   }
 
+  // Keep registry clean even if a window is closed externally.
+  win.on('closed', () => {
+    _outputs.delete(displayId)
+  })
+
   _outputs.set(displayId, { window: win, role, displayId })
   return win
 }
@@ -60,6 +65,12 @@ export function getOutputWindow(displayId: string): OutputWindow | undefined {
 }
 
 export function getAllOutputWindows(): OutputWindow[] {
+  // Prune stale entries eagerly; prevents "Object has been destroyed" on IPC send.
+  for (const [id, out] of _outputs) {
+    if (out.window.isDestroyed() || out.window.webContents.isDestroyed()) {
+      _outputs.delete(id)
+    }
+  }
   return Array.from(_outputs.values())
 }
 

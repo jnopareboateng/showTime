@@ -8,6 +8,7 @@ interface Props {
   isActive: boolean
   compact: boolean
   onSelect: () => void
+  onMediaDrop?: (assetId: string, itemId: string) => void
 }
 
 /** Type badge colors — inline style for precision */
@@ -22,7 +23,7 @@ const TYPE_CONFIG: Record<string, { label: string; bg: string; color: string }> 
 }
 
 export default function PlaylistItemComponent({
-  item, index, isActive, compact, onSelect,
+  item, index, isActive, compact, onSelect, onMediaDrop,
 }: Props): JSX.Element {
   const cfg        = TYPE_CONFIG[item.type] ?? TYPE_CONFIG['custom']!
   const slideCount = item.slides.length
@@ -53,8 +54,8 @@ export default function PlaylistItemComponent({
       }}
       onMouseEnter={e => {
         if (!isActive) {
-          (e.currentTarget as HTMLLIElement).style.background = 'rgba(255,255,255,0.03)'
-          ;(e.currentTarget as HTMLLIElement).style.borderLeftColor = '#2a2a3e'
+          (e.currentTarget as HTMLLIElement).style.background = 'var(--ui-panel-2)'
+          ;(e.currentTarget as HTMLLIElement).style.borderLeftColor = 'var(--ui-border)'
         }
       }}
       onMouseLeave={e => {
@@ -63,6 +64,18 @@ export default function PlaylistItemComponent({
           ;(e.currentTarget as HTMLLIElement).style.borderLeftColor = 'transparent'
         }
       }}
+      onDragOver={e => {
+        if (e.dataTransfer.types.includes('application/x-showtime-media-id')) {
+          e.preventDefault()
+          e.dataTransfer.dropEffect = 'copy'
+        }
+      }}
+      onDrop={e => {
+        const assetId = e.dataTransfer.getData('application/x-showtime-media-id')
+        if (!assetId || !onMediaDrop) return
+        e.preventDefault()
+        onMediaDrop(assetId, item.id)
+      }}
     >
       <button
         type="button"
@@ -70,7 +83,8 @@ export default function PlaylistItemComponent({
         {...attributes}
         {...listeners}
         onClick={e => e.stopPropagation()}
-        className="w-3 h-5 flex items-center justify-center text-[#3a3a52] hover:text-[#9090aa] cursor-grab active:cursor-grabbing"
+        className="w-3 h-5 flex items-center justify-center cursor-grab active:cursor-grabbing"
+        style={{ color: 'var(--ui-card-muted)' }}
         title="Drag to reorder"
       >
         ⋮⋮
@@ -81,7 +95,7 @@ export default function PlaylistItemComponent({
         className="flex-shrink-0 w-5 text-right text-[10px]"
         style={{
           fontFamily: "'SF Mono', Menlo, monospace",
-          color: isActive ? '#4a6a9e' : '#2e2e42',
+          color: isActive ? '#4a6a9e' : 'var(--ui-card-muted)',
         }}
       >
         {String(index + 1).padStart(2, '0')}
@@ -99,7 +113,7 @@ export default function PlaylistItemComponent({
       <span
         className="flex-1 text-[13px] truncate"
         style={{
-          color: isActive ? '#e8e8f0' : '#9090aa',
+          color: isActive ? 'var(--ui-input-text)' : 'var(--ui-card-text)',
           fontWeight: isActive ? 500 : 400,
         }}
       >
@@ -112,9 +126,9 @@ export default function PlaylistItemComponent({
           className="flex-shrink-0 text-[9px] px-1.5 py-0.5 rounded-full"
           style={{
             fontFamily: "'SF Mono', Menlo, monospace",
-            background: '#14141f',
-            border: '1px solid #2a2a3e',
-            color: '#3a3a52',
+            background: 'var(--ui-card-bg)',
+            border: '1px solid var(--ui-card-border)',
+            color: 'var(--ui-card-muted)',
           }}
         >
           {slideCount}
@@ -123,3 +137,4 @@ export default function PlaylistItemComponent({
     </li>
   )
 }
+

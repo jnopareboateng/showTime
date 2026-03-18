@@ -5,7 +5,7 @@
  * Keeps theme application logic centralised.
  */
 
-import type { Slide, Theme, BiblePassage, FontPreset, Background } from '@shared/types'
+import type { Slide, Theme, BiblePassage, FontPreset, Background, Song } from '@shared/types'
 
 const DEFAULT_BACKGROUND: Background = {
   type: 'color',
@@ -72,6 +72,63 @@ export function createVerseSlides(
     }
     return slide
   })
+}
+
+/**
+ * Generate slides for a song by splitting each section's raw lyrics into
+ * pages of `linesPerSlide` lines. Section label shown at bottom of each slide.
+ */
+export function createSongSlides(
+  song: Song,
+  linesPerSlide = 4,
+  theme?: Theme | null,
+): Slide[] {
+  const bg = theme?.background ?? DEFAULT_BACKGROUND
+  const bodyFont = theme?.bodyFont ?? DEFAULT_BODY_FONT
+  const titleFont = theme?.titleFont ?? DEFAULT_TITLE_FONT
+  const slides: Slide[] = []
+
+  for (const section of song.arrangement) {
+    const rawLyrics: string = (section as any)._rawLyrics ?? ''
+    if (!rawLyrics.trim()) continue
+
+    const lines = rawLyrics
+      .split('\n')
+      .map(l => l.trim())
+      .filter(l => l.length > 0)
+
+    // Chunk into pages
+    for (let i = 0; i < lines.length; i += linesPerSlide) {
+      const pageLines = lines.slice(i, i + linesPerSlide)
+      const pageNum = Math.floor(i / linesPerSlide) + 1
+      const totalPages = Math.ceil(lines.length / linesPerSlide)
+      const pageLabel = totalPages > 1
+        ? `${section.label}  ${pageNum}/${totalPages}`
+        : section.label
+
+      slides.push({
+        id: `song-${song.id}-${section.id}-p${pageNum}`,
+        background: bg,
+        textBlocks: [
+          {
+            content: pageLines.join('\n'),
+            fontPreset: bodyFont,
+            position: { x: 5, y: 10, width: 90, height: 75 },
+          },
+          {
+            content: pageLabel,
+            fontPreset: { ...titleFont, size: 24, weight: 400 },
+            position: { x: 5, y: 88, width: 90, height: 10 },
+          },
+        ],
+        notes: '',
+        transition: 'fade',
+        transitionMs: 300,
+      })
+    }
+  }
+
+  return slides
 }
 
 /** Empty black slide — used for blackout and initial state. */

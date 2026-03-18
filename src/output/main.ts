@@ -16,6 +16,10 @@ canvas.height = window.screen.height
 
 const renderer = new SlideRenderer(canvas)
 
+// Wire the media path resolver so SlideRenderer can load images/video via WebGL
+const { outputApi } = window
+renderer.resolveMediaPath = (id: string) => outputApi.resolveMediaPath(id)
+
 // Resize on window resize (e.g. display resolution change)
 window.addEventListener('resize', () => {
   canvas.width  = window.innerWidth
@@ -23,8 +27,6 @@ window.addEventListener('resize', () => {
 })
 
 // ─── IPC listeners via preload bridge ────────────────────────────────────
-
-const { outputApi } = window
 
 outputApi.onShowSlide(async (payload) => {
   const start = performance.now()
@@ -45,4 +47,6 @@ outputApi.onLogo(() => renderer.showBlack())
 outputApi.onClear(() => renderer.showBlack())
 
 // Cleanup on unload
-window.addEventListener('beforeunload', () => renderer.destroy())
+window.addEventListener('beforeunload', () => {
+  renderer.destroy()
+})

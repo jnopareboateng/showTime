@@ -23,6 +23,8 @@ export function useKeyboard(): void {
   const jumpToItem = usePlaylistStore(s => s.jumpToItem)
   const moveActiveItem = usePlaylistStore(s => s.moveActiveItem)
   const undo       = usePlaylistStore(s => s.undo)
+  const setFilePath = usePlaylistStore(s => s.setFilePath)
+  const markClean  = usePlaylistStore(s => s.markClean)
   const activeSlide = usePlaylistStore(s => s.activeSlide)
   const activeItemIndex = usePlaylistStore(s => s.activeItemIndex)
   const activeSlideIndex = usePlaylistStore(s => s.activeSlideIndex)
@@ -62,6 +64,16 @@ export function useKeyboard(): void {
           previous()
           setAdHocScripture(false)
           break
+        case 'save-playlist': {
+          const state = usePlaylistStore.getState()
+          if (!state.playlist) break
+          const path = await window.api.playlist.save(state.playlist, state.filePath ?? undefined)
+          if (path) {
+            setFilePath(path)
+            markClean()
+          }
+          break
+        }
         case 'blackout':
           setOutputState('blackout')
           await window.api.output.blackout()
@@ -108,7 +120,7 @@ export function useKeyboard(): void {
       }
     },
     [
-      advance, previous, jumpToItem, undo, pushUndo,
+      advance, previous, jumpToItem, undo, pushUndo, setFilePath, markClean,
       openOverlay, closeOverlay, cycleTranslation,
       setOutputState, setAdHocScripture, toggleMode, overlayMode,
       activeItemIndex, activeSlideIndex,
@@ -124,6 +136,20 @@ export function useKeyboard(): void {
         target.tagName === 'TEXTAREA' ||
         target.isContentEditable
       )
+
+      // Hardwired fallbacks so essential shortcuts keep working even if
+      // user-custom shortcut settings don't include them.
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && normaliseKey(e.key) === 's') {
+        e.preventDefault()
+        dispatchAction('save-playlist', null)
+        return
+      }
+
+      if (!e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey && e.key === 'F11') {
+        e.preventDefault()
+        dispatchAction('fullscreen', null)
+        return
+      }
 
       if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
         if (e.key === 'ArrowUp') {
@@ -147,7 +173,7 @@ export function useKeyboard(): void {
       const action = shortcutMap.get(keyStr)
       if (!action) return
 
-      if (action === 'toggle-mode') {
+      if (action === 'toggle-mode' || action === 'fullscreen' || action === 'save-playlist') {
         e.preventDefault()
         dispatchAction(action, null)
         return

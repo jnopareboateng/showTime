@@ -9,7 +9,7 @@ const buttonVariants = cva(
       variant: {
         default: 'border border-[#2563EB] bg-[rgba(37,99,235,0.2)] text-[#93c5fd] hover:bg-[rgba(37,99,235,0.3)]',
         secondary: 'border border-[rgba(245,158,11,0.35)] bg-[rgba(245,158,11,0.1)] text-[#fcd34d] hover:bg-[rgba(245,158,11,0.2)]',
-        ghost: 'border border-[#2a2a3e] bg-[#18182a] text-[#9090aa] hover:bg-[#22223a] hover:text-[#c0c0d8]',
+        ghost: 'border border-[var(--ui-btn-border)] bg-[var(--ui-btn-bg)] text-[var(--ui-btn-text)] hover:bg-[var(--ui-btn-hover-bg)] hover:text-[var(--ui-btn-hover-text)]',
       },
       size: {
         default: 'h-9 px-3',

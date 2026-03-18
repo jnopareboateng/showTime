@@ -1,6 +1,8 @@
 import { useAppStore } from '../../stores/app-store'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useDisplayStore } from '../../stores/display-store'
+import AudioPlayer from './AudioPlayer'
+import { applyOperatorUiPreset } from '../../utils/theme-ui'
 
 
 const DIVIDER = (
@@ -20,7 +22,10 @@ export default function TransportBar(): JSX.Element {
   const advance          = usePlaylistStore(s => s.advance)
   const previous         = usePlaylistStore(s => s.previous)
   const setPlaylist      = usePlaylistStore(s => s.setPlaylist)
+  const setFilePath      = usePlaylistStore(s => s.setFilePath)
+  const markClean        = usePlaylistStore(s => s.markClean)
   const playlist         = usePlaylistStore(s => s.playlist)
+  const filePath         = usePlaylistStore(s => s.filePath)
   const outputState      = useDisplayStore(s => s.outputState)
   const setOutput        = useDisplayStore(s => s.setOutputState)
   const adHocScripture   = useDisplayStore(s => s.adHocScripture)
@@ -39,21 +44,31 @@ export default function TransportBar(): JSX.Element {
     if (p) setPlaylist(p)
   }
 
+  const handleSave = async (): Promise<void> => {
+    if (!playlist) return
+    const path = await window.api.playlist.save(playlist, filePath ?? undefined)
+    if (!path) return
+    setFilePath(path)
+    markClean()
+  }
+
   const handleBlackout = async (): Promise<void> => {
+    applyOperatorUiPreset('blackout')
     setOutput('blackout')
-    await window.api.output.blackout()
   }
   const handleWhite = async (): Promise<void> => {
+    applyOperatorUiPreset('white')
     setOutput('white')
-    await window.api.output.white()
   }
   const handleLogo = async (): Promise<void> => {
+    applyOperatorUiPreset('logo')
     setOutput('logo')
-    await window.api.output.logo()
   }
   const handleClear = async (): Promise<void> => {
     setOutput('clear')
-    await window.api.output.clear()
+  }
+  const handleFullscreen = async (): Promise<void> => {
+    await window.api.output.toggleFullscreen()
   }
 
   const handleReturnToPlaylist = async (): Promise<void> => {
@@ -66,13 +81,18 @@ export default function TransportBar(): JSX.Element {
   }
 
   const isLive = mode === 'LIVE'
+  const neutralBg = 'var(--ui-btn-bg)'
+  const neutralBorder = 'var(--ui-btn-border)'
+  const neutralText = 'var(--ui-btn-text)'
+  const neutralHoverBg = 'var(--ui-btn-hover-bg)'
+  const neutralHoverText = 'var(--ui-btn-hover-text)'
 
   return (
     <div
       className="flex items-center gap-2.5 px-4 py-2 flex-shrink-0"
       style={{
-        background: '#0a0a12',
-        borderBottom: '1px solid #1a1a26',
+        background: 'var(--ui-toolbar)',
+        borderBottom: '1px solid var(--ui-border)',
         minHeight: '48px',
       }}
     >
@@ -82,13 +102,13 @@ export default function TransportBar(): JSX.Element {
           onClick={handleNew}
           className={btnBase}
           style={{
-            background: '#18182a',
-            border: '1px solid #2a2a3e',
-            color: '#9090aa',
+            background: neutralBg,
+            border: `1px solid ${neutralBorder}`,
+            color: neutralText,
           }}
           title="New playlist (Ctrl+N)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#22223a'; (e.currentTarget as HTMLButtonElement).style.color = '#c0c0d8' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#18182a'; (e.currentTarget as HTMLButtonElement).style.color = '#9090aa' }}
+          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = neutralHoverBg; (e.currentTarget as HTMLButtonElement).style.color = neutralHoverText }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = neutralBg; (e.currentTarget as HTMLButtonElement).style.color = neutralText }}
         >
           New
         </button>
@@ -96,15 +116,29 @@ export default function TransportBar(): JSX.Element {
           onClick={handleOpen}
           className={btnBase}
           style={{
-            background: '#18182a',
-            border: '1px solid #2a2a3e',
-            color: '#9090aa',
+            background: neutralBg,
+            border: `1px solid ${neutralBorder}`,
+            color: neutralText,
           }}
           title="Open playlist (Ctrl+O)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#22223a'; (e.currentTarget as HTMLButtonElement).style.color = '#c0c0d8' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#18182a'; (e.currentTarget as HTMLButtonElement).style.color = '#9090aa' }}
+          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = neutralHoverBg; (e.currentTarget as HTMLButtonElement).style.color = neutralHoverText }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = neutralBg; (e.currentTarget as HTMLButtonElement).style.color = neutralText }}
         >
           Open
+        </button>
+        <button
+          onClick={() => void handleSave()}
+          className={btnBase}
+          style={{
+            background: neutralBg,
+            border: `1px solid ${neutralBorder}`,
+            color: neutralText,
+          }}
+          title="Save playlist (Ctrl+S)"
+          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = neutralHoverBg; (e.currentTarget as HTMLButtonElement).style.color = neutralHoverText }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = neutralBg; (e.currentTarget as HTMLButtonElement).style.color = neutralText }}
+        >
+          Save
         </button>
       </div>
 
@@ -116,14 +150,14 @@ export default function TransportBar(): JSX.Element {
           onClick={() => { clearAdHoc(); previous() }}
           className={btnBase}
           style={{
-            background: '#18182a',
-            border: '1px solid #2a2a3e',
-            color: '#9090aa',
+            background: neutralBg,
+            border: `1px solid ${neutralBorder}`,
+            color: neutralText,
             fontFamily: "'SF Mono', Menlo, monospace",
           }}
           title="Previous slide (Backspace)"
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#22223a'; (e.currentTarget as HTMLButtonElement).style.color = '#c0c0d8' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#18182a'; (e.currentTarget as HTMLButtonElement).style.color = '#9090aa' }}
+          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = neutralHoverBg; (e.currentTarget as HTMLButtonElement).style.color = neutralHoverText }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = neutralBg; (e.currentTarget as HTMLButtonElement).style.color = neutralText }}
         >
           <span style={{ opacity: 0.5, fontSize: '10px' }}>◄</span>
           <span>Prev</span>
@@ -189,12 +223,12 @@ export default function TransportBar(): JSX.Element {
           className={btnBase}
           style={{
             background: outputState === 'logo' ? 'rgba(245,158,11,0.15)' : '#18182a',
-            border: `1px solid ${outputState === 'logo' ? '#F59E0B' : '#2a2a3e'}`,
-            color: outputState === 'logo' ? '#F59E0B' : '#6a6a7a',
+            border: `1px solid ${outputState === 'logo' ? '#F59E0B' : neutralBorder}`,
+            color: outputState === 'logo' ? '#F59E0B' : neutralText,
           }}
           title="Logo (L)"
           onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#F59E0B'; (e.currentTarget as HTMLButtonElement).style.color = '#F59E0B' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = outputState === 'logo' ? '#F59E0B' : '#2a2a3e'; (e.currentTarget as HTMLButtonElement).style.color = outputState === 'logo' ? '#F59E0B' : '#6a6a7a' }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = outputState === 'logo' ? '#F59E0B' : neutralBorder; (e.currentTarget as HTMLButtonElement).style.color = outputState === 'logo' ? '#F59E0B' : neutralText }}
         >
           Logo
         </button>
@@ -205,14 +239,28 @@ export default function TransportBar(): JSX.Element {
           className={btnBase}
           style={{
             background: outputState === 'clear' ? 'rgba(239,68,68,0.12)' : '#18182a',
-            border: `1px solid ${outputState === 'clear' ? '#EF4444' : '#2a2a3e'}`,
-            color: outputState === 'clear' ? '#EF4444' : '#6a6a7a',
+            border: `1px solid ${outputState === 'clear' ? '#EF4444' : neutralBorder}`,
+            color: outputState === 'clear' ? '#EF4444' : neutralText,
           }}
           title="Clear output (Esc)"
           onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#EF4444'; (e.currentTarget as HTMLButtonElement).style.color = '#EF4444' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = outputState === 'clear' ? '#EF4444' : '#2a2a3e'; (e.currentTarget as HTMLButtonElement).style.color = outputState === 'clear' ? '#EF4444' : '#6a6a7a' }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = outputState === 'clear' ? '#EF4444' : neutralBorder; (e.currentTarget as HTMLButtonElement).style.color = outputState === 'clear' ? '#EF4444' : neutralText }}
         >
           Clear
+        </button>
+        <button
+          onClick={() => void handleFullscreen()}
+          className={btnBase}
+          style={{
+            background: neutralBg,
+            border: `1px solid ${neutralBorder}`,
+            color: neutralText,
+          }}
+          title="Toggle output fullscreen (F11)"
+          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = neutralHoverBg; (e.currentTarget as HTMLButtonElement).style.color = neutralHoverText }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = neutralBg; (e.currentTarget as HTMLButtonElement).style.color = neutralText }}
+        >
+          Fullscreen
         </button>
       </div>
 
@@ -235,6 +283,9 @@ export default function TransportBar(): JSX.Element {
           </button>
         </>
       )}
+
+      {/* ── Audio player (visible only when active song has a backing track) ── */}
+      <AudioPlayer />
 
       {/* ── Spacer ─────────────────────────────────────────── */}
       <div className="flex-1" />

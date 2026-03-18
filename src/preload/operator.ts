@@ -21,6 +21,9 @@ import type {
   OutputSlidePayload,
   Playlist,
   Settings,
+  Song,
+  MediaAsset,
+  MediaType,
 } from '@shared/types'
 
 const api = {
@@ -65,6 +68,27 @@ const api = {
       ipcRenderer.invoke(IPC.PLAYLIST_SAVE, playlist, filePath),
   },
 
+  // ─── Songs ──────────────────────────────────────────────────────────────
+  songs: {
+    search: (query: string): Promise<Song[]> =>
+      ipcRenderer.invoke(IPC.SONG_SEARCH, query),
+
+    get: (id: string): Promise<Song | null> =>
+      ipcRenderer.invoke(IPC.SONG_GET, id),
+
+    create: (song: Song): Promise<Song> =>
+      ipcRenderer.invoke(IPC.SONG_CREATE, song),
+
+    update: (song: Song): Promise<Song> =>
+      ipcRenderer.invoke(IPC.SONG_UPDATE, song),
+
+    delete: (id: string): Promise<boolean> =>
+      ipcRenderer.invoke(IPC.SONG_DELETE, id),
+
+    import: (): Promise<{ imported: number; skipped: number; songs: Song[] }> =>
+      ipcRenderer.invoke(IPC.SONG_IMPORT),
+  },
+
   // ─── Output ─────────────────────────────────────────────────────────────
   output: {
     showSlide: (payload: OutputSlidePayload): Promise<boolean> =>
@@ -99,6 +123,24 @@ const api = {
       ipcRenderer.on(IPC.DISPLAY_CHANGED, handler)
       return () => ipcRenderer.off(IPC.DISPLAY_CHANGED, handler)
     },
+  },
+
+  // ─── Media ──────────────────────────────────────────────────────────────
+  media: {
+    list: (type?: MediaType): Promise<MediaAsset[]> =>
+      ipcRenderer.invoke(IPC.MEDIA_LIST, type),
+
+    import: (): Promise<{ imported: number; skipped: number; assets: MediaAsset[] }> =>
+      ipcRenderer.invoke(IPC.MEDIA_IMPORT),
+
+    thumbnail: (id: string): Promise<string | null> =>
+      ipcRenderer.invoke(IPC.MEDIA_THUMBNAIL, id),
+
+    delete: (id: string): Promise<boolean> =>
+      ipcRenderer.invoke(IPC.MEDIA_DELETE, id),
+
+    resolvePath: (id: string): Promise<string | null> =>
+      ipcRenderer.invoke(IPC.MEDIA_RESOLVE_PATH, id),
   },
 
   // ─── Settings ───────────────────────────────────────────────────────────

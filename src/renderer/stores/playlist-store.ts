@@ -23,6 +23,7 @@ interface PlaylistState {
 
   // Actions
   setPlaylist: (playlist: Playlist, filePath?: string) => void
+  setFilePath: (filePath: string | null) => void
   updatePlaylist: (partial: Partial<Playlist>) => void
 
   setActiveItem: (itemIndex: number, slideIndex?: number) => void
@@ -58,6 +59,8 @@ export const usePlaylistStore = create<PlaylistState>()(
     setPlaylist: (playlist, filePath) => {
       set({ playlist, filePath: filePath ?? null, isDirty: false, activeItemIndex: 0, activeSlideIndex: 0, undoStack: [] })
     },
+
+    setFilePath: (filePath) => set({ filePath }),
 
     updatePlaylist: (partial) => {
       set(s => ({

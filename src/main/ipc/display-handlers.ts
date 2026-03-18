@@ -21,7 +21,7 @@ import type {
 export function registerF11Fullscreen(): void {
   const win = getOperatorWindow();
   if (!win) return;
-  win.webContents.on("before-input-event", (_event, input) => {
+  win.webContents.on("before-input-event", (event, input) => {
     if (
       input.type === "keyDown" &&
       input.key === "F11" &&
@@ -30,13 +30,36 @@ export function registerF11Fullscreen(): void {
       !input.shift &&
       !input.meta
     ) {
-      for (const out of getAllOutputWindows()) {
-        if (!out.window.isDestroyed()) {
-          out.window.setFullScreen(!out.window.isFullScreen());
-        }
-      }
+      // Prevent renderer/browser handling to avoid double-toggle.
+      event.preventDefault();
+      togglePresentationFullscreen();
     }
   });
+}
+
+function togglePresentationFullscreen(): void {
+  const operator = getOperatorWindow();
+  const outputs = getAllOutputWindows();
+  const currentOutput = outputs.find(o => !o.window.isDestroyed())?.window;
+  const current = (currentOutput ? (currentOutput.isKiosk() || currentOutput.isFullScreen()) : undefined)
+    ?? operator?.isFullScreen()
+    ?? false;
+  const next = !current;
+
+  // Output windows: use kiosk + fullscreen for reliable "true fullscreen"
+  // semantics across platforms (including taskbar/menu suppression).
+  for (const out of outputs) {
+    if (!out.window.isDestroyed()) {
+      out.window.setKiosk(next);
+      out.window.setFullScreen(next);
+    }
+  }
+
+  // Operator app window: always mirror fullscreen so the user sees
+  // fullscreen on the main Electron UI, not only the output display.
+  if (operator && !operator.isDestroyed()) {
+    operator.setFullScreen(next);
+  }
 }
 
 export function registerDisplayHandlers(): void {
@@ -106,7 +129,9 @@ export function registerDisplayHandlers(): void {
       const outputs = getAllOutputWindows();
       for (const out of outputs) {
         if (out.role === payload.role || payload.role === "live") {
-          out.window.webContents.send(IPC.OUTPUT_SHOW_SLIDE, payload);
+          if (!out.window.isDestroyed() && !out.window.webContents.isDestroyed()) {
+            out.window.webContents.send(IPC.OUTPUT_SHOW_SLIDE, payload);
+          }
         }
       }
       const elapsed = Date.now() - start;
@@ -121,16 +146,14 @@ export function registerDisplayHandlers(): void {
 
   const broadcastToAll = (channel: string) => {
     for (const out of getAllOutputWindows()) {
-      out.window.webContents.send(channel);
+      if (!out.window.isDestroyed() && !out.window.webContents.isDestroyed()) {
+        out.window.webContents.send(channel);
+      }
     }
   };
 
   ipcMain.handle(IPC.OUTPUT_TOGGLE_FULLSCREEN, () => {
-    for (const out of getAllOutputWindows()) {
-      if (!out.window.isDestroyed()) {
-        out.window.setFullScreen(!out.window.isFullScreen());
-      }
-    }
+    togglePresentationFullscreen();
     return true;
   });
 

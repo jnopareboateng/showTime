@@ -4,7 +4,7 @@ import type { Settings, KeyAction, ShortcutBinding } from '@shared/types'
 import { DEFAULT_SETTINGS } from '@shared/types'
 
 export type AppMode = 'PREP' | 'LIVE'
-export type ContentTab = 'slides' | 'bible' | 'songs'
+export type ContentTab = 'slides' | 'bible' | 'songs' | 'media'
 
 interface AppState {
   mode: AppMode

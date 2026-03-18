@@ -30,19 +30,19 @@ export default function LiveLayout(): JSX.Element {
   const cfg = STATE_CONFIG[outputState] ?? STATE_CONFIG['live']!
 
   return (
-    <div className="h-full flex flex-col" style={{ background: '#0c0c14' }}>
+    <div className="h-full flex flex-col" style={{ background: 'var(--ui-bg)' }}>
 
       {/* Transport bar with live state badge */}
       <div
         className="flex-shrink-0 flex items-stretch"
-        style={{ borderBottom: '1px solid #1a1a26' }}
+        style={{ borderBottom: '1px solid var(--ui-border)' }}
       >
         {/* State badge */}
         <div
           className="flex items-center gap-2 flex-shrink-0 px-4"
           style={{
-            borderRight: '1px solid #1a1a26',
-            background: '#08080e',
+            borderRight: '1px solid var(--ui-border)',
+            background: 'var(--ui-toolbar)',
             minWidth: '100px',
           }}
         >
@@ -64,7 +64,7 @@ export default function LiveLayout(): JSX.Element {
         {/* Left: compact service order */}
         <div
           className="w-64 flex-shrink-0 flex flex-col overflow-hidden"
-          style={{ borderRight: '1px solid #1a1a26', background: '#0f0f19' }}
+          style={{ borderRight: '1px solid var(--ui-border)', background: 'var(--ui-panel)' }}
         >
           <PlaylistPanel compact />
         </div>
@@ -73,7 +73,7 @@ export default function LiveLayout(): JSX.Element {
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           <div
             className="flex-1 flex items-center justify-center overflow-hidden"
-            style={{ background: '#0c0c14', padding: '16px', minHeight: 0 }}
+            style={{ background: 'var(--ui-bg)', padding: '16px', minHeight: 0 }}
           >
             <OperatorPreview />
           </div>

@@ -35,11 +35,20 @@ export const IPC = {
   DISPLAY_PROFILE_LIST:   'display:profile-list',
   DISPLAY_CHANGED:        'display:changed',      // main → renderer (push event)
 
+  // ─── Songs ────────────────────────────────────────────────────────────────
+  SONG_SEARCH:            'song:search',
+  SONG_GET:               'song:get',
+  SONG_CREATE:            'song:create',
+  SONG_UPDATE:            'song:update',
+  SONG_DELETE:            'song:delete',
+  SONG_IMPORT:            'song:import',
+
   // ─── Media ────────────────────────────────────────────────────────────────
   MEDIA_IMPORT:           'media:import',
   MEDIA_LIST:             'media:list',
   MEDIA_DELETE:           'media:delete',
   MEDIA_THUMBNAIL:        'media:thumbnail',
+  MEDIA_RESOLVE_PATH:     'media:resolve-path',    // returns absolute file:// URL for an asset id
   MEDIA_IMPORT_PROGRESS:  'media:import-progress', // push: { id, pct }
 
   // ─── Settings ─────────────────────────────────────────────────────────────

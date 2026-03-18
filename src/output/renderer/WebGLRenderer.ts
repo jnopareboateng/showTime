@@ -36,7 +36,7 @@ export class WebGLRenderer {
 
   constructor(canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl', {
-      alpha: false,
+      alpha: true,
       antialias: false,
       depth: false,
       stencil: false,
@@ -46,6 +46,7 @@ export class WebGLRenderer {
     if (!gl) throw new Error('WebGL not supported — cannot create output renderer')
 
     this.gl = gl
+    gl.clearColor(0, 0, 0, 0)
 
     // Compile shader program
     this.program = this.createProgram(VERT_SRC, FRAG_SRC)
@@ -78,13 +79,27 @@ export class WebGLRenderer {
     this.render(1.0)
   }
 
-  /** Upload an ImageBitmap (or OffscreenCanvas) to the B slot and return it. */
+  /** Upload an ImageBitmap (or OffscreenCanvas) to the B slot. */
   uploadToB(image: ImageBitmap | HTMLCanvasElement): void {
     const gl = this.gl
     gl.bindTexture(gl.TEXTURE_2D, this.slotB)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
     this.setTextureParams()
+  }
+
+  /**
+   * Upload a video frame directly to texture slot A (the current/live slot).
+   * Called every rAF while a video background is active.
+   * Uses UNPACK_FLIP_Y_WEBGL=true because HTMLVideoElement is top-left origin.
+   */
+  uploadVideoFrameToA(video: HTMLVideoElement): void {
+    const gl = this.gl
+    gl.bindTexture(gl.TEXTURE_2D, this.slotA)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video)
+    this.setTextureParams()
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
   }
 
   /** Swap A and B — called after transition completes. */

@@ -10,6 +10,7 @@ export interface ShortcutBinding {
 export type KeyAction =
   | 'advance'
   | 'previous'
+  | 'save-playlist'
   | 'blackout'
   | 'white'
   | 'logo'
@@ -25,6 +26,7 @@ export type KeyAction =
 export interface Settings {
   bibleAutocompleteDelimiter: AutocompleteDelimiter
   defaultTranslation: TranslationId
+  songLinesPerSlide: number
   shortcuts: ShortcutBinding[]
   activeDisplayProfileId: string | null
   mediaStorePath: string | null  // null = default app data path
@@ -38,11 +40,13 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   bibleAutocompleteDelimiter: 'both',
   defaultTranslation: 'KJV',
+  songLinesPerSlide: 4,
   shortcuts: [
     { key: 'space', action: 'advance' },
     { key: 'enter', action: 'advance' },
     { key: 'backspace', action: 'previous' },
     { key: 'arrowleft', action: 'previous' },
+    { key: 'ctrl+s', action: 'save-playlist' },
     { key: 'b', action: 'blackout' },
     { key: 'w', action: 'white' },
     { key: 'l', action: 'logo' },

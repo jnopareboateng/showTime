@@ -25,6 +25,14 @@ export class SlideRenderer {
   private transitionStart: number | null = null
   private transitionDuration = 300
 
+  // Video background state
+  private activeVideo: HTMLVideoElement | null = null
+  private currentSlide: Slide | null = null
+
+  // Image background cache
+  private bgImageCache = new Map<string, HTMLImageElement>()
+  private _currentBgImageSrc: string | null = null
+
   constructor(canvas: HTMLCanvasElement) {
     this.glRenderer = new WebGLRenderer(canvas)
 
@@ -38,16 +46,45 @@ export class SlideRenderer {
     this.loop()
   }
 
+  /**
+   * Provide a resolver function so the renderer can turn asset IDs into
+   * media:// URLs.  Called once from output/main.ts at init.
+   */
+  resolveMediaPath: ((id: string) => Promise<string | null>) | null = null
+
   /** Show a new slide with crossfade. */
   async showSlide(slide: Slide): Promise<void> {
     const start = performance.now()
+
+    // Stop any previous video
+    this.stopActiveVideo()
+    this.currentSlide = slide
 
     // Resize offscreen to match current output resolution
     const canvas = this.glRenderer['gl'].canvas as HTMLCanvasElement
     this.offscreen.width  = canvas.clientWidth  || 1920
     this.offscreen.height = canvas.clientHeight || 1080
 
-    // Render slide to OffscreenCanvas
+    // Handle video background — start video, first frame will be uploaded in loop()
+    if (slide.background.type === 'video' && this.resolveMediaPath) {
+      const path = await this.resolveMediaPath(slide.background.assetId)
+      if (path) {
+        await this.startVideo(path, slide.background.loop, slide.background.muted)
+      }
+    }
+
+    // Handle image background — preload and cache
+    if (slide.background.type === 'image' && this.resolveMediaPath) {
+      const path = await this.resolveMediaPath(slide.background.assetId)
+      if (path) {
+        this._currentBgImageSrc = path
+        await this.loadBgImage(path)
+      }
+    } else {
+      this._currentBgImageSrc = null
+    }
+
+    // Render slide content (text + non-media backgrounds) to OffscreenCanvas
     this.renderSlideToCanvas(slide)
 
     // Upload to GPU texture slot B
@@ -89,6 +126,7 @@ export class SlideRenderer {
 
   destroy(): void {
     if (this.animationId !== null) cancelAnimationFrame(this.animationId)
+    this.stopActiveVideo()
     this.glRenderer.destroy()
   }
 
@@ -110,8 +148,91 @@ export class SlideRenderer {
       }
     }
 
+    // Upload live video frame to texture A every tick (after transition settles)
+    if (this.activeVideo && this.transitionStart === null && this.currentSlide) {
+      if (this.activeVideo.readyState >= 2) {
+        // Re-render: video frame as background + text overlay into slot A
+        this.renderVideoFrame()
+      }
+    }
+
     this.glRenderer.render(progress)
     this.animationId = requestAnimationFrame(this.loop)
+  }
+
+  /** Upload current video frame + text overlay into texture A (live slot). */
+  private renderVideoFrame(): void {
+    if (!this.activeVideo || !this.currentSlide) return
+    const canvas = this.glRenderer['gl'].canvas as HTMLCanvasElement
+    const W = canvas.clientWidth  || 1920
+    const H = canvas.clientHeight || 1080
+
+    // Only resize if dimensions changed
+    if (this.offscreen.width !== W || this.offscreen.height !== H) {
+      this.offscreen.width  = W
+      this.offscreen.height = H
+    }
+
+    const { ctx, offscreen } = this
+
+    // Draw video frame as background (cover fit)
+    ctx.clearRect(0, 0, W, H)
+    const vw = this.activeVideo.videoWidth || W
+    const vh = this.activeVideo.videoHeight || H
+    const scale = Math.max(W / vw, H / vh)
+    const dw = vw * scale
+    const dh = vh * scale
+    ctx.drawImage(this.activeVideo, (W - dw) / 2, (H - dh) / 2, dw, dh)
+
+    // Draw text blocks on top of video
+    for (const block of this.currentSlide.textBlocks) {
+      this.renderTextBlock(block, W, H)
+    }
+
+    // Upload composited frame directly to texture slot A
+    const gl = this.glRenderer['gl']
+    gl.bindTexture(gl.TEXTURE_2D, this.glRenderer['slotA'])
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, offscreen)
+  }
+
+  private async startVideo(src: string, loop: boolean, muted: boolean): Promise<void> {
+    const video = document.createElement('video')
+    video.src = src
+    video.loop = loop
+    video.muted = muted
+    video.playsInline = true
+    video.crossOrigin = 'anonymous'
+    video.style.display = 'none'
+    document.body.appendChild(video)
+
+    await new Promise<void>((resolve) => {
+      video.addEventListener('canplay', () => resolve(), { once: true })
+      video.load()
+    })
+
+    await video.play().catch(err => console.error('[SlideRenderer] video play failed', err))
+    this.activeVideo = video
+  }
+
+  private stopActiveVideo(): void {
+    if (this.activeVideo) {
+      this.activeVideo.pause()
+      this.activeVideo.src = ''
+      this.activeVideo.remove()
+      this.activeVideo = null
+    }
+  }
+
+  private async loadBgImage(src: string): Promise<void> {
+    if (this.bgImageCache.has(src)) return
+    return new Promise<void>((resolve) => {
+      const img = new Image()
+      img.crossOrigin = 'anonymous'
+      img.onload = () => { this.bgImageCache.set(src, img); resolve() }
+      img.onerror = () => resolve()
+      img.src = src
+    })
   }
 
   private renderSlideToCanvas(slide: Slide): void {
@@ -148,8 +269,17 @@ export class SlideRenderer {
       grad.addColorStop(1, bg.to)
       ctx.fillStyle = grad
       ctx.fillRect(0, 0, W, H)
-    } else {
-      // Image/video backgrounds: render black placeholder; media is overlaid by output window
+    } else if (bg.type === 'image') {
+      // Draw cached image as background (cover fit)
+      const img = this._currentBgImageSrc ? this.bgImageCache.get(this._currentBgImageSrc) : null
+      if (img && img.complete && img.naturalWidth > 0) {
+        const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight)
+        const dw = img.naturalWidth * scale
+        const dh = img.naturalHeight * scale
+        ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh)
+      }
+    } else if (bg.type === 'video') {
+      // Video background: first frame drawn black; live frames handled by renderVideoFrame()
       ctx.fillStyle = '#000000'
       ctx.fillRect(0, 0, W, H)
     }

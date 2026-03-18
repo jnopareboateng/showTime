@@ -29,6 +29,8 @@ export interface Song {
   copyright: string
   arrangement: SongSection[]
   importSource: 'manual' | 'songselect' | 'community' | 'openlyrics'
+  /** Optional backing track — references a MediaAsset id (audio type). */
+  audioAssetId: string | null
   createdAt: number
   updatedAt: number
 }

@@ -3,6 +3,35 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --ui-bg: #0c0c14;
+    --ui-panel: #0f0f19;
+    --ui-panel-2: #14141f;
+    --ui-toolbar: #0a0a12;
+    --ui-border: #1a1a26;
+    --ui-btn-bg: #18182a;
+    --ui-btn-border: #2a2a3e;
+    --ui-btn-text: #9090aa;
+    --ui-btn-hover-bg: #22223a;
+    --ui-btn-hover-text: #c0c0d8;
+    --ui-input-bg: #0f0f1a;
+    --ui-input-border: #2a2a3e;
+    --ui-input-text: #d0d0e8;
+    --ui-input-placeholder: #4a4a62;
+    --ui-input-focus: #2563eb;
+    --ui-card-bg: #0c0c18;
+    --ui-card-border: #1e1e2c;
+    --ui-card-text: #9090b8;
+    --ui-card-muted: #4a4a62;
+    --ui-accent-bg: rgba(37, 99, 235, 0.15);
+    --ui-accent-border: rgba(37, 99, 235, 0.3);
+    --ui-accent-text: #93c5fd;
+    --ui-body-text: #e2e2ea;
+    --ui-focus-ring: rgba(37, 99, 235, 0.55);
+    --ui-scrollbar-thumb: #2e2e40;
+    --ui-scrollbar-thumb-hover: #3e3e52;
+  }
+
   html {
     /* SF Pro on macOS, high-quality fallbacks elsewhere */
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
@@ -12,8 +41,8 @@
   }
 
   body {
-    background-color: #0c0c14;
-    color: #e2e2ea;
+    background-color: var(--ui-bg);
+    color: var(--ui-body-text);
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
@@ -24,7 +53,8 @@
   }
 
   *:focus-visible {
-    @apply ring-2 ring-trust ring-offset-1 ring-offset-[#0c0c14];
+    box-shadow: 0 0 0 1px var(--ui-bg), 0 0 0 3px var(--ui-focus-ring);
+    border-radius: 6px;
   }
 
   ::-webkit-scrollbar {
@@ -35,11 +65,11 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2e2e40;
+    background: var(--ui-scrollbar-thumb);
     border-radius: 2px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3e3e52;
+    background: var(--ui-scrollbar-thumb-hover);
   }
 }
 
@@ -83,11 +113,11 @@
 
   /* ─── Broadcast panel surfaces ───────────────────────────────────────── */
   .panel-surface {
-    background: #0f0f19;
+    background: var(--ui-panel);
   }
 
   .panel-elevated {
-    background: #14141f;
+    background: var(--ui-panel-2);
   }
 
   /* ─── Slide thumbnail (legacy compat) ───────────────────────────────── */

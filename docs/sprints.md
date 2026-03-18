@@ -38,7 +38,7 @@
 
 ---
 
-## Sprint 2 — Core Operator Workflow `M2–M3` 🔄
+## Sprint 2 — Core Operator Workflow `M2–M3` ✅
 
 **Goal:** A working operator can run a full Sunday service — slides, scripture, and service order — without leaving the app.
 
@@ -49,7 +49,7 @@
 | 2.2 | Broadcast control-room UI aesthetic (dark, obsidian) | ✅ |
 | 2.3 | Dual monitor preview: PROGRAM (xl, 480×270) + NEXT (sm) | ✅ |
 | 2.4 | TransportBar: Prev / Next / Blackout / White / Logo / Clear | ✅ |
-| 2.5 | Content panel with tabs: Slides · Scripture · Songs | ✅ |
+| 2.5 | Content panel with tabs: Slides · Scripture · Songs · Media | ✅ |
 | 2.6 | Slide thumbnail tray (horizontal, click to jump) | ✅ |
 | 2.7 | Live state badge (LIVE · BLACKOUT · WHITE · LOGO · CLEAR) | ✅ |
 
@@ -90,65 +90,66 @@
 
 ---
 
-## Sprint 3 — Song Library `M4` ⬜
+## Sprint 3 — Song Library `M4` ✅
 
 **Goal:** Operators can search, browse, and display song lyrics from a built-in library or imported files.
 
 ### Song Database
 | # | Item | Status |
 |---|------|--------|
-| 3.1 | `songs` SQLite table: id, title, artist, lyrics_json, created_at | ⬜ |
-| 3.2 | FTS5 search on title + lyrics | ⬜ |
-| 3.3 | `song:*` IPC handlers: search, get, create, update, delete | ⬜ |
+| 3.1 | `songs` SQLite table: id, title, artist, lyrics_json, created_at | ✅ |
+| 3.2 | FTS5 search on title + artist | ✅ |
+| 3.3 | `song:*` IPC handlers: search, get, create, update, delete, import | ✅ |
 
 ### Song Import
 | # | Item | Status |
 |---|------|--------|
-| 3.4 | Plain-text import (title on line 1, blank-line sections) | ⬜ |
-| 3.5 | OpenLyrics XML import (`.xml`) | ⬜ |
-| 3.6 | CCLI SongSelect import (`.usr` / `.sng` files) | ⬜ |
-| 3.7 | Duplicate detection on import | ⬜ |
+| 3.4 | Plain-text import (title on line 1, blank-line sections) | ✅ |
+| 3.5 | OpenLyrics XML import (`.xml`) | ✅ |
+| 3.6 | CCLI SongSelect import (`.usr` / `.sng` files) | ✅ |
+| 3.7 | Duplicate detection on import | ✅ |
 
 ### Songs Tab (SongsTab.tsx)
 | # | Item | Status |
 |---|------|--------|
-| 3.8 | Full library search panel (left column) | ⬜ |
-| 3.9 | Song preview with section breakdown (right column) | ⬜ |
-| 3.10 | Add song to service order → auto-generates slides | ⬜ |
-| 3.11 | Section labels: Verse 1 / Chorus / Bridge / Outro | ⬜ |
+| 3.8 | Full library search panel (left column) | ✅ |
+| 3.9 | Song preview with section breakdown (right column) | ✅ |
+| 3.10 | Add song to service order → auto-generates slides | ✅ |
+| 3.11 | Section labels: Verse 1 / Chorus / Bridge / Outro | ✅ |
 
 ### Slide Auto-generation
 | # | Item | Status |
 |---|------|--------|
-| 3.12 | `createSongSlides(song, theme)` — splits lyrics to slides | ⬜ |
-| 3.13 | Configurable lines-per-slide (default: 4) | ⬜ |
+| 3.12 | `createSongSlides(song, theme)` — splits lyrics to slides | ✅ |
+| 3.13 | Configurable lines-per-slide (default: 4) | ✅ |
 
 ---
 
-## Sprint 4 — Themes + Media Library `M5` ⬜
+## Sprint 4 — Themes + Media Library `M5` ✅
 
 **Goal:** Operators can set visual themes for slides and import background images/videos.
 
 ### Theme System
 | # | Item | Status |
 |---|------|--------|
-| 4.1 | `Theme` type: background + titleFont + bodyFont | ✅ (type only) |
-| 4.2 | Built-in themes: `default-dark`, `worship-dark`, `clean-white` | ⬜ |
-| 4.3 | Theme picker in content panel / slide settings | ⬜ |
-| 4.4 | Theme editor: font family, size, color, shadow, alignment | ⬜ |
-| 4.5 | Background types: solid color, gradient, image, video | ✅ (type only) |
-| 4.6 | Per-item theme override in service order | ⬜ |
+| 4.1 | `Theme` type: background + titleFont + bodyFont | ✅ |
+| 4.2 | Built-in themes: `default-dark`, `worship-dark`, `clean-white` | ✅ |
+| 4.3 | Theme picker in content panel / slide settings | ✅ |
+| 4.4 | Theme editor: font family, size, color, shadow, alignment | ✅ |
+| 4.5 | Background types: solid color, gradient, image, video | ✅ |
+| 4.6 | Per-item theme override in service order | ✅ |
 
 ### Media Library
 | # | Item | Status |
 |---|------|--------|
-| 4.7 | `MediaAsset` type: image / video / audio | ✅ (type only) |
-| 4.8 | Media import: drag-drop or file picker | ⬜ |
-| 4.9 | Thumbnail generation for images and video keyframes | ⬜ |
-| 4.10 | Media panel: grid view, filter by type/tag | ⬜ |
-| 4.11 | Drag media from library → service order as background | ⬜ |
-| 4.12 | Video loop / mute controls on active slide | ⬜ |
-| 4.13 | WebGL video texture rendering in output window | ⬜ |
+| 4.7 | `MediaAsset` type: image / video / audio | ✅ |
+| 4.8 | Media import: file picker (images, video, audio) | ✅ |
+| 4.9 | Thumbnail generation for images (nativeImage) | ✅ |
+| 4.10 | Media panel: grid view, filter by type, search | ✅ |
+| 4.11 | Drag media from library → service order as background | ✅ |
+| 4.12 | Video loop / mute controls on active slide | ✅ |
+| 4.13 | WebGL video texture rendering in output window | ✅ |
+| 4.14 | `audioAssetId` on Song — backing track link to media asset | ✅ |
 
 ---
 
@@ -214,15 +215,9 @@
 
 ---
 
-## Currently Active — Sprint 2 Close-out
+## Currently Active — Sprint 5
 
-Remaining items before Sprint 3 begins:
-
-1. **⬜ 2.10** Keyboard reorder (`Alt+↑` / `Alt+↓`) in both PREP and LIVE
-2. **⬜ 2.13** Inline playlist rename (click-to-edit)
-3. **⬜ 2.23** "Return to playlist" indicator after ad-hoc scripture send
-4. **⬜ 2.30** F11 fullscreen for output window
-5. **⬜ 7.2** First store tests (`playlist-store`, `bible-store`) — can run in parallel
+All Sprint 4 items complete. Next: Sprint 5 — Slide Editor + Presenter Tools.
 
 ---
 
@@ -233,7 +228,7 @@ Remaining items before Sprint 3 begins:
 | S1 | `src/main/db/`, `src/shared/`, `src/preload/`, `src/output/` |
 | S2 | `src/renderer/components/`, `src/renderer/stores/`, `src/renderer/hooks/` |
 | S3 | `src/main/db/song-queries.ts` (new), `src/renderer/components/content-panel/SongsTab.tsx` |
-| S4 | `src/renderer/components/media-library/`, `src/main/services/media-import.ts` (new) |
+| S4 | `src/renderer/components/media-library/`, `src/main/db/media-queries.ts`, `src/main/ipc/media-handlers.ts`, `src/renderer/stores/media-store.ts`, `src/renderer/utils/theme-presets.ts`, `src/renderer/utils/slide-theme.ts` |
 | S5 | `src/renderer/components/slide-editor/` (new), `src/output/renderer/` |
 | S6 | `src/renderer/components/settings/` (new), `src/main/services/display-manager.ts` |
 | S7 | `tests/`, `electron-builder.yml`, GitHub Actions CI |
