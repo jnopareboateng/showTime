@@ -15,6 +15,7 @@ import {
   useSortable,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { GripVertical, Check } from 'lucide-react'
 import { useBibleStore } from '../../stores/bible-store'
 import { useDisplayStore } from '../../stores/display-store'
 import { usePlaylistStore } from '../../stores/playlist-store'
@@ -45,22 +46,22 @@ type SearchMode = 'reference' | 'fulltext'
  * Both modes share: Send to Output (IPC) + Add to Service (store).
  */
 export default function BibleTab(): JSX.Element {
-  const activeTranslation    = useBibleStore(s => s.activeTranslation)
-  const translations         = useBibleStore(s => s.translations)
-  const lastPassage          = useBibleStore(s => s.lastPassage)
-  const collection           = useBibleStore(s => s.collection)
+  const activeTranslation = useBibleStore(s => s.activeTranslation)
+  const translations = useBibleStore(s => s.translations)
+  const lastPassage = useBibleStore(s => s.lastPassage)
+  const collection = useBibleStore(s => s.collection)
   const setActiveTranslation = useBibleStore(s => s.setActiveTranslation)
-  const setLastPassage       = useBibleStore(s => s.setLastPassage)
-  const addToCollection      = useBibleStore(s => s.addToCollection)
+  const setLastPassage = useBibleStore(s => s.setLastPassage)
+  const addToCollection = useBibleStore(s => s.addToCollection)
   const removeFromCollection = useBibleStore(s => s.removeFromCollection)
-  const reorderCollection    = useBibleStore(s => s.reorderCollection)
-  const clearCollection      = useBibleStore(s => s.clearCollection)
-  const setOutputState       = useDisplayStore(s => s.setOutputState)
-  const setLiveSlide         = useDisplayStore(s => s.setLiveSlide)
-  const setAdHocScripture    = useDisplayStore(s => s.setAdHocScripture)
-  const playlist             = usePlaylistStore(s => s.playlist)
-  const setPlaylist          = usePlaylistStore(s => s.setPlaylist)
-  const updatePlaylist       = usePlaylistStore(s => s.updatePlaylist)
+  const reorderCollection = useBibleStore(s => s.reorderCollection)
+  const clearCollection = useBibleStore(s => s.clearCollection)
+  const setOutputState = useDisplayStore(s => s.setOutputState)
+  const setLiveSlide = useDisplayStore(s => s.setLiveSlide)
+  const setAdHocScripture = useDisplayStore(s => s.setAdHocScripture)
+  const playlist = usePlaylistStore(s => s.playlist)
+  const setPlaylist = usePlaylistStore(s => s.setPlaylist)
+  const updatePlaylist = usePlaylistStore(s => s.updatePlaylist)
 
   const [mode, setMode] = useState<SearchMode>('reference')
   const prevTranslationRef = useRef(activeTranslation)
@@ -105,9 +106,8 @@ export default function BibleTab(): JSX.Element {
               <button
                 key={m}
                 onClick={() => setMode(m)}
-                className={`px-3 py-1 transition-all text-[10px] tracking-[0.06em] uppercase ${
-                  mode === m ? 'bg-ui-accent-bg text-ui-accent-text font-semibold' : 'bg-ui-input-bg text-ui-card-muted'
-                } ${m === 'reference' ? 'border-r border-ui-input-border' : ''}`}
+                className={`px-3 py-1 transition-all text-[10px] tracking-[0.06em] uppercase ${mode === m ? 'bg-ui-accent-bg text-ui-accent-text font-semibold' : 'bg-ui-input-bg text-ui-card-muted'
+                  } ${m === 'reference' ? 'border-r border-ui-input-border' : ''}`}
               >
                 {m === 'reference' ? 'Reference' : 'Search'}
               </button>
@@ -197,7 +197,7 @@ interface SharedProps {
 /** Extract the part of inputValue AFTER the book name (chapter + verse string). */
 function afterBook(inputValue: string, bookName: string): string {
   const prefix = bookName.toLowerCase()
-  const lower  = inputValue.toLowerCase()
+  const lower = inputValue.toLowerCase()
   if (!lower.startsWith(prefix)) return inputValue
   return inputValue.slice(bookName.length).trimStart()
 }
@@ -208,7 +208,7 @@ function parseChapterVerse(s: string): { chapter: number | null; verse: number |
   if (!m) return { chapter: null, verse: null, verseEnd: null }
   return {
     chapter: parseInt(m[1]!, 10),
-    verse:   m[2] ? parseInt(m[2], 10) : null,
+    verse: m[2] ? parseInt(m[2], 10) : null,
     verseEnd: m[3] ? parseInt(m[3], 10) : null,
   }
 }
@@ -238,9 +238,8 @@ async function fetchPassage(
 }
 
 function buildBibleItem(passage: BiblePassage, activeTranslation: string): BibleItem {
-  const label = `${passage.book} ${passage.chapter}:${passage.verseStart}${
-    passage.verseEnd !== passage.verseStart ? `–${passage.verseEnd}` : ''
-  } (${passage.translation})`
+  const label = `${passage.book} ${passage.chapter}:${passage.verseStart}${passage.verseEnd !== passage.verseStart ? `–${passage.verseEnd}` : ''
+    } (${passage.translation})`
   return {
     id: `bible-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     type: 'bible',
@@ -264,11 +263,11 @@ function buildBibleItem(passage: BiblePassage, activeTranslation: string): Bible
 function rankSuggestions(results: BookAutocompleteResult[], input: string): BookAutocompleteResult[] {
   const lc = input.toLowerCase()
   const score = (r: BookAutocompleteResult): number => {
-    const nameLc  = r.book.name.toLowerCase()
+    const nameLc = r.book.name.toLowerCase()
     const aliasLc = r.matchedAlias.toLowerCase()
-    if (aliasLc === lc)         return 0
-    if (nameLc  === lc)         return 1
-    if (nameLc.startsWith(lc))  return 2
+    if (aliasLc === lc) return 0
+    if (nameLc === lc) return 1
+    if (nameLc.startsWith(lc)) return 2
     if (aliasLc.startsWith(lc)) return 3
     return 100 + r.book.id        // fallback — canonical order
   }
@@ -281,14 +280,14 @@ function rankSuggestions(results: BookAutocompleteResult[], input: string): Book
 function ReferenceSearch({
   activeTranslation, playlist, setPlaylist, updatePlaylist, setLastPassage, setOutputState, setLiveSlide, addToCollection, setAdHocScripture,
 }: SharedProps): JSX.Element {
-  const inputRef    = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const [inputValue,   setInputValue]   = useState('')
+  const [inputValue, setInputValue] = useState('')
   const [resolvedBook, setResolvedBook] = useState<BibleBook | null>(null)
-  const [suggestions,  setSuggestions]  = useState<BookAutocompleteResult[]>([])
-  const [status,       setStatus]       = useState<'idle' | 'loading' | 'sent' | 'error'>('idle')
-  const [errorMsg,     setErrorMsg]     = useState('')
+  const [suggestions, setSuggestions] = useState<BookAutocompleteResult[]>([])
+  const [status, setStatus] = useState<'idle' | 'loading' | 'sent' | 'error'>('idle')
+  const [errorMsg, setErrorMsg] = useState('')
 
   // Derived: parse chapter/verse from the part of input AFTER the book name
   const tail = resolvedBook ? afterBook(inputValue, resolvedBook.name) : ''
@@ -298,13 +297,13 @@ function ReferenceSearch({
   // Ghost-text: if top suggestion's name is a prefix extension of current input, show the rest
   const ghostSuffix = (!resolvedBook && suggestions.length > 0)
     ? (() => {
-        const top = suggestions[0]!
-        const lc  = inputValue.toLowerCase()
-        if (top.book.name.toLowerCase().startsWith(lc) && lc.length > 0) {
-          return top.book.name.slice(inputValue.length)
-        }
-        return ''
-      })()
+      const top = suggestions[0]!
+      const lc = inputValue.toLowerCase()
+      if (top.book.name.toLowerCase().startsWith(lc) && lc.length > 0) {
+        return top.book.name.slice(inputValue.length)
+      }
+      return ''
+    })()
     : ''
 
   useEffect(() => { inputRef.current?.focus() }, [])
@@ -391,7 +390,7 @@ function ReferenceSearch({
     if (bookPart.length < 2) { setSuggestions([]); return }
     debounceRef.current = setTimeout(async () => {
       try {
-        const raw    = await window.api.bible.bookAutocomplete(bookPart)
+        const raw = await window.api.bible.bookAutocomplete(bookPart)
         const ranked = rankSuggestions(raw, bookPart)
         setSuggestions(ranked)
         onResults?.(ranked)
@@ -436,7 +435,7 @@ function ReferenceSearch({
       runAutocomplete(bookPart, (ranked) => {
         if (ranked.length === 0) return
         const top = ranked[0]!
-        const lc  = bookPart.toLowerCase()
+        const lc = bookPart.toLowerCase()
         // Auto-resolve if the top result clearly matches (name starts with input)
         if (top.book.name.toLowerCase().startsWith(lc) || top.matchedAlias.toLowerCase() === lc) {
           const finalVal = top.book.name + ' ' + chapTail
@@ -491,7 +490,7 @@ function ReferenceSearch({
       // Book NOT yet resolved — auto-resolve from top suggestion then send
       const top = suggestions[0]
       if (!top) return
-      const m      = currentVal.match(/^[A-Za-z][A-Za-z0-9 ]*?\s+(\d.*)$/)
+      const m = currentVal.match(/^[A-Za-z][A-Za-z0-9 ]*?\s+(\d.*)$/)
       const chTail = m ? m[1]! : ''
       const parsed = parseChapterVerse(chTail)
       if (parsed.chapter && parsed.verse) {
@@ -538,7 +537,7 @@ function ReferenceSearch({
             zIndex: 1,
           }}
           onFocus={e => { if (!inputBorderColor) (e.target as HTMLInputElement).style.borderColor = '#2563EB' }}
-          onBlur={e  => { if (!inputBorderColor) (e.target as HTMLInputElement).style.borderColor = 'var(--ui-input-border)' }}
+          onBlur={e => { if (!inputBorderColor) (e.target as HTMLInputElement).style.borderColor = 'var(--ui-input-border)' }}
         />
 
         {/* Book-resolved badge */}
@@ -601,7 +600,7 @@ function ReferenceSearch({
             className="flex-1 py-2"
             variant="default"
           >
-            {status === 'loading' ? '…' : status === 'sent' ? '✓ Sent' : 'Send to Output'}
+            {status === 'loading' ? '…' : status === 'sent' ? <><Check size={12} className="inline" /> Sent</> : 'Send to Output'}
           </Button>
           <Button
             onMouseDown={e => {
@@ -630,7 +629,7 @@ function ReferenceSearch({
 
 function FulltextSearch(props: SharedProps): JSX.Element {
   const { activeTranslation, setLastPassage, setOutputState, setLiveSlide, addToCollection } = props
-  const [query,   setQuery]   = useState('')
+  const [query, setQuery] = useState('')
   const [results, setResults] = useState<BibleSearchResult[]>([])
   const [loading, setLoading] = useState(false)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -886,7 +885,7 @@ function CollectionRow({
         {...listeners}
         aria-label="Drag passage"
       >
-        ⋮⋮
+        <GripVertical size={12} />
       </button>
       <span className="flex-1 truncate text-[10px] text-ui-card-text">
         {label}

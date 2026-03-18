@@ -1,5 +1,6 @@
 import { CSS } from '@dnd-kit/utilities'
 import { useSortable } from '@dnd-kit/sortable'
+import { GripVertical } from 'lucide-react'
 import type { PlaylistItem as PlaylistItemType } from '@shared/types'
 
 interface Props {
@@ -13,13 +14,13 @@ interface Props {
 
 /** Type badge colors — inline style for precision */
 const TYPE_CONFIG: Record<string, { label: string; bg: string; color: string }> = {
-  song:         { label: 'Song',  bg: 'rgba(147,51,234,0.18)',  color: '#c084fc' },
-  bible:        { label: 'Bible', bg: 'rgba(37,99,235,0.18)',   color: '#93c5fd' },
-  media:        { label: 'Media', bg: 'rgba(245,158,11,0.18)',  color: '#fcd34d' },
-  blank:        { label: 'Blank', bg: 'rgba(75,85,99,0.25)',    color: '#9ca3af' },
-  custom:       { label: 'Slide', bg: 'rgba(20,184,166,0.18)',  color: '#5eead4' },
-  timer:        { label: 'Timer', bg: 'rgba(249,115,22,0.18)',  color: '#fb923c' },
-  announcement: { label: 'Ann.',  bg: 'rgba(34,197,94,0.18)',   color: '#86efac' },
+  song:         { label: 'Song',  bg: 'var(--ui-type-song-bg)',         color: 'var(--ui-type-song-text)' },
+  bible:        { label: 'Bible', bg: 'var(--ui-type-bible-bg)',        color: 'var(--ui-type-bible-text)' },
+  media:        { label: 'Media', bg: 'var(--ui-type-media-bg)',        color: 'var(--ui-type-media-text)' },
+  blank:        { label: 'Blank', bg: 'var(--ui-type-blank-bg)',        color: 'var(--ui-type-blank-text)' },
+  custom:       { label: 'Slide', bg: 'var(--ui-type-custom-bg)',       color: 'var(--ui-type-custom-text)' },
+  timer:        { label: 'Timer', bg: 'var(--ui-type-timer-bg)',        color: 'var(--ui-type-timer-text)' },
+  announcement: { label: 'Ann.',  bg: 'var(--ui-type-announcement-bg)', color: 'var(--ui-type-announcement-text)' },
 }
 
 export default function PlaylistItemComponent({
@@ -71,7 +72,7 @@ export default function PlaylistItemComponent({
         className="w-3 h-5 flex items-center justify-center cursor-grab active:cursor-grabbing text-ui-card-muted"
         title="Drag to reorder"
       >
-        ⋮⋮
+        <GripVertical size={12} />
       </button>
 
       {/* Index number */}

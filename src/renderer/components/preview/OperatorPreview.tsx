@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useDisplayStore } from '../../stores/display-store'
+import { useAppStore } from '../../stores/app-store'
 import SlideThumbnail from './SlideThumbnail'
 
 /**
@@ -15,18 +16,42 @@ export default function OperatorPreview(): JSX.Element {
   const liveSlide        = useDisplayStore(s => s.liveSlide)
   const setOutputState   = useDisplayStore(s => s.setOutputState)
   const setLiveSlide     = useDisplayStore(s => s.setLiveSlide)
+  const mode             = useAppStore(s => s.mode)
 
-  // Fire output IPC whenever active slide changes
+  // Track the last slide+item we sent so we don't double-send on mode change
+  const lastSentRef = useRef<string | null>(null)
+
+  // Always update local preview state
   useEffect(() => {
-    if (!activeSlide) return
+    if (activeSlide) setLiveSlide(activeSlide)
+  }, [activeItemIndex, activeSlideIndex, activeSlide, setLiveSlide])
+
+  // Send to output when slide changes in LIVE mode
+  useEffect(() => {
+    if (!activeSlide || mode !== 'LIVE') return
+
+    // Build a key for this specific slide position
+    const key = `${activeItemIndex}:${activeSlideIndex}`
+    // Skip if we already sent this exact slide (e.g. mode just changed but slide didn't)
+    if (lastSentRef.current === key) return
+    lastSentRef.current = key
+
     setOutputState('live')
-    setLiveSlide(activeSlide)
+    const item = usePlaylistStore.getState().activeItem()
     window.api.output.showSlide({
       slideJson: JSON.stringify(activeSlide),
       transitionMs: activeSlide.transitionMs,
       role: 'live',
+      slideIndex: activeSlideIndex,
+      totalSlides: item?.slides.length ?? 0,
+      itemLabel: item?.label ?? '',
     }).catch(console.error)
-  }, [activeItemIndex, activeSlideIndex, activeSlide, setOutputState, setLiveSlide])
+  }, [activeItemIndex, activeSlideIndex, activeSlide, setOutputState, mode])
+
+  // Reset sent tracking when leaving LIVE
+  useEffect(() => {
+    if (mode !== 'LIVE') lastSentRef.current = null
+  }, [mode])
 
   const activeItem = playlist?.items[activeItemIndex] ?? null
   const isLive = Boolean(liveSlide)

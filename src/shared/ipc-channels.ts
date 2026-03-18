@@ -26,6 +26,11 @@ export const IPC = {
   OUTPUT_CLEAR:           'output:clear',
   OUTPUT_SLIDE_READY:     'output:slide-ready',   // output → main (ACK < 100ms)
   OUTPUT_TOGGLE_FULLSCREEN: 'output:toggle-fullscreen',
+  OUTPUT_OPEN_WINDOW:     'output:open-window',
+  OUTPUT_CLOSE_WINDOW:    'output:close-window',
+  OUTPUT_WINDOW_CLOSED:   'output:window-closed',  // main → operator (push)
+  OUTPUT_NAV_ADVANCE:     'output:nav-advance',    // output → main → operator
+  OUTPUT_NAV_PREVIOUS:    'output:nav-previous',   // output → main → operator
 
   // ─── Display / Screens ────────────────────────────────────────────────────
   DISPLAY_LIST:           'display:list',

@@ -1,5 +1,6 @@
 import { app, BrowserWindow, screen } from 'electron'
 import { join } from 'path'
+import { IPC } from '@shared/ipc-channels'
 import type { OutputRole, DisplayProfile } from '@shared/types'
 
 export interface OutputWindow {
@@ -51,9 +52,16 @@ export function createOutputWindow(
     win.loadFile(join(__dirname, '../renderer/output/index.html'))
   }
 
-  // Keep registry clean even if a window is closed externally.
+  // Keep registry clean and notify operator when output closes.
   win.on('closed', () => {
     _outputs.delete(displayId)
+    // Notify operator window so it can exit LIVE mode
+    const allWindows = BrowserWindow.getAllWindows()
+    for (const w of allWindows) {
+      if (!w.isDestroyed() && w.webContents && !w.webContents.isDestroyed()) {
+        try { w.webContents.send(IPC.OUTPUT_WINDOW_CLOSED) } catch { /* ignore */ }
+      }
+    }
   })
 
   _outputs.set(displayId, { window: win, role, displayId })

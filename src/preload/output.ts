@@ -47,6 +47,9 @@ const outputApi = {
   resolveMediaPath: (id: string): Promise<string | null> => {
     return ipcRenderer.invoke(IPC.MEDIA_RESOLVE_PATH, id)
   },
+
+  navAdvance: (): void => { ipcRenderer.send(IPC.OUTPUT_NAV_ADVANCE) },
+  navPrevious: (): void => { ipcRenderer.send(IPC.OUTPUT_NAV_PREVIOUS) },
 }
 
 contextBridge.exposeInMainWorld('outputApi', outputApi)

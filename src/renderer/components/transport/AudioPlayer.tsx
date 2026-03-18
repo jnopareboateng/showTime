@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Play, Pause, Music } from 'lucide-react'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import type { SongItem } from '@shared/types'
 
@@ -94,7 +95,7 @@ export default function AudioPlayer(): JSX.Element {
             className="bg-transparent border-none cursor-pointer text-live text-[13px] shrink-0 p-0"
             title={playing ? 'Pause backing track' : 'Play backing track'}
           >
-            {playing ? '⏸' : '▶'}
+            {playing ? <Pause size={13} /> : <Play size={13} />}
           </button>
 
           {/* Time */}
@@ -117,7 +118,7 @@ export default function AudioPlayer(): JSX.Element {
             {fmt(duration)}
           </span>
 
-          <span className="text-[9px] text-obs-800 font-system-mono">♫</span>
+          <Music size={11} className="text-obs-800" />
         </div>
       )}
     </>

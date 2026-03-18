@@ -157,6 +157,31 @@ export function registerDisplayHandlers(): void {
     return true;
   });
 
+  ipcMain.handle(IPC.OUTPUT_OPEN_WINDOW, () => {
+    // If an output window already exists, just bring it to front.
+    const existing = getAllOutputWindows().find(o => !o.window.isDestroyed())?.window;
+    if (existing) {
+      if (!existing.isVisible()) existing.show();
+      existing.focus();
+      return true;
+    }
+
+    // Otherwise create one on secondary display when available.
+    const displays = screen.getAllDisplays();
+    const primary = screen.getPrimaryDisplay();
+    const target = displays.find(d => d.id !== primary.id) ?? primary;
+    const win = createOutputWindow(String(target.id), "live");
+    if (!win.isVisible()) win.show();
+    win.focus();
+    return true;
+  });
+
+  // Close all output windows
+  ipcMain.handle(IPC.OUTPUT_CLOSE_WINDOW, () => {
+    destroyAllOutputWindows();
+    return true;
+  });
+
   ipcMain.handle(IPC.OUTPUT_BLACKOUT, () => {
     broadcastToAll(IPC.OUTPUT_BLACKOUT);
     return true;
@@ -172,6 +197,16 @@ export function registerDisplayHandlers(): void {
   ipcMain.handle(IPC.OUTPUT_CLEAR, () => {
     broadcastToAll(IPC.OUTPUT_CLEAR);
     return true;
+  });
+
+  // Nav commands from output window → forward to operator
+  ipcMain.on(IPC.OUTPUT_NAV_ADVANCE, () => {
+    const win = getOperatorWindow();
+    if (win && !win.isDestroyed()) win.webContents.send(IPC.OUTPUT_NAV_ADVANCE);
+  });
+  ipcMain.on(IPC.OUTPUT_NAV_PREVIOUS, () => {
+    const win = getOperatorWindow();
+    if (win && !win.isDestroyed()) win.webContents.send(IPC.OUTPUT_NAV_PREVIOUS);
   });
 
   // Screen change events — push to operator renderer

@@ -6,6 +6,10 @@ import { useDisplayStore } from '../stores/display-store'
 import type { KeyAction } from '@shared/types'
 import type { Slide } from '@shared/types'
 
+function isEditingTarget(el: HTMLElement): boolean {
+  return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable
+}
+
 /**
  * Global keyboard handler — mounted once at the app root.
  *
@@ -129,13 +133,35 @@ export function useKeyboard(): void {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent): void => {
-      // Never intercept when user is typing in an input/textarea (except overlay)
       const target = e.target as HTMLElement
-      const isEditing = (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable
-      )
+      const isEditing = isEditingTarget(target)
+
+      // ── Escape exits LIVE mode ─────────────────────────────────
+      if (e.key === 'Escape' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) {
+        const currentMode = useAppStore.getState().mode
+        if (currentMode === 'LIVE') {
+          e.preventDefault()
+          useAppStore.getState().setMode('PREP')
+          void window.api.output.closeWindow()
+          return
+        }
+      }
+
+      // ── Arrow keys for slide navigation (both modes, when not editing) ──
+      if (!isEditing && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault()
+          advance()
+          setAdHocScripture(false)
+          return
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault()
+          previous()
+          setAdHocScripture(false)
+          return
+        }
+      }
 
       // Hardwired fallbacks so essential shortcuts keep working even if
       // user-custom shortcut settings don't include them.
@@ -198,7 +224,7 @@ export function useKeyboard(): void {
 
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [mode, shortcutMap, dispatchAction, moveActiveItem])
+  }, [mode, shortcutMap, dispatchAction, moveActiveItem, advance, previous, setAdHocScripture])
 }
 
 /** Build a normalised key string from a KeyboardEvent. e.g. "ctrl+shift+p" */

@@ -94,11 +94,31 @@ const api = {
     showSlide: (payload: OutputSlidePayload): Promise<boolean> =>
       ipcRenderer.invoke(IPC.OUTPUT_SHOW_SLIDE, payload),
 
+    openWindow: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_OPEN_WINDOW),
+    closeWindow: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_CLOSE_WINDOW),
     toggleFullscreen: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_TOGGLE_FULLSCREEN),
     blackout: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_BLACKOUT),
     white:    (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_WHITE),
     logo:     (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_LOGO),
     clear:    (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_CLEAR),
+
+    onWindowClosed: (cb: () => void): (() => void) => {
+      const handler = (): void => cb()
+      ipcRenderer.on(IPC.OUTPUT_WINDOW_CLOSED, handler)
+      return () => ipcRenderer.off(IPC.OUTPUT_WINDOW_CLOSED, handler)
+    },
+
+    onNavAdvance: (cb: () => void): (() => void) => {
+      const handler = (): void => cb()
+      ipcRenderer.on(IPC.OUTPUT_NAV_ADVANCE, handler)
+      return () => ipcRenderer.off(IPC.OUTPUT_NAV_ADVANCE, handler)
+    },
+
+    onNavPrevious: (cb: () => void): (() => void) => {
+      const handler = (): void => cb()
+      ipcRenderer.on(IPC.OUTPUT_NAV_PREVIOUS, handler)
+      return () => ipcRenderer.off(IPC.OUTPUT_NAV_PREVIOUS, handler)
+    },
   },
 
   // ─── Display ────────────────────────────────────────────────────────────

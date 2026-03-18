@@ -1,8 +1,8 @@
-import { app, BrowserWindow, protocol, net, screen } from 'electron'
+import { app, BrowserWindow, protocol, net } from 'electron'
 import { join } from 'path'
 import { initDb, closeDb } from './db/index'
 import { createOperatorWindow, destroyOperatorWindow } from './windows/operator-window'
-import { createOutputWindow, destroyAllOutputWindows } from './windows/output-window'
+import { destroyAllOutputWindows } from './windows/output-window'
 import { registerBibleHandlers } from './ipc/bible-handlers'
 import { registerDisplayHandlers, registerF11Fullscreen } from './ipc/display-handlers'
 import { registerPlaylistHandlers } from './ipc/playlist-handlers'
@@ -64,13 +64,6 @@ app.whenReady().then(() => {
   // Create main operator window
   createOperatorWindow()
   registerF11Fullscreen()
-
-  // Auto-create output window on startup.
-  // Prefer a secondary display; fall back to primary if only one screen.
-  const displays = screen.getAllDisplays()
-  const primary  = screen.getPrimaryDisplay()
-  const target   = displays.find(d => d.id !== primary.id) ?? primary
-  createOutputWindow(String(target.id), 'live')
 
   // Open DevTools on F12 in development
   if (!app.isPackaged) {

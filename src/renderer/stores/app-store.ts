@@ -6,11 +6,18 @@ import { DEFAULT_SETTINGS } from '@shared/types'
 export type AppMode = 'PREP' | 'LIVE'
 export type ContentTab = 'slides' | 'bible' | 'songs' | 'media'
 
+interface PanelVisibility {
+  playlist: boolean
+  media: boolean
+  content: boolean
+}
+
 interface AppState {
   mode: AppMode
   contentTab: ContentTab
   settings: Settings
   isLoading: boolean
+  panels: PanelVisibility
 
   // Actions
   setMode: (mode: AppMode) => void
@@ -18,6 +25,7 @@ interface AppState {
   setContentTab: (tab: ContentTab) => void
   setSettings: (settings: Settings) => void
   updateSettings: (partial: Partial<Settings>) => void
+  togglePanel: (panel: keyof PanelVisibility) => void
 
   // Shortcut lookup — O(1) via prebuilt map
   shortcutMap: Map<string, KeyAction>
@@ -30,11 +38,13 @@ export const useAppStore = create<AppState>()(
     contentTab: 'slides',
     settings: { ...DEFAULT_SETTINGS },
     isLoading: true,
+    panels: { playlist: true, media: true, content: true },
     shortcutMap: buildShortcutMap(DEFAULT_SETTINGS.shortcuts),
 
     setMode: (mode) => set({ mode }),
     toggleMode: () => set(s => ({ mode: s.mode === 'PREP' ? 'LIVE' : 'PREP' })),
     setContentTab: (contentTab) => set({ contentTab }),
+    togglePanel: (panel) => set(s => ({ panels: { ...s.panels, [panel]: !s.panels[panel] } })),
 
     setSettings: (settings) => {
       const map = buildShortcutMap(settings.shortcuts)

@@ -1,3 +1,5 @@
+import { useState, useEffect, useCallback } from 'react'
+import { ChevronLeft, ChevronRight, Undo2, FilePlus, FolderOpen, Save, Radio } from 'lucide-react'
 import { useAppStore } from '../../stores/app-store'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useDisplayStore } from '../../stores/display-store'
@@ -11,20 +13,22 @@ const btnBase =
   'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-all duration-100 select-none shrink-0 min-h-btn'
 
 export default function TransportBar(): JSX.Element {
-  const mode             = useAppStore(s => s.mode)
-  const toggleMode       = useAppStore(s => s.toggleMode)
-  const advance          = usePlaylistStore(s => s.advance)
-  const previous         = usePlaylistStore(s => s.previous)
-  const setPlaylist      = usePlaylistStore(s => s.setPlaylist)
-  const setFilePath      = usePlaylistStore(s => s.setFilePath)
-  const markClean        = usePlaylistStore(s => s.markClean)
-  const playlist         = usePlaylistStore(s => s.playlist)
-  const filePath         = usePlaylistStore(s => s.filePath)
-  const outputState      = useDisplayStore(s => s.outputState)
-  const setOutput        = useDisplayStore(s => s.setOutputState)
-  const adHocScripture   = useDisplayStore(s => s.adHocScripture)
+  const mode = useAppStore(s => s.mode)
+  const setMode = useAppStore(s => s.setMode)
+  const advance = usePlaylistStore(s => s.advance)
+  const previous = usePlaylistStore(s => s.previous)
+  const setPlaylist = usePlaylistStore(s => s.setPlaylist)
+  const setFilePath = usePlaylistStore(s => s.setFilePath)
+  const markClean = usePlaylistStore(s => s.markClean)
+  const playlist = usePlaylistStore(s => s.playlist)
+  const filePath = usePlaylistStore(s => s.filePath)
+  const outputState = useDisplayStore(s => s.outputState)
+  const setOutput = useDisplayStore(s => s.setOutputState)
+  const adHocScripture = useDisplayStore(s => s.adHocScripture)
   const setAdHocScripture = useDisplayStore(s => s.setAdHocScripture)
-  const setLiveSlide     = useDisplayStore(s => s.setLiveSlide)
+  const setLiveSlide = useDisplayStore(s => s.setLiveSlide)
+
+  const [countdown, setCountdown] = useState<number | null>(null)
 
   const clearAdHoc = (): void => { if (adHocScripture) setAdHocScripture(false) }
 
@@ -61,9 +65,6 @@ export default function TransportBar(): JSX.Element {
   const handleClear = async (): Promise<void> => {
     setOutput('clear')
   }
-  const handleFullscreen = async (): Promise<void> => {
-    await window.api.output.toggleFullscreen()
-  }
 
   const handleReturnToPlaylist = async (): Promise<void> => {
     const slide = usePlaylistStore.getState().activeSlide()
@@ -74,118 +75,180 @@ export default function TransportBar(): JSX.Element {
     await window.api.output.showSlide({ slideJson: JSON.stringify(slide), transitionMs: 300, role: 'live' })
   }
 
+  // Go Live: start 3-second countdown, then open output + switch to LIVE
+  const handleGoLive = useCallback(() => {
+    if (countdown !== null) return // already counting
+    setCountdown(3)
+  }, [countdown])
+
+  // Exit Live: close output window + switch to PREP
+  const handleExitLive = useCallback(() => {
+    setMode('PREP')
+    setOutput('clear')
+    void window.api.output.closeWindow()
+  }, [setMode, setOutput])
+
+  // Countdown tick
+  useEffect(() => {
+    if (countdown === null) return
+    if (countdown <= 0) {
+      // Countdown finished — go live
+      setCountdown(null)
+      void (async () => {
+        await window.api.output.openWindow()
+        // Give the output renderer time to initialise its WebGL canvas
+        await new Promise(r => setTimeout(r, 1200))
+        setMode('LIVE')
+        // Send current active slide to output
+        const state = usePlaylistStore.getState()
+        const slide = state.activeSlide()
+        const item = state.activeItem()
+        if (slide) {
+          setOutput('live')
+          setLiveSlide(slide)
+          await window.api.output.showSlide({
+            slideJson: JSON.stringify(slide),
+            transitionMs: 300,
+            role: 'live',
+            slideIndex: state.activeSlideIndex,
+            totalSlides: item?.slides.length ?? 0,
+            itemLabel: item?.label ?? '',
+          })
+        }
+      })()
+      return
+    }
+    const timer = setTimeout(() => setCountdown(countdown - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [countdown, setMode, setOutput, setLiveSlide])
+
   const isLive = mode === 'LIVE'
+  const isCounting = countdown !== null
 
   return (
-    <div className="flex items-center gap-2.5 px-4 py-2 shrink-0 bg-ui-toolbar border-b border-ui-border min-h-[48px]">
-      {/* ── File ops ─────────────────────────────────────── */}
-      <div className="flex items-center gap-1.5">
-        <button onClick={handleNew} className={`${btnBase} btn-neutral`} title="New playlist (Ctrl+N)">
-          New
-        </button>
-        <button onClick={handleOpen} className={`${btnBase} btn-neutral`} title="Open playlist (Ctrl+O)">
-          Open
-        </button>
-        <button onClick={() => void handleSave()} className={`${btnBase} btn-neutral`} title="Save playlist (Ctrl+S)">
-          Save
-        </button>
-      </div>
-
-      {DIVIDER}
-
-      {/* ── Transport ─────────────────────────────────────── */}
-      <div className="flex items-center gap-1.5">
-        <button
-          onClick={() => { clearAdHoc(); previous() }}
-          className={`${btnBase} btn-neutral font-system-mono`}
-          title="Previous slide (Backspace)"
-        >
-          <span className="opacity-50 text-[10px]">◄</span>
-          <span>Prev</span>
-        </button>
-        <button
-          onClick={() => { clearAdHoc(); advance() }}
-          className={`${btnBase} btn-next font-system-mono`}
-          title="Next slide (Space / Enter)"
-        >
-          <span>Next</span>
-          <span className="opacity-60 text-[10px]">►</span>
-        </button>
-      </div>
-
-      {DIVIDER}
-
-      {/* ── Output controls ───────────────────────────────── */}
-      <div className="flex items-center gap-1.5">
-        <button
-          onClick={handleBlackout}
-          className={`${btnBase} btn-blackout ${outputState === 'blackout' ? 'active' : ''}`}
-          title="Blackout (B)"
-        >
-          Blackout
-        </button>
-
-        <button
-          onClick={handleWhite}
-          className={`${btnBase} btn-white-out ${outputState === 'white' ? 'active' : ''}`}
-          title="White (W)"
-        >
-          White
-        </button>
-
-        <button
-          onClick={handleLogo}
-          className={`${btnBase} btn-logo ${outputState === 'logo' ? 'active' : ''}`}
-          title="Logo (L)"
-        >
-          Logo
-        </button>
-
-        <button
-          onClick={handleClear}
-          className={`${btnBase} btn-clear ${outputState === 'clear' ? 'active' : ''}`}
-          title="Clear output (Esc)"
-        >
-          Clear
-        </button>
-
-        <button
-          onClick={() => void handleFullscreen()}
-          className={`${btnBase} btn-neutral`}
-          title="Toggle output fullscreen (F11)"
-        >
-          Fullscreen
-        </button>
-      </div>
-
-      {/* ── Ad-hoc scripture indicator ────────────────────── */}
-      {adHocScripture && playlist && (
-        <>
-          {DIVIDER}
-          <button
-            onClick={() => void handleReturnToPlaylist()}
-            className={`${btnBase} btn-return live-pulse`}
-            title="Scripture sent ad-hoc — click to return output to current playlist slide"
-          >
-            ↩ Return to Playlist
-          </button>
-        </>
+    <>
+      {/* ── Countdown overlay ─────────────────────────────────── */}
+      {isCounting && (
+        <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-4">
+            <div className="text-[120px] font-bold text-live tabular-nums leading-none drop-shadow-[0_0_40px_rgba(16,185,129,0.5)]">
+              {countdown}
+            </div>
+            <p className="text-obs-100 text-lg font-semibold tracking-wide">Going Live…</p>
+            <button
+              onClick={() => setCountdown(null)}
+              className="text-sm text-obs-600 hover:text-obs-100 transition-colors mt-2"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
       )}
 
-      {/* ── Audio player (visible only when active song has a backing track) ── */}
-      <AudioPlayer />
+      <div className="flex items-center gap-2.5 px-4 py-2 shrink-0 bg-ui-toolbar border-b border-ui-border min-h-[48px]">
+        {/* ── File ops ─────────────────────────────────────── */}
+        <div className="flex items-center gap-1.5">
+          <button onClick={handleNew} className={`${btnBase} btn-neutral`} title="New playlist (Ctrl+N)">
+            <FilePlus size={13} /> New
+          </button>
+          <button onClick={handleOpen} className={`${btnBase} btn-neutral`} title="Open playlist (Ctrl+O)">
+            <FolderOpen size={13} /> Open
+          </button>
+          <button onClick={() => void handleSave()} className={`${btnBase} btn-neutral`} title="Save playlist (Ctrl+S)">
+            <Save size={13} /> Save
+          </button>
+        </div>
 
-      {/* ── Spacer ─────────────────────────────────────────── */}
-      <div className="flex-1" />
+        {DIVIDER}
 
-      {/* ── Mode toggle ───────────────────────────────────── */}
-      <button
-        onClick={toggleMode}
-        className={`${btnBase} font-semibold px-4 ${isLive ? 'btn-exit-live live-pulse' : 'btn-go-live'}`}
-        title="Toggle Prep / Live mode (Ctrl+Shift+P)"
-      >
-        {isLive ? 'Exit Live' : 'Go Live'}
-      </button>
-    </div>
+        {/* ── Transport ─────────────────────────────────────── */}
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => { clearAdHoc(); previous() }}
+            className={`${btnBase} btn-neutral font-system-mono`}
+            title="Previous slide (Backspace)"
+          >
+            <ChevronLeft size={14} className="opacity-50" />
+            <span>Prev</span>
+          </button>
+          <button
+            onClick={() => { clearAdHoc(); advance() }}
+            className={`${btnBase} btn-next font-system-mono`}
+            title="Next slide (Space / Enter)"
+          >
+            <span>Next</span>
+            <ChevronRight size={14} className="opacity-60" />
+          </button>
+        </div>
+
+        {DIVIDER}
+
+        {/* ── Output controls ───────────────────────────────── */}
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={handleBlackout}
+            className={`${btnBase} btn-blackout ${outputState === 'blackout' ? 'active' : ''}`}
+            title="Blackout (B)"
+          >
+            Blackout
+          </button>
+
+          <button
+            onClick={handleWhite}
+            className={`${btnBase} btn-white-out ${outputState === 'white' ? 'active' : ''}`}
+            title="White (W)"
+          >
+            White
+          </button>
+
+          <button
+            onClick={handleLogo}
+            className={`${btnBase} btn-logo ${outputState === 'logo' ? 'active' : ''}`}
+            title="Logo (L)"
+          >
+            Logo
+          </button>
+
+          <button
+            onClick={handleClear}
+            className={`${btnBase} btn-clear ${outputState === 'clear' ? 'active' : ''}`}
+            title="Clear output (Esc)"
+          >
+            Clear
+          </button>
+        </div>
+
+        {/* ── Ad-hoc scripture indicator ────────────────────── */}
+        {adHocScripture && playlist && (
+          <>
+            {DIVIDER}
+            <button
+              onClick={() => void handleReturnToPlaylist()}
+              className={`${btnBase} btn-return live-pulse`}
+              title="Scripture sent ad-hoc — click to return output to current playlist slide"
+            >
+              <Undo2 size={13} /> Return to Playlist
+            </button>
+          </>
+        )}
+
+        {/* ── Audio player (visible only when active song has a backing track) ── */}
+        <AudioPlayer />
+
+        {/* ── Spacer ─────────────────────────────────────────── */}
+        <div className="flex-1" />
+
+        {/* ── Go Live / Exit Live ─────────────────────────────── */}
+        <button
+          onClick={isLive ? handleExitLive : handleGoLive}
+          className={`${btnBase} font-semibold px-4 ${isLive ? 'btn-exit-live live-pulse' : 'btn-go-live'}`}
+          title={isLive ? 'Stop live output and return to Prep' : 'Start 3-second countdown then go live'}
+          disabled={isCounting}
+        >
+          <Radio size={14} />
+          {isLive ? 'Exit Live' : 'Go Live'}
+        </button>
+      </div>
+    </>
   )
 }

@@ -29,6 +29,9 @@ export interface OutputSlidePayload {
   slideJson: string    // serialised Slide — keeps IPC data minimal
   transitionMs: number
   role: OutputRole
+  slideIndex?: number   // 0-based current slide within item
+  totalSlides?: number  // total slides in active item
+  itemLabel?: string    // label of the active playlist item
 }
 
 export type OutputState = 'live' | 'blackout' | 'white' | 'logo' | 'clear'

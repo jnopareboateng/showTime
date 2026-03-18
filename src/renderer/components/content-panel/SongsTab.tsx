@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { Music, Music2, X, Link, Unlink } from 'lucide-react'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useAppStore } from '../../stores/app-store'
 import { createSongSlides } from '../../utils/slide-factory'
@@ -156,7 +157,7 @@ export default function SongsTab(): JSX.Element {
           )}
           {!loading && results.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full gap-3 px-4">
-              <span className="text-[28px] text-obs-950">♪</span>
+              <Music size={28} className="text-obs-950" />
               <p className="text-[11px] text-obs-800 text-center">No songs yet. Use Import… to add songs.</p>
             </div>
           )}
@@ -170,7 +171,7 @@ export default function SongsTab(): JSX.Element {
                   isSelected ? 'border-l-purple-500/70 bg-purple-500/[0.08]' : 'border-l-transparent hover:bg-white/[0.02]'
                 }`}
               >
-                <span className="text-[11px] text-purple-500 shrink-0">♪</span>
+                <Music size={11} className="text-purple-500 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className={`truncate text-[13px] ${isSelected ? 'text-[#e0d0f0] font-medium' : 'text-obs-300'}`}>
                     {song.title}
@@ -190,7 +191,7 @@ export default function SongsTab(): JSX.Element {
       <div className="flex-1 flex flex-col overflow-hidden">
         {!selected ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6">
-            <span className="text-[32px] text-obs-950">♪</span>
+            <Music size={32} className="text-obs-950" />
             <p className="text-xs text-obs-800 text-center">Select a song to preview</p>
           </div>
         ) : (
@@ -205,24 +206,25 @@ export default function SongsTab(): JSX.Element {
 
               {/* Backing track */}
               <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                <Music2 size={10} className={selected.audioAssetId ? 'text-live' : 'text-obs-800'} />
                 <span className={`text-[10px] font-system-mono ${selected.audioAssetId ? 'text-live' : 'text-obs-800'}`}>
-                  {selected.audioAssetId ? '♫ Backing track linked' : '♫ No backing track'}
+                  {selected.audioAssetId ? 'Backing track linked' : 'No backing track'}
                 </span>
                 {selected.audioAssetId ? (
                   <button
                     onClick={() => void handleUnlinkTrack()}
-                    className="text-[9px] text-danger bg-transparent border-none cursor-pointer p-0"
+                    className="flex items-center gap-0.5 text-[9px] text-danger bg-transparent border-none cursor-pointer p-0"
                     title="Remove backing track link"
                   >
-                    unlink
+                    <Unlink size={10} /> unlink
                   </button>
                 ) : (
                   <button
                     onClick={() => void openTrackPicker()}
-                    className="text-[9px] text-trust bg-transparent border-none cursor-pointer p-0"
+                    className="flex items-center gap-0.5 text-[9px] text-trust bg-transparent border-none cursor-pointer p-0"
                     title="Link an audio file from media library"
                   >
-                    link…
+                    <Link size={10} /> link…
                   </button>
                 )}
               </div>
@@ -239,7 +241,7 @@ export default function SongsTab(): JSX.Element {
                   >
                     <div className="px-4 py-3 border-b border-obs-1000 flex justify-between items-center">
                       <span className="text-xs text-obs-100 font-semibold">Link Backing Track</span>
-                      <button onClick={() => setShowPicker(false)} className="bg-transparent border-none text-ui-card-muted cursor-pointer text-sm">✕</button>
+                      <button onClick={() => setShowPicker(false)} className="bg-transparent border-none text-ui-card-muted cursor-pointer"><X size={14} /></button>
                     </div>
                     <div className="flex-1 overflow-y-auto p-2">
                       {audioAssets.length === 0 ? (
@@ -253,7 +255,7 @@ export default function SongsTab(): JSX.Element {
                             onClick={() => void handleLinkTrack(asset)}
                             className="w-full text-left px-3 py-2.5 rounded flex items-center gap-2 bg-transparent border-none cursor-pointer hover:bg-white/[0.04]"
                           >
-                            <span className="text-sm text-obs-600 shrink-0">♫</span>
+                            <Music2 size={14} className="text-obs-600 shrink-0" />
                             <div className="min-w-0">
                               <p className="text-xs text-obs-200 truncate">{asset.name}</p>
                               <p className="text-[9px] text-obs-800 font-system-mono">{asset.mimeType}</p>
@@ -276,7 +278,7 @@ export default function SongsTab(): JSX.Element {
                   onClick={() => void handleDelete(selected)}
                   title="Delete from library"
                 >
-                  ✕
+                  <X size={14} />
                 </Button>
               </div>
             </div>

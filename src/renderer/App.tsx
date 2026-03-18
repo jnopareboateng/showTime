@@ -46,11 +46,28 @@ export default function App(): JSX.Element {
     init()
 
     // Subscribe to display change events (screen attach/detach)
-    const unsubscribe = window.api.display.onChanged(async () => {
+    const unsubDisplay = window.api.display.onChanged(async () => {
       const displays = await window.api.display.list()
       setDisplays(displays)
     })
-    return unsubscribe
+
+    // Auto-exit LIVE mode when output window is closed externally
+    const unsubOutputClosed = window.api.output.onWindowClosed(() => {
+      const { mode } = useAppStore.getState()
+      if (mode === 'LIVE') {
+        useAppStore.getState().setMode('PREP')
+      }
+    })
+
+    // Nav commands from output window arrows
+    const unsubNavAdvance = window.api.output.onNavAdvance(() => {
+      usePlaylistStore.getState().advance()
+    })
+    const unsubNavPrevious = window.api.output.onNavPrevious(() => {
+      usePlaylistStore.getState().previous()
+    })
+
+    return () => { unsubDisplay(); unsubOutputClosed(); unsubNavAdvance(); unsubNavPrevious() }
   }, [])
 
   useEffect(() => {

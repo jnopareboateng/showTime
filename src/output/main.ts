@@ -28,10 +28,40 @@ window.addEventListener('resize', () => {
 
 // ─── IPC listeners via preload bridge ────────────────────────────────────
 
+const slideIndicator = document.getElementById('slide-indicator')
+
+function updateSlideIndicator(index: number, total: number, label: string): void {
+  if (!slideIndicator) return
+  if (total <= 0) {
+    slideIndicator.innerHTML = ''
+    return
+  }
+  let html = `<button class="nav-arrow" id="nav-prev" title="Previous slide">◂</button>`
+  for (let i = 0; i < total; i++) {
+    html += `<div class="dot${i === index ? ' active' : ''}"></div>`
+  }
+  html += `<button class="nav-arrow" id="nav-next" title="Next slide">▸</button>`
+  if (label) {
+    html += `<span id="slide-label">${label}</span>`
+  }
+  slideIndicator.innerHTML = html
+
+  document.getElementById('nav-prev')?.addEventListener('click', () => outputApi.navPrevious())
+  document.getElementById('nav-next')?.addEventListener('click', () => outputApi.navAdvance())
+}
+
 outputApi.onShowSlide(async (payload) => {
   const start = performance.now()
   const slide = JSON.parse(payload.slideJson) as Slide
   await renderer.showSlide(slide)
+
+  // Update slide position indicator
+  updateSlideIndicator(
+    payload.slideIndex ?? 0,
+    payload.totalSlides ?? 0,
+    payload.itemLabel ?? '',
+  )
+
   const elapsed = performance.now() - start
   if (elapsed > 100) {
     console.warn(`[output] showSlide took ${elapsed.toFixed(1)}ms — target < 100ms`)
@@ -45,6 +75,12 @@ outputApi.onWhite(()   => renderer.showWhite())
 // Logo: show black for now (logo slide defined by settings in future)
 outputApi.onLogo(() => renderer.showBlack())
 outputApi.onClear(() => renderer.showBlack())
+
+// Close button — closes this output window
+const closeBtn = document.getElementById('close-btn')
+if (closeBtn) {
+  closeBtn.addEventListener('click', () => window.close())
+}
 
 // Cleanup on unload
 window.addEventListener('beforeunload', () => {

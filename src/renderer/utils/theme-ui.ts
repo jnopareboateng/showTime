@@ -62,6 +62,20 @@ export function applyOperatorUiTheme(theme: Theme): void {
   root.style.setProperty('--ui-accent-bg', 'rgba(37, 99, 235, 0.15)')
   root.style.setProperty('--ui-accent-border', 'rgba(37, 99, 235, 0.3)')
   root.style.setProperty('--ui-accent-text', '#93c5fd')
+  root.style.setProperty('--ui-type-song-bg', 'rgba(147, 51, 234, 0.18)')
+  root.style.setProperty('--ui-type-song-text', '#c084fc')
+  root.style.setProperty('--ui-type-bible-bg', 'rgba(37, 99, 235, 0.18)')
+  root.style.setProperty('--ui-type-bible-text', '#93c5fd')
+  root.style.setProperty('--ui-type-media-bg', 'rgba(245, 158, 11, 0.18)')
+  root.style.setProperty('--ui-type-media-text', '#fcd34d')
+  root.style.setProperty('--ui-type-blank-bg', 'rgba(75, 85, 99, 0.25)')
+  root.style.setProperty('--ui-type-blank-text', '#9ca3af')
+  root.style.setProperty('--ui-type-custom-bg', 'rgba(20, 184, 166, 0.18)')
+  root.style.setProperty('--ui-type-custom-text', '#5eead4')
+  root.style.setProperty('--ui-type-timer-bg', 'rgba(249, 115, 22, 0.18)')
+  root.style.setProperty('--ui-type-timer-text', '#fb923c')
+  root.style.setProperty('--ui-type-announcement-bg', 'rgba(34, 197, 94, 0.18)')
+  root.style.setProperty('--ui-type-announcement-text', '#86efac')
   root.style.setProperty('--ui-body-text', '#e2e2ea')
   root.style.setProperty('--ui-focus-ring', 'rgba(37, 99, 235, 0.55)')
   root.style.setProperty('--ui-scrollbar-thumb', '#2e2e40')
@@ -92,6 +106,20 @@ const UI_PRESETS = {
     accentBg: 'rgba(37, 99, 235, 0.15)',
     accentBorder: 'rgba(37, 99, 235, 0.3)',
     accentText: '#93c5fd',
+    typeSongBg: 'rgba(147, 51, 234, 0.18)',
+    typeSongText: '#c084fc',
+    typeBibleBg: 'rgba(37, 99, 235, 0.18)',
+    typeBibleText: '#93c5fd',
+    typeMediaBg: 'rgba(245, 158, 11, 0.18)',
+    typeMediaText: '#fcd34d',
+    typeBlankBg: 'rgba(75, 85, 99, 0.25)',
+    typeBlankText: '#9ca3af',
+    typeCustomBg: 'rgba(20, 184, 166, 0.18)',
+    typeCustomText: '#5eead4',
+    typeTimerBg: 'rgba(249, 115, 22, 0.18)',
+    typeTimerText: '#fb923c',
+    typeAnnouncementBg: 'rgba(34, 197, 94, 0.18)',
+    typeAnnouncementText: '#86efac',
     bodyText: '#e2e2ea',
     focusRing: 'rgba(37, 99, 235, 0.55)',
     scrollbarThumb: '#2e2e40',
@@ -120,6 +148,20 @@ const UI_PRESETS = {
     accentBg: 'rgba(77, 122, 216, 0.16)',
     accentBorder: 'rgba(77, 122, 216, 0.34)',
     accentText: '#9db8ec',
+    typeSongBg: 'rgba(139, 92, 246, 0.2)',
+    typeSongText: '#c4b5fd',
+    typeBibleBg: 'rgba(77, 122, 216, 0.2)',
+    typeBibleText: '#9db8ec',
+    typeMediaBg: 'rgba(217, 119, 6, 0.2)',
+    typeMediaText: '#fbbf24',
+    typeBlankBg: 'rgba(71, 85, 105, 0.28)',
+    typeBlankText: '#94a3b8',
+    typeCustomBg: 'rgba(13, 148, 136, 0.2)',
+    typeCustomText: '#5eead4',
+    typeTimerBg: 'rgba(234, 88, 12, 0.2)',
+    typeTimerText: '#fb923c',
+    typeAnnouncementBg: 'rgba(22, 163, 74, 0.2)',
+    typeAnnouncementText: '#86efac',
     bodyText: '#c9d2e4',
     focusRing: 'rgba(77, 122, 216, 0.55)',
     scrollbarThumb: '#2a3348',
@@ -150,6 +192,20 @@ const UI_PRESETS = {
     accentBg: '#dbeafe',
     accentBorder: '#93c5fd',
     accentText: '#1d4ed8',
+    typeSongBg: '#ede9fe',
+    typeSongText: '#6d28d9',
+    typeBibleBg: '#dbeafe',
+    typeBibleText: '#1d4ed8',
+    typeMediaBg: '#fef3c7',
+    typeMediaText: '#b45309',
+    typeBlankBg: '#e5e7eb',
+    typeBlankText: '#4b5563',
+    typeCustomBg: '#ccfbf1',
+    typeCustomText: '#0f766e',
+    typeTimerBg: '#ffedd5',
+    typeTimerText: '#c2410c',
+    typeAnnouncementBg: '#dcfce7',
+    typeAnnouncementText: '#166534',
     bodyText: '#1f2937',
     focusRing: 'rgba(37, 99, 235, 0.45)',
     scrollbarThumb: '#9aa6bd',
@@ -178,6 +234,20 @@ const UI_PRESETS = {
     accentBg: 'rgba(77, 122, 216, 0.18)',
     accentBorder: 'rgba(116, 157, 230, 0.4)',
     accentText: '#b9ccf1',
+    typeSongBg: 'rgba(139, 92, 246, 0.2)',
+    typeSongText: '#d8b4fe',
+    typeBibleBg: 'rgba(77, 122, 216, 0.2)',
+    typeBibleText: '#b9ccf1',
+    typeMediaBg: 'rgba(217, 119, 6, 0.2)',
+    typeMediaText: '#fcd34d',
+    typeBlankBg: 'rgba(71, 85, 105, 0.3)',
+    typeBlankText: '#9fb1d3',
+    typeCustomBg: 'rgba(13, 148, 136, 0.22)',
+    typeCustomText: '#99f6e4',
+    typeTimerBg: 'rgba(234, 88, 12, 0.2)',
+    typeTimerText: '#fdba74',
+    typeAnnouncementBg: 'rgba(22, 163, 74, 0.2)',
+    typeAnnouncementText: '#a7f3d0',
     bodyText: '#d3def5',
     focusRing: 'rgba(116, 157, 230, 0.55)',
     scrollbarThumb: '#40547f',
@@ -213,6 +283,20 @@ export function applyOperatorUiPreset(preset: OperatorUiPreset): void {
   root.style.setProperty('--ui-accent-bg', p.accentBg)
   root.style.setProperty('--ui-accent-border', p.accentBorder)
   root.style.setProperty('--ui-accent-text', p.accentText)
+  root.style.setProperty('--ui-type-song-bg', p.typeSongBg)
+  root.style.setProperty('--ui-type-song-text', p.typeSongText)
+  root.style.setProperty('--ui-type-bible-bg', p.typeBibleBg)
+  root.style.setProperty('--ui-type-bible-text', p.typeBibleText)
+  root.style.setProperty('--ui-type-media-bg', p.typeMediaBg)
+  root.style.setProperty('--ui-type-media-text', p.typeMediaText)
+  root.style.setProperty('--ui-type-blank-bg', p.typeBlankBg)
+  root.style.setProperty('--ui-type-blank-text', p.typeBlankText)
+  root.style.setProperty('--ui-type-custom-bg', p.typeCustomBg)
+  root.style.setProperty('--ui-type-custom-text', p.typeCustomText)
+  root.style.setProperty('--ui-type-timer-bg', p.typeTimerBg)
+  root.style.setProperty('--ui-type-timer-text', p.typeTimerText)
+  root.style.setProperty('--ui-type-announcement-bg', p.typeAnnouncementBg)
+  root.style.setProperty('--ui-type-announcement-text', p.typeAnnouncementText)
   root.style.setProperty('--ui-body-text', p.bodyText)
   root.style.setProperty('--ui-focus-ring', p.focusRing)
   root.style.setProperty('--ui-scrollbar-thumb', p.scrollbarThumb)

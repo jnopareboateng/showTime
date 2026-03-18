@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { X } from 'lucide-react'
 import { useBibleStore } from '../../stores/bible-store'
 import { useDisplayStore } from '../../stores/display-store'
 import { createVerseSlides } from '../../utils/slide-factory'
@@ -61,7 +62,7 @@ export default function BibleSearchOverlay(): JSX.Element {
             className="text-gray-400 hover:text-white text-lg leading-none px-1"
             aria-label="Close"
           >
-            ✕
+            <X size={14} />
           </button>
         </div>
 

@@ -13,6 +13,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
+import { ListOrdered } from 'lucide-react'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useMediaStore } from '../../stores/media-store'
 import { Button } from '../ui/button'
@@ -25,13 +26,13 @@ interface Props {
 }
 
 export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
-  const playlist        = usePlaylistStore(s => s.playlist)
+  const playlist = usePlaylistStore(s => s.playlist)
   const activeItemIndex = usePlaylistStore(s => s.activeItemIndex)
-  const setActiveItem   = usePlaylistStore(s => s.setActiveItem)
-  const reorderItems    = usePlaylistStore(s => s.reorderItems)
-  const updatePlaylist  = usePlaylistStore(s => s.updatePlaylist)
-  const isDirty         = usePlaylistStore(s => s.isDirty)
-  const mediaAssets     = useMediaStore(s => s.assets)
+  const setActiveItem = usePlaylistStore(s => s.setActiveItem)
+  const reorderItems = usePlaylistStore(s => s.reorderItems)
+  const updatePlaylist = usePlaylistStore(s => s.updatePlaylist)
+  const isDirty = usePlaylistStore(s => s.isDirty)
+  const mediaAssets = useMediaStore(s => s.assets)
   const [isEditingName, setIsEditingName] = useState(false)
   const [nameDraft, setNameDraft] = useState('')
 
@@ -97,11 +98,11 @@ export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
       slides: target.slides.map(slide => ({ ...slide, background })),
       ...(('themeOverride' in target && target.themeOverride)
         ? {
-            themeOverride: {
-              ...target.themeOverride,
-              background,
-            },
-          }
+          themeOverride: {
+            ...target.themeOverride,
+            background,
+          },
+        }
         : {}),
     }
 
@@ -122,7 +123,7 @@ export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
       <div className="h-full flex flex-col items-center justify-center gap-4 p-6">
         {/* Empty state icon */}
         <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-ui-card-bg border border-ui-card-border">
-          <span className="text-[22px] text-ui-card-muted">☰</span>
+          <ListOrdered size={22} className="text-ui-card-muted" />
         </div>
         <div className="text-center">
           <p className="text-sm font-medium mb-1 text-ui-card-text">No playlist open</p>

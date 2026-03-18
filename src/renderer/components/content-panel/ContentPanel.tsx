@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+import { LayoutGrid, BookOpen, Music, Image } from 'lucide-react'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useAppStore } from '../../stores/app-store'
 import { useDisplayStore } from '../../stores/display-store'
@@ -9,13 +11,12 @@ import type { ContentTab } from '../../stores/app-store'
 import type { Theme } from '@shared/types'
 import { BUILTIN_THEMES, defaultBuiltInTheme, getBuiltInTheme } from '../../utils/theme-presets'
 import { applyBackgroundToSlide, applyThemeToSlide } from '../../utils/slide-theme'
-import { applyOperatorUiTheme } from '../../utils/theme-ui'
 
-const TAB_DEFS: { id: ContentTab; label: string; icon: string }[] = [
-  { id: 'slides', label: 'Slides',    icon: '⊞' },
-  { id: 'bible',  label: 'Scripture', icon: '✝' },
-  { id: 'songs',  label: 'Songs',     icon: '♪' },
-  { id: 'media',  label: 'Media',     icon: '▤' },
+const TAB_DEFS: { id: ContentTab; label: string; icon: ReactNode }[] = [
+  { id: 'slides', label: 'Slides',    icon: <LayoutGrid size={12} /> },
+  { id: 'bible',  label: 'Scripture', icon: <BookOpen size={12} /> },
+  { id: 'songs',  label: 'Songs',     icon: <Music size={12} /> },
+  { id: 'media',  label: 'Media',     icon: <Image size={12} /> },
 ]
 
 /**
@@ -73,7 +74,7 @@ export default function ContentPanel(): JSX.Element {
                   if (!isActive) (e.currentTarget as HTMLButtonElement).style.color = 'var(--ui-card-muted)'
                 }}
               >
-                <span style={{ fontSize: '12px', opacity: isActive ? 0.9 : 0.5 }}>
+                <span className={isActive ? 'opacity-90' : 'opacity-50'}>
                   {tab.icon}
                 </span>
                 {tab.label}
@@ -134,7 +135,7 @@ function SlidesContent(): JSX.Element {
   if (!activeItem || activeItem.slides.length === 0) {
     return (
       <div className="h-full flex flex-col items-center justify-center gap-2">
-        <span style={{ fontSize: '28px', color: '#1e1e2e' }}>⊞</span>
+        <LayoutGrid size={28} className="text-obs-950" />
         <span
           className="text-[11px]"
           style={{ color: '#2e2e40', fontFamily: "'SF Mono', Menlo, monospace", letterSpacing: '0.1em' }}
@@ -160,7 +161,6 @@ function SlidesContent(): JSX.Element {
     }
     items[activeItemIndex] = nextItem
     updatePlaylist({ items })
-    applyOperatorUiTheme(theme)
 
     const nextActiveSlide = nextItem.slides[activeSlideIndex] ?? null
     if (nextActiveSlide) {

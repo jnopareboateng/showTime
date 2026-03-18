@@ -1,13 +1,14 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, type ReactNode } from 'react'
+import { LayoutList, ImageIcon, Video, Music2, X, Trash2 } from 'lucide-react'
 import { useMediaStore } from '../../stores/media-store'
 import { Button } from '../ui/button'
 import type { MediaAsset, MediaType } from '@shared/types'
 
-const TYPE_FILTERS: { id: MediaType | 'all'; label: string; icon: string }[] = [
-  { id: 'all', label: 'All', icon: '▤' },
-  { id: 'image', label: 'Images', icon: '▣' },
-  { id: 'video', label: 'Video', icon: '▶' },
-  { id: 'audio', label: 'Audio', icon: '♫' },
+const TYPE_FILTERS: { id: MediaType | 'all'; label: string; icon: ReactNode }[] = [
+  { id: 'all', label: 'All', icon: <LayoutList size={11} /> },
+  { id: 'image', label: 'Images', icon: <ImageIcon size={11} /> },
+  { id: 'video', label: 'Video', icon: <Video size={11} /> },
+  { id: 'audio', label: 'Audio', icon: <Music2 size={11} /> },
 ]
 
 function formatBytes(bytes: number): string {
@@ -45,7 +46,7 @@ function ImageThumb({ asset }: { asset: MediaAsset }): JSX.Element {
       />
     )
   }
-  return <span style={{ fontSize: '22px', color: '#2a2a3e' }}>▣</span>
+  return <ImageIcon size={22} className="text-[#2a2a3e]" />
 }
 
 /** Single asset card in the grid */
@@ -58,7 +59,7 @@ function AssetCard({
   isSelected: boolean
   onClick: () => void
 }): JSX.Element {
-  const icon = asset.type === 'audio' ? '♫' : asset.type === 'video' ? '▶' : null
+  const icon = asset.type === 'audio' ? <Music2 size={24} /> : asset.type === 'video' ? <Video size={24} /> : null
 
   return (
     <button
@@ -85,7 +86,7 @@ function AssetCard({
         {asset.type === 'image' ? (
           <ImageThumb asset={asset} />
         ) : (
-          <span style={{ fontSize: '24px', color: '#2a2a3e' }}>{icon}</span>
+          <span className="text-[#2a2a3e]">{icon}</span>
         )}
       </div>
 
@@ -203,7 +204,7 @@ export default function MediaLibrary(): JSX.Element {
           )}
           {!loading && filtered.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full gap-3 px-4">
-              <span style={{ fontSize: '28px', color: '#1e1e2e' }}>▤</span>
+              <LayoutList size={28} className="text-obs-950" />
               <p style={{ fontSize: '11px', color: '#2e2e40', textAlign: 'center' }}>
                 No media yet. Use Import… to add images, video, or audio.
               </p>
@@ -235,7 +236,7 @@ export default function MediaLibrary(): JSX.Element {
       <div className="flex-1 flex flex-col overflow-hidden">
         {!selected ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6">
-            <span style={{ fontSize: '32px', color: '#1e1e2e' }}>▤</span>
+            <LayoutList size={32} className="text-obs-950" />
             <p style={{ fontSize: '12px', color: '#2e2e40', textAlign: 'center' }}>
               Select a file to preview
             </p>
@@ -274,7 +275,7 @@ function AssetDetail({ asset, onDelete }: { asset: MediaAsset; onDelete: () => v
           <img src={thumb} alt={asset.name} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
         ) : (
           <span style={{ fontSize: '48px', color: '#1e1e2e' }}>
-            {asset.type === 'audio' ? '♫' : asset.type === 'video' ? '▶' : '▣'}
+            {asset.type === 'audio' ? <Music2 size={48} /> : asset.type === 'video' ? <Video size={48} /> : <ImageIcon size={48} />}
           </span>
         )}
       </div>
@@ -325,7 +326,7 @@ function AssetDetail({ asset, onDelete }: { asset: MediaAsset; onDelete: () => v
           onClick={onDelete}
           style={{ color: '#EF4444', alignSelf: 'flex-start' }}
         >
-          ✕ Delete
+          <Trash2 size={12} /> Delete
         </Button>
       </div>
     </div>
