@@ -31,6 +31,7 @@ export const IPC = {
   OUTPUT_WINDOW_CLOSED:   'output:window-closed',  // main → operator (push)
   OUTPUT_NAV_ADVANCE:     'output:nav-advance',    // output → main → operator
   OUTPUT_NAV_PREVIOUS:    'output:nav-previous',   // output → main → operator
+  OUTPUT_OPEN_STAGE:      'output:open-stage',     // open stage display window
 
   // ─── Display / Screens ────────────────────────────────────────────────────
   DISPLAY_LIST:           'display:list',

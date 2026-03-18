@@ -48,6 +48,10 @@ const outputApi = {
     return ipcRenderer.invoke(IPC.MEDIA_RESOLVE_PATH, id)
   },
 
+  closeWindow: (): Promise<boolean> => {
+    return ipcRenderer.invoke(IPC.OUTPUT_CLOSE_WINDOW)
+  },
+
   navAdvance: (): void => { ipcRenderer.send(IPC.OUTPUT_NAV_ADVANCE) },
   navPrevious: (): void => { ipcRenderer.send(IPC.OUTPUT_NAV_PREVIOUS) },
 }

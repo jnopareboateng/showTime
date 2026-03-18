@@ -95,6 +95,7 @@ const api = {
       ipcRenderer.invoke(IPC.OUTPUT_SHOW_SLIDE, payload),
 
     openWindow: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_OPEN_WINDOW),
+    openStage: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_OPEN_STAGE),
     closeWindow: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_CLOSE_WINDOW),
     toggleFullscreen: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_TOGGLE_FULLSCREEN),
     blackout: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_BLACKOUT),

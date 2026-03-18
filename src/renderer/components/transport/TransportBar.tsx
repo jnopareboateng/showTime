@@ -4,6 +4,7 @@ import { useAppStore } from '../../stores/app-store'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useDisplayStore } from '../../stores/display-store'
 import AudioPlayer from './AudioPlayer'
+import CountdownTimer from '../slide-editor/CountdownTimer'
 import { applyOperatorUiPreset } from '../../utils/theme-ui'
 
 const DIVIDER = <div className="shrink-0 self-stretch w-px bg-obs-950 my-2" />
@@ -53,26 +54,42 @@ export default function TransportBar(): JSX.Element {
   const handleBlackout = async (): Promise<void> => {
     applyOperatorUiPreset('blackout')
     setOutput('blackout')
+    await window.api.output.blackout()
   }
   const handleWhite = async (): Promise<void> => {
     applyOperatorUiPreset('white')
     setOutput('white')
+    await window.api.output.white()
   }
   const handleLogo = async (): Promise<void> => {
     applyOperatorUiPreset('logo')
     setOutput('logo')
+    await window.api.output.logo()
   }
   const handleClear = async (): Promise<void> => {
     setOutput('clear')
+    await window.api.output.clear()
   }
 
   const handleReturnToPlaylist = async (): Promise<void> => {
-    const slide = usePlaylistStore.getState().activeSlide()
+    const state = usePlaylistStore.getState()
+    const slide = state.activeSlide()
+    const item = state.activeItem()
+    const next = state.nextSlide()
     if (!slide) return
     setOutput('live')
     setLiveSlide(slide)
     setAdHocScripture(false)
-    await window.api.output.showSlide({ slideJson: JSON.stringify(slide), transitionMs: 300, role: 'live' })
+    await window.api.output.showSlide({
+      slideJson: JSON.stringify(slide),
+      transitionMs: 300,
+      role: 'live',
+      slideIndex: state.activeSlideIndex,
+      totalSlides: item?.slides.length ?? 0,
+      itemLabel: item?.label ?? '',
+      nextSlideJson: next ? JSON.stringify(next) : undefined,
+      notes: slide.notes ?? undefined,
+    })
   }
 
   // Go Live: start 3-second countdown, then open output + switch to LIVE
@@ -95,24 +112,27 @@ export default function TransportBar(): JSX.Element {
       // Countdown finished — go live
       setCountdown(null)
       void (async () => {
+        // openWindow waits until the output page is loaded (did-finish-load + 300ms)
         await window.api.output.openWindow()
-        // Give the output renderer time to initialise its WebGL canvas
-        await new Promise(r => setTimeout(r, 1200))
+        await window.api.output.openStage()
         setMode('LIVE')
         // Send current active slide to output
         const state = usePlaylistStore.getState()
         const slide = state.activeSlide()
         const item = state.activeItem()
+        const next = state.nextSlide()
         if (slide) {
           setOutput('live')
           setLiveSlide(slide)
           await window.api.output.showSlide({
             slideJson: JSON.stringify(slide),
-            transitionMs: 300,
+            transitionMs: 0, // no fade on initial send — show immediately
             role: 'live',
             slideIndex: state.activeSlideIndex,
             totalSlides: item?.slides.length ?? 0,
             itemLabel: item?.label ?? '',
+            nextSlideJson: next ? JSON.stringify(next) : undefined,
+            notes: slide.notes ?? undefined,
           })
         }
       })()
@@ -235,9 +255,13 @@ export default function TransportBar(): JSX.Element {
         {/* ── Audio player (visible only when active song has a backing track) ── */}
         <AudioPlayer />
 
+        {/* ── Countdown timer ── */}
+        <CountdownTimer />
+
         {/* ── Spacer ─────────────────────────────────────────── */}
         <div className="flex-1" />
 
+        {/* ── Stage monitor ─────────────────────────────────── */}
         {/* ── Go Live / Exit Live ─────────────────────────────── */}
         <button
           onClick={isLive ? handleExitLive : handleGoLive}

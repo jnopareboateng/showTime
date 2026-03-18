@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { LayoutGrid, BookOpen, Music, Image } from 'lucide-react'
+import { LayoutGrid, BookOpen, Music, Image, PenTool } from 'lucide-react'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useAppStore } from '../../stores/app-store'
 import { useDisplayStore } from '../../stores/display-store'
@@ -7,6 +7,7 @@ import SlideThumbnail from '../preview/SlideThumbnail'
 import BibleTab from './BibleTab'
 import SongsTab from './SongsTab'
 import MediaLibrary from '../media-library/MediaLibrary'
+import SlideEditor from '../slide-editor/SlideEditor'
 import type { ContentTab } from '../../stores/app-store'
 import type { Theme } from '@shared/types'
 import { BUILTIN_THEMES, defaultBuiltInTheme, getBuiltInTheme } from '../../utils/theme-presets'
@@ -14,6 +15,7 @@ import { applyBackgroundToSlide, applyThemeToSlide } from '../../utils/slide-the
 
 const TAB_DEFS: { id: ContentTab; label: string; icon: ReactNode }[] = [
   { id: 'slides', label: 'Slides',    icon: <LayoutGrid size={12} /> },
+  { id: 'editor', label: 'Editor',    icon: <PenTool size={12} /> },
   { id: 'bible',  label: 'Scripture', icon: <BookOpen size={12} /> },
   { id: 'songs',  label: 'Songs',     icon: <Music size={12} /> },
   { id: 'media',  label: 'Media',     icon: <Image size={12} /> },
@@ -94,6 +96,7 @@ export default function ContentPanel(): JSX.Element {
         {activeTab === 'slides' && <SlidesContent />}
         {activeTab === 'bible'  && <BibleTab />}
         {activeTab === 'songs'  && <SongsTab />}
+        {activeTab === 'editor' && <SlideEditor />}
         {activeTab === 'media'  && <MediaLibrary />}
       </div>
     </div>

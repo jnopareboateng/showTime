@@ -79,7 +79,7 @@ outputApi.onClear(() => renderer.showBlack())
 // Close button — closes this output window
 const closeBtn = document.getElementById('close-btn')
 if (closeBtn) {
-  closeBtn.addEventListener('click', () => window.close())
+  closeBtn.addEventListener('click', () => { void outputApi.closeWindow() })
 }
 
 // Cleanup on unload

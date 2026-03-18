@@ -51,6 +51,7 @@ export default defineConfig({
         input: {
           operator: resolve('src/renderer/index.html'),
           output: resolve('src/output/index.html'),
+          stage: resolve('src/output/stage.html'),
         },
       },
     },

@@ -38,6 +38,7 @@ export default function OperatorPreview(): JSX.Element {
 
     setOutputState('live')
     const item = usePlaylistStore.getState().activeItem()
+    const next = usePlaylistStore.getState().nextSlide()
     window.api.output.showSlide({
       slideJson: JSON.stringify(activeSlide),
       transitionMs: activeSlide.transitionMs,
@@ -45,6 +46,8 @@ export default function OperatorPreview(): JSX.Element {
       slideIndex: activeSlideIndex,
       totalSlides: item?.slides.length ?? 0,
       itemLabel: item?.label ?? '',
+      nextSlideJson: next ? JSON.stringify(next) : undefined,
+      notes: activeSlide.notes ?? undefined,
     }).catch(console.error)
   }, [activeItemIndex, activeSlideIndex, activeSlide, setOutputState, mode])
 

@@ -46,10 +46,13 @@ export function createOutputWindow(
 
   win.on('ready-to-show', () => win.show())
 
+  // Stage display uses a different HTML page
+  const htmlFile = role === 'stage' ? 'stage.html' : 'index.html'
+
   if (!app.isPackaged && process.env['ELECTRON_RENDERER_URL']) {
-    win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/output/index.html`)
+    win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/output/${htmlFile}`)
   } else {
-    win.loadFile(join(__dirname, '../renderer/output/index.html'))
+    win.loadFile(join(__dirname, `../renderer/output/${htmlFile}`))
   }
 
   // Keep registry clean and notify operator when output closes.

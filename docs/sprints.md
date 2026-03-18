@@ -153,20 +153,20 @@
 
 ---
 
-## Sprint 5 — Slide Editor + Presenter Tools `M6` ⬜
+## Sprint 5 — Slide Editor + Presenter Tools `M6` ✅
 
 **Goal:** Operators can build and edit custom slides in-app, not just auto-generated ones.
 
 | # | Item | Status |
 |---|------|--------|
-| 5.1 | Slide editor canvas (WYSIWYG, 16:9) | ⬜ |
-| 5.2 | Text block add / move / resize / delete | ⬜ |
-| 5.3 | Font controls per text block | ⬜ |
-| 5.4 | Slide duplicate, reorder within item | ⬜ |
-| 5.5 | Operator notes field per slide (not shown on output) | ✅ (type only) |
-| 5.6 | Presenter countdown timer overlay | ⬜ |
-| 5.7 | Stage display window (confidence monitor) | ⬜ (type: `OutputRole.stage`) |
-| 5.8 | Stage display: current slide + next slide + notes + clock | ⬜ |
+| 5.1 | Slide editor canvas (WYSIWYG, 16:9) | ✅ |
+| 5.2 | Text block add / move / resize / delete | ✅ |
+| 5.3 | Font controls per text block | ✅ |
+| 5.4 | Slide duplicate, reorder within item | ✅ |
+| 5.5 | Operator notes field per slide (not shown on output) | ✅ |
+| 5.6 | Presenter countdown timer overlay | ✅ |
+| 5.7 | Stage display window (confidence monitor) | ✅ |
+| 5.8 | Stage display: current slide + next slide + notes + clock | ✅ |
 
 ---
 
@@ -215,9 +215,9 @@
 
 ---
 
-## Currently Active — Sprint 5
+## Currently Active — Sprint 6
 
-All Sprint 4 items complete. Next: Sprint 5 — Slide Editor + Presenter Tools.
+All Sprint 5 items complete. Next: Sprint 6 — Display Profiles + Settings.
 
 ---
 

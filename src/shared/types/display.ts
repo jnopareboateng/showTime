@@ -32,6 +32,8 @@ export interface OutputSlidePayload {
   slideIndex?: number   // 0-based current slide within item
   totalSlides?: number  // total slides in active item
   itemLabel?: string    // label of the active playlist item
+  nextSlideJson?: string // serialised next Slide — used by stage display
+  notes?: string         // operator notes for current slide — used by stage display
 }
 
 export type OutputState = 'live' | 'blackout' | 'white' | 'logo' | 'clear'

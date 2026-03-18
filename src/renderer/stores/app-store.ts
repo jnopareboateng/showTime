@@ -4,7 +4,7 @@ import type { Settings, KeyAction, ShortcutBinding } from '@shared/types'
 import { DEFAULT_SETTINGS } from '@shared/types'
 
 export type AppMode = 'PREP' | 'LIVE'
-export type ContentTab = 'slides' | 'bible' | 'songs' | 'media'
+export type ContentTab = 'slides' | 'bible' | 'songs' | 'media' | 'editor'
 
 interface PanelVisibility {
   playlist: boolean

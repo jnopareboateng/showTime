@@ -157,9 +157,9 @@ export function registerDisplayHandlers(): void {
     return true;
   });
 
-  ipcMain.handle(IPC.OUTPUT_OPEN_WINDOW, () => {
+  ipcMain.handle(IPC.OUTPUT_OPEN_WINDOW, async () => {
     // If an output window already exists, just bring it to front.
-    const existing = getAllOutputWindows().find(o => !o.window.isDestroyed())?.window;
+    const existing = getAllOutputWindows().find(o => o.role === 'live' && !o.window.isDestroyed())?.window;
     if (existing) {
       if (!existing.isVisible()) existing.show();
       existing.focus();
@@ -173,6 +173,52 @@ export function registerDisplayHandlers(): void {
     const win = createOutputWindow(String(target.id), "live");
     if (!win.isVisible()) win.show();
     win.focus();
+
+    // Wait until the output page's WebGL renderer is initialised
+    await new Promise<void>((resolve) => {
+      win.webContents.once('did-finish-load', () => resolve());
+      // Safety timeout — don't hang forever
+      setTimeout(resolve, 5000);
+    });
+    // Extra frame budget for WebGL init
+    await new Promise(r => setTimeout(r, 300));
+    return true;
+  });
+
+  // Open stage display (confidence monitor)
+  ipcMain.handle(IPC.OUTPUT_OPEN_STAGE, async () => {
+    // Check if a stage window already exists
+    const existing = getAllOutputWindows().find(o => o.role === 'stage' && !o.window.isDestroyed());
+    if (existing) {
+      if (!existing.window.isVisible()) existing.window.show();
+      existing.window.focus();
+      return true;
+    }
+
+    const displays = screen.getAllDisplays();
+    const primary = screen.getPrimaryDisplay();
+    // Prefer a display that isn't already used for live output
+    const liveDisplayIds = getAllOutputWindows().filter(o => o.role === 'live').map(o => o.displayId);
+    const available = displays.filter(d => !liveDisplayIds.includes(String(d.id)) && d.id !== primary.id);
+    const target = available[0] ?? primary;
+    const win = createOutputWindow(String(target.id) + '-stage', 'stage');
+    // Override bounds — stage doesn't need fullscreen, use a reasonable window
+    win.setSize(800, 500);
+    win.center();
+    if (!win.isVisible()) win.show();
+    win.focus();
+
+    // Wait until the stage page is fully loaded before returning, so callers
+    // can safely send the first slide payload immediately after openStage().
+    await new Promise<void>((resolve) => {
+      if (!win.webContents.isLoadingMainFrame()) {
+        resolve();
+        return;
+      }
+      win.webContents.once('did-finish-load', () => resolve());
+      setTimeout(resolve, 5000);
+    });
+    await new Promise(r => setTimeout(r, 150));
     return true;
   });
 
