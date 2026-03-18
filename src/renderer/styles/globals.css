@@ -135,4 +135,78 @@
   .font-system-mono {
     font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Menlo, Monaco, monospace;
   }
+
+  /* ─── Transport bar button variants ────────────────────────────── */
+  .btn-neutral {
+    background: var(--ui-btn-bg);
+    border: 1px solid var(--ui-btn-border);
+    color: var(--ui-btn-text);
+  }
+  .btn-neutral:hover {
+    background: var(--ui-btn-hover-bg);
+    color: var(--ui-btn-hover-text);
+  }
+
+  .btn-next {
+    background: #1a3a7a;
+    border: 1px solid #2563EB;
+    color: #ffffff;
+    box-shadow: 0 0 8px rgba(37,99,235,0.2);
+  }
+  .btn-next:hover {
+    background: #2563EB;
+    box-shadow: 0 0 12px rgba(37,99,235,0.4);
+  }
+
+  .btn-blackout {
+    background: #0d0d0d;
+    border: 1px solid #2a2a2a;
+    color: #666;
+  }
+  .btn-blackout:hover { border-color: #555; color: #ccc; }
+  .btn-blackout.active { background: #111; border-color: #555; color: #e0e0e0; }
+
+  .btn-white-out {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.45);
+  }
+  .btn-white-out:hover { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.8); }
+  .btn-white-out.active { background: #fff; color: #111; }
+
+  .btn-logo {
+    background: var(--ui-btn-bg);
+    border: 1px solid var(--ui-btn-border);
+    color: var(--ui-btn-text);
+  }
+  .btn-logo:hover { border-color: #F59E0B; color: #F59E0B; }
+  .btn-logo.active { background: rgba(245,158,11,0.15); border-color: #F59E0B; color: #F59E0B; }
+
+  .btn-clear {
+    background: var(--ui-btn-bg);
+    border: 1px solid var(--ui-btn-border);
+    color: var(--ui-btn-text);
+  }
+  .btn-clear:hover { border-color: #EF4444; color: #EF4444; }
+  .btn-clear.active { background: rgba(239,68,68,0.12); border-color: #EF4444; color: #EF4444; }
+
+  .btn-return {
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.5);
+    color: #F59E0B;
+  }
+
+  .btn-go-live {
+    background: transparent;
+    border: 1px solid rgba(16,185,129,0.4);
+    color: #10B981;
+  }
+  .btn-go-live:hover { background: rgba(16,185,129,0.1); }
+
+  .btn-exit-live {
+    background: #10B981;
+    border: 1px solid #10B981;
+    color: #fff;
+    box-shadow: 0 0 12px rgba(16,185,129,0.3);
+  }
 }

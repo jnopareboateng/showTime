@@ -20,37 +20,24 @@ export default function LiveLayout(): JSX.Element {
   const outputState = useDisplayStore(s => s.outputState)
 
   const STATE_CONFIG: Record<string, { label: string; color: string; dot: string }> = {
-    live:    { label: 'LIVE',     color: '#10B981', dot: 'bg-live live-dot-pulse' },
-    blackout:{ label: 'BLACKOUT', color: '#6b7280', dot: 'bg-gray-500' },
-    white:   { label: 'WHITE',    color: '#e5e7eb', dot: 'bg-gray-200' },
-    logo:    { label: 'LOGO',     color: '#F59E0B', dot: 'bg-preview' },
-    clear:   { label: 'CLEAR',    color: '#4b5563', dot: 'bg-gray-600' },
+    live:    { label: 'LIVE',     color: 'text-live',    dot: 'bg-live live-dot-pulse' },
+    blackout:{ label: 'BLACKOUT', color: 'text-gray-500', dot: 'bg-gray-500' },
+    white:   { label: 'WHITE',    color: 'text-gray-200', dot: 'bg-gray-200' },
+    logo:    { label: 'LOGO',     color: 'text-preview', dot: 'bg-preview' },
+    clear:   { label: 'CLEAR',    color: 'text-gray-600', dot: 'bg-gray-600' },
   }
 
   const cfg = STATE_CONFIG[outputState] ?? STATE_CONFIG['live']!
 
   return (
-    <div className="h-full flex flex-col" style={{ background: 'var(--ui-bg)' }}>
+    <div className="h-full flex flex-col bg-ui-bg">
 
       {/* Transport bar with live state badge */}
-      <div
-        className="flex-shrink-0 flex items-stretch"
-        style={{ borderBottom: '1px solid var(--ui-border)' }}
-      >
+      <div className="shrink-0 flex items-stretch border-b border-ui-border">
         {/* State badge */}
-        <div
-          className="flex items-center gap-2 flex-shrink-0 px-4"
-          style={{
-            borderRight: '1px solid var(--ui-border)',
-            background: 'var(--ui-toolbar)',
-            minWidth: '100px',
-          }}
-        >
-          <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${cfg.dot}`} />
-          <span
-            className="text-[10px] font-semibold tracking-[0.2em]"
-            style={{ color: cfg.color, fontFamily: "'SF Mono', Menlo, monospace" }}
-          >
+        <div className="flex items-center gap-2 shrink-0 px-4 min-w-[100px] border-r border-ui-border bg-ui-toolbar">
+          <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${cfg.dot}`} />
+          <span className={`text-[10px] font-semibold tracking-[0.2em] font-system-mono ${cfg.color}`}>
             {cfg.label}
           </span>
         </div>
@@ -62,19 +49,13 @@ export default function LiveLayout(): JSX.Element {
       <div className="flex-1 flex overflow-hidden min-h-0">
 
         {/* Left: compact service order */}
-        <div
-          className="w-64 flex-shrink-0 flex flex-col overflow-hidden"
-          style={{ borderRight: '1px solid var(--ui-border)', background: 'var(--ui-panel)' }}
-        >
+        <div className="w-64 shrink-0 flex flex-col overflow-hidden border-r border-ui-border bg-ui-panel">
           <PlaylistPanel compact />
         </div>
 
         {/* Center: preview (top) + content panel (bottom) */}
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-          <div
-            className="flex-1 flex items-center justify-center overflow-hidden"
-            style={{ background: 'var(--ui-bg)', padding: '16px', minHeight: 0 }}
-          >
+          <div className="flex-1 flex items-center justify-center overflow-hidden bg-ui-bg p-4 min-h-0">
             <OperatorPreview />
           </div>
           <ContentPanel />

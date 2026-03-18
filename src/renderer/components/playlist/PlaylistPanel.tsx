@@ -121,15 +121,12 @@ export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
     return (
       <div className="h-full flex flex-col items-center justify-center gap-4 p-6">
         {/* Empty state icon */}
-        <div
-          className="w-14 h-14 rounded-2xl flex items-center justify-center"
-          style={{ background: 'var(--ui-card-bg)', border: '1px solid var(--ui-card-border)' }}
-        >
-          <span style={{ fontSize: '22px', color: 'var(--ui-card-muted)' }}>☰</span>
+        <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-ui-card-bg border border-ui-card-border">
+          <span className="text-[22px] text-ui-card-muted">☰</span>
         </div>
         <div className="text-center">
-          <p className="text-sm font-medium mb-1" style={{ color: 'var(--ui-card-text)' }}>No playlist open</p>
-          <p className="text-[10px]" style={{ color: 'var(--ui-card-muted)' }}>Create or open a service order</p>
+          <p className="text-sm font-medium mb-1 text-ui-card-text">No playlist open</p>
+          <p className="text-[10px] text-ui-card-muted">Create or open a service order</p>
         </div>
         <Button
           onClick={async () => {
@@ -148,15 +145,9 @@ export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
     <div className="h-full flex flex-col">
       {/* Header */}
       {!compact ? (
-        <div
-          className="flex-shrink-0 px-3 py-3"
-          style={{ borderBottom: '1px solid var(--ui-border)' }}
-        >
+        <div className="shrink-0 px-3 py-3 border-b border-ui-border">
           {/* Section label */}
-          <p
-            className="text-[8px] font-semibold tracking-[0.25em] uppercase mb-1.5"
-            style={{ color: 'var(--ui-card-muted)', fontFamily: "'SF Mono', Menlo, monospace" }}
-          >
+          <p className="text-[8px] font-semibold tracking-[0.25em] uppercase mb-1.5 text-ui-card-muted font-system-mono">
             Service Order
           </p>
           {/* Playlist name + dirty indicator */}
@@ -183,8 +174,7 @@ export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
               <button
                 type="button"
                 onClick={() => setIsEditingName(true)}
-                className="text-sm font-semibold truncate flex-1 text-left transition-colors"
-                style={{ color: 'var(--ui-card-text)' }}
+                className="text-sm font-semibold truncate flex-1 text-left transition-colors text-ui-card-text"
                 title="Click to rename playlist"
               >
                 {playlist.name}
@@ -192,30 +182,20 @@ export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
             )}
             {isDirty && (
               <div
-                className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                style={{ background: '#F59E0B' }}
+                className="w-1.5 h-1.5 rounded-full shrink-0 bg-preview"
                 title="Unsaved changes"
               />
             )}
           </div>
           {/* Item count */}
-          <p
-            className="text-[10px] mt-0.5"
-            style={{ color: 'var(--ui-card-muted)', fontFamily: "'SF Mono', Menlo, monospace" }}
-          >
+          <p className="text-[10px] mt-0.5 text-ui-card-muted font-system-mono">
             {playlist.items.length} {playlist.items.length === 1 ? 'item' : 'items'}
           </p>
         </div>
       ) : (
         /* Compact header — LIVE mode */
-        <div
-          className="flex-shrink-0 px-3 py-2"
-          style={{ borderBottom: '1px solid var(--ui-border)' }}
-        >
-          <p
-            className="text-[8px] font-semibold tracking-[0.2em] uppercase"
-            style={{ color: 'var(--ui-card-muted)', fontFamily: "'SF Mono', Menlo, monospace" }}
-          >
+        <div className="shrink-0 px-3 py-2 border-b border-ui-border">
+          <p className="text-[8px] font-semibold tracking-[0.2em] uppercase text-ui-card-muted font-system-mono">
             Service Order
           </p>
         </div>
@@ -241,10 +221,7 @@ export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
       >
         {playlist.items.length === 0 ? (
           <li className="px-4 py-8 text-center">
-            <p
-              className="text-xs"
-              style={{ color: 'var(--ui-card-muted)' }}
-            >
+            <p className="text-xs text-ui-card-muted">
               Empty — add songs or Bible verses
             </p>
           </li>
@@ -269,4 +246,3 @@ export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
     </div>
   )
 }
-

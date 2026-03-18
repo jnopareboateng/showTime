@@ -5,13 +5,6 @@ import SlideThumbnail from './SlideThumbnail'
 
 /**
  * Operator Preview — dual-monitor layout (ProPresenter style).
- *
- * ┌────────────────────────────────────────┐   ┌──────────────────┐
- * │                                        │   │                  │
- * │   LIVE OUTPUT (xl: 480×270)            │   │  PREVIEW (sm)    │
- * │   ● LIVE glow when slide active        │   │                  │
- * └────────────────────────────────────────┘   └──────────────────┘
- *   PROGRAM  Amazing Grace                        NEXT
  */
 export default function OperatorPreview(): JSX.Element {
   const activeSlide      = usePlaylistStore(s => s.activeSlide())
@@ -45,17 +38,12 @@ export default function OperatorPreview(): JSX.Element {
       <div className="flex flex-col gap-2">
         {/* Label row */}
         <div className="flex items-center gap-2 h-5">
-          <div
-            className={`w-2 h-2 rounded-full flex-shrink-0 ${isLive ? 'bg-live live-dot-pulse' : 'bg-[#2e2e40]'}`}
-          />
-          <span
-            className={`text-[10px] font-semibold tracking-[0.15em] uppercase ${isLive ? 'text-live' : 'text-[#3e3e52]'}`}
-            style={{ fontFamily: "'SF Mono', Menlo, monospace" }}
-          >
+          <div className={`w-2 h-2 rounded-full shrink-0 ${isLive ? 'bg-live live-dot-pulse' : 'bg-obs-800'}`} />
+          <span className={`text-[10px] font-semibold tracking-[0.15em] uppercase font-system-mono ${isLive ? 'text-live' : 'text-obs-700'}`}>
             Live Output
           </span>
           {activeItem && (
-            <span className="text-[10px] text-[#5a5a72] truncate max-w-[220px]">
+            <span className="text-[10px] text-obs-500 truncate max-w-[220px]">
               {activeItem.label}
             </span>
           )}
@@ -74,26 +62,17 @@ export default function OperatorPreview(): JSX.Element {
         <div className="flex items-center gap-2 h-4">
           {activeItem ? (
             <>
-              <span
-                className="text-[9px] text-[#3a3a50]"
-                style={{ fontFamily: "'SF Mono', Menlo, monospace" }}
-              >
+              <span className="text-[9px] text-obs-700 font-system-mono">
                 ITEM {String(activeItemIndex + 1).padStart(2, '0')}
               </span>
-              <span className="text-[#22222e] text-[9px]">·</span>
-              <span
-                className="text-[9px] text-[#3a3a50]"
-                style={{ fontFamily: "'SF Mono', Menlo, monospace" }}
-              >
+              <span className="text-obs-900 text-[9px]">·</span>
+              <span className="text-[9px] text-obs-700 font-system-mono">
                 SLIDE {String(activeSlideIndex + 1).padStart(2, '0')}
                 {activeItem.slides.length > 0 && ` / ${activeItem.slides.length}`}
               </span>
             </>
           ) : (
-            <span
-              className="text-[9px] text-[#2a2a38]"
-              style={{ fontFamily: "'SF Mono', Menlo, monospace" }}
-            >
+            <span className="text-[9px] text-obs-800 font-system-mono">
               — —
             </span>
           )}
@@ -104,10 +83,7 @@ export default function OperatorPreview(): JSX.Element {
       <div className="flex flex-col gap-2 mt-7">
         {/* Label */}
         <div className="flex items-center gap-2 h-5">
-          <span
-            className="text-[10px] font-semibold tracking-[0.15em] uppercase text-[#3e3e52]"
-            style={{ fontFamily: "'SF Mono', Menlo, monospace" }}
-          >
+          <span className="text-[10px] font-semibold tracking-[0.15em] uppercase text-obs-700 font-system-mono">
             Preview (Next)
           </span>
         </div>
@@ -123,10 +99,7 @@ export default function OperatorPreview(): JSX.Element {
 
         {/* Next readout */}
         <div className="h-4 flex items-center">
-          <span
-            className="text-[9px] text-[#2e2e40]"
-            style={{ fontFamily: "'SF Mono', Menlo, monospace" }}
-          >
+          <span className="text-[9px] text-obs-800 font-system-mono">
             {nextSlide ? 'UP NEXT' : 'END OF SHOW'}
           </span>
         </div>

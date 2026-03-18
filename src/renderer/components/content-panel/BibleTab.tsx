@@ -94,40 +94,20 @@ export default function BibleTab(): JSX.Element {
   }, [activeTranslation, lastPassage, setLastPassage, setOutputState, setLiveSlide])
 
   return (
-    <div className="h-full flex" style={{ overflow: 'hidden' }}>
+    <div className="h-full flex overflow-hidden">
 
       {/* ── Left: search panel ────────────────────────────────────────── */}
-      <div
-        className="flex flex-col"
-        style={{
-          width: '380px',
-          flexShrink: 0,
-          borderRight: '1px solid var(--ui-border)',
-          padding: '12px',
-          gap: '10px',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="flex flex-col w-[380px] shrink-0 border-r border-ui-border p-3 gap-2.5 overflow-hidden">
         {/* Header row: mode toggle + translation */}
-        <div className="flex items-center justify-between gap-2" style={{ flexShrink: 0 }}>
-          <div
-            className="flex rounded overflow-hidden"
-            style={{ border: '1px solid var(--ui-input-border)' }}
-          >
+        <div className="flex items-center justify-between gap-2 shrink-0">
+          <div className="flex rounded overflow-hidden border border-ui-input-border">
             {(['reference', 'fulltext'] as SearchMode[]).map(m => (
               <button
                 key={m}
                 onClick={() => setMode(m)}
-                className="px-3 py-1 transition-all"
-                style={{
-                  background: mode === m ? 'var(--ui-accent-bg)' : 'var(--ui-input-bg)',
-                  color: mode === m ? 'var(--ui-accent-text)' : 'var(--ui-card-muted)',
-                  borderRight: m === 'reference' ? '1px solid var(--ui-input-border)' : 'none',
-                  fontSize: '10px',
-                  fontWeight: mode === m ? 600 : 400,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                }}
+                className={`px-3 py-1 transition-all text-[10px] tracking-[0.06em] uppercase ${
+                  mode === m ? 'bg-ui-accent-bg text-ui-accent-text font-semibold' : 'bg-ui-input-bg text-ui-card-muted'
+                } ${m === 'reference' ? 'border-r border-ui-input-border' : ''}`}
               >
                 {m === 'reference' ? 'Reference' : 'Search'}
               </button>
@@ -534,21 +514,10 @@ function ReferenceSearch({
         {ghostSuffix && (
           <div
             aria-hidden
-            style={{
-              position: 'absolute', inset: 0,
-              padding: '10px 12px',
-              display: 'flex', alignItems: 'center',
-              pointerEvents: 'none',
-              fontSize: '14px',
-              background: 'var(--ui-input-bg)',
-              borderRadius: '6px',
-              border: '1px solid var(--ui-input-border)',
-              whiteSpace: 'pre',
-              overflow: 'hidden',
-            }}
+            className="absolute inset-0 px-3 py-2.5 flex items-center pointer-events-none text-sm bg-ui-input-bg rounded-md border border-ui-input-border whitespace-pre overflow-hidden"
           >
-            <span style={{ color: 'transparent' }}>{inputValue}</span>
-            <span style={{ color: 'var(--ui-input-placeholder)' }}>{ghostSuffix}</span>
+            <span className="text-transparent">{inputValue}</span>
+            <span className="text-ui-input-placeholder">{ghostSuffix}</span>
           </div>
         )}
         <Input
@@ -575,10 +544,9 @@ function ReferenceSearch({
         {/* Book-resolved badge */}
         {resolvedBook && (
           <div
-            className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center px-1.5 py-0.5 rounded"
-            style={{ background: 'var(--ui-accent-bg)', border: '1px solid var(--ui-accent-border)', zIndex: 2 }}
+            className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center px-1.5 py-0.5 rounded bg-ui-accent-bg border border-ui-accent-border z-[2]"
           >
-            <span style={{ fontSize: '9px', color: 'var(--ui-accent-text)', fontFamily: "'SF Mono', Menlo, monospace" }}>
+            <span className="text-[9px] text-ui-accent-text font-system-mono">
               {resolvedBook.name}
             </span>
           </div>
@@ -589,22 +557,22 @@ function ReferenceSearch({
       {(resolvedBook || chapter) && (
         <div className="flex items-center gap-1.5 flex-wrap">
           {resolvedBook && (
-            <span className="px-2 py-0.5 rounded-full text-[10px]" style={{ background: 'var(--ui-accent-bg)', color: 'var(--ui-accent-text)' }}>
+            <span className="px-2 py-0.5 rounded-full text-[10px] bg-ui-accent-bg text-ui-accent-text">
               {resolvedBook.name}
             </span>
           )}
           {chapter && (
             <>
-              <span style={{ color: 'var(--ui-card-muted)', fontSize: '10px' }}>·</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px]" style={{ background: 'var(--ui-panel-2)', color: 'var(--ui-card-muted)', fontFamily: "'SF Mono', Menlo, monospace" }}>
+              <span className="text-ui-card-muted text-[10px]">·</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-ui-panel-2 text-ui-card-muted font-system-mono">
                 Ch {chapter}
               </span>
             </>
           )}
           {verse && (
             <>
-              <span style={{ color: 'var(--ui-card-muted)', fontSize: '10px' }}>·</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px]" style={{ background: 'var(--ui-panel-2)', color: 'var(--ui-card-muted)', fontFamily: "'SF Mono', Menlo, monospace" }}>
+              <span className="text-ui-card-muted text-[10px]">·</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-ui-panel-2 text-ui-card-muted font-system-mono">
                 v {verse}{verseEnd ? `-${verseEnd}` : ''}
               </span>
             </>
@@ -613,15 +581,15 @@ function ReferenceSearch({
       )}
 
       {/* Hint */}
-      <p style={{ fontSize: '9px', color: 'var(--ui-card-muted)', fontFamily: "'SF Mono', Menlo, monospace", lineHeight: 1.7 }}>
-        <span style={{ color: 'var(--ui-card-text)' }}>↹</span> confirm book ·{' '}
-        <span style={{ color: 'var(--ui-card-text)' }}>Enter</span> send ·{' '}
-        <span style={{ color: 'var(--ui-card-text)' }}>Esc</span> clear
+      <p className="text-[9px] text-ui-card-muted font-system-mono leading-[1.7]">
+        <span className="text-ui-card-text">↹</span> confirm book ·{' '}
+        <span className="text-ui-card-text">Enter</span> send ·{' '}
+        <span className="text-ui-card-text">Esc</span> clear
       </p>
 
       {/* Error */}
       {status === 'error' && errorMsg && (
-        <p style={{ fontSize: '11px', color: '#EF4444', lineHeight: 1.5 }}>{errorMsg}</p>
+        <p className="text-[11px] text-danger leading-normal">{errorMsg}</p>
       )}
 
       {/* Send buttons — shown when a full reference is ready */}
@@ -710,23 +678,23 @@ function FulltextSearch(props: SharedProps): JSX.Element {
         onChange={e => { setQuery(e.target.value); search(e.target.value) }}
         className="w-full"
       />
-      <p style={{ fontSize: '9px', color: 'var(--ui-card-muted)', fontFamily: "'SF Mono', Menlo, monospace" }}>
+      <p className="text-[9px] text-ui-card-muted font-system-mono">
         Type 3+ characters to search
       </p>
 
       <div className="flex-1 overflow-y-auto flex flex-col gap-1">
-        {loading && <p style={{ fontSize: '11px', color: 'var(--ui-card-muted)', textAlign: 'center', padding: '12px 0' }}>Searching…</p>}
+        {loading && <p className="text-[11px] text-ui-card-muted text-center py-3">Searching…</p>}
         {!loading && query.length >= 3 && results.length === 0 && (
-          <p style={{ fontSize: '11px', color: 'var(--ui-card-muted)', textAlign: 'center', padding: '12px 0' }}>No results</p>
+          <p className="text-[11px] text-ui-card-muted text-center py-3">No results</p>
         )}
         {results.map((r, i) => (
-          <div key={i} className="rounded px-2.5 py-2" style={{ background: 'var(--ui-card-bg)', border: '1px solid var(--ui-card-border)' }}>
+          <div key={i} className="rounded px-2.5 py-2 bg-ui-card-bg border border-ui-card-border">
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
-                <p style={{ fontSize: '10px', color: '#5a7a9a', fontFamily: "'SF Mono', Menlo, monospace", marginBottom: '2px' }}>
+                <p className="text-[10px] text-[#5a7a9a] font-system-mono mb-0.5">
                   {r.verse.book} {r.verse.chapter}:{r.verse.verse}
                 </p>
-                <p style={{ fontSize: '11px', color: 'var(--ui-card-text)', lineHeight: 1.5 }} className="line-clamp-2">
+                <p className="text-[11px] text-ui-card-text leading-normal line-clamp-2">
                   {r.verse.text}
                 </p>
               </div>
@@ -819,18 +787,18 @@ function ScriptureSidePanel({
 
   return (
     <div className="flex-1 flex flex-col p-3 gap-3 overflow-y-auto">
-      <p style={{ fontSize: '9px', color: 'var(--ui-card-muted)', fontFamily: "'SF Mono', Menlo, monospace", letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+      <p className="text-[9px] text-ui-card-muted font-system-mono tracking-[0.12em] uppercase">
         Last Sent
       </p>
       {lastPassage ? (
-        <div className="rounded p-3" style={{ background: 'var(--ui-card-bg)', border: '1px solid var(--ui-card-border)' }}>
-          <p className="font-semibold mb-1" style={{ fontSize: '12px', color: 'var(--ui-card-text)', fontFamily: "'SF Mono', Menlo, monospace" }}>
+        <div className="rounded p-3 bg-ui-card-bg border border-ui-card-border">
+          <p className="font-semibold mb-1 text-xs text-ui-card-text font-system-mono">
             {lastPassage.book} {lastPassage.chapter}:{lastPassage.verseStart}
             {lastPassage.verseEnd !== lastPassage.verseStart && `-${lastPassage.verseEnd}`}
-            <span style={{ color: 'var(--ui-card-muted)', fontWeight: 400 }}>{' '}{lastPassage.translation}</span>
+            <span className="text-ui-card-muted font-normal">{' '}{lastPassage.translation}</span>
           </p>
           {lastPassage.verses[0] && (
-            <p style={{ fontSize: '11px', color: 'var(--ui-card-text)', lineHeight: 1.6, marginBottom: '10px' }} className="line-clamp-4">
+            <p className="text-[11px] text-ui-card-text leading-relaxed mb-2.5 line-clamp-4">
               {lastPassage.verses[0].text}
             </p>
           )}
@@ -842,17 +810,17 @@ function ScriptureSidePanel({
           </Button>
         </div>
       ) : (
-        <div className="rounded p-3 flex items-center justify-center" style={{ background: 'var(--ui-card-bg)', border: '1px solid var(--ui-card-border)' }}>
-          <p style={{ fontSize: '11px', color: 'var(--ui-card-muted)', textAlign: 'center' }}>No verse sent yet</p>
+        <div className="rounded p-3 flex items-center justify-center bg-ui-card-bg border border-ui-card-border">
+          <p className="text-[11px] text-ui-card-muted text-center">No verse sent yet</p>
         </div>
       )}
 
-      <p style={{ fontSize: '9px', color: 'var(--ui-card-muted)', fontFamily: "'SF Mono', Menlo, monospace", letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+      <p className="text-[9px] text-ui-card-muted font-system-mono tracking-[0.12em] uppercase">
         Scripture Collection
       </p>
-      <div className="rounded p-2 flex flex-col gap-2 min-h-[140px]" style={{ background: 'var(--ui-card-bg)', border: '1px solid var(--ui-card-border)' }}>
+      <div className="rounded p-2 flex flex-col gap-2 min-h-[140px] bg-ui-card-bg border border-ui-card-border">
         {collection.length === 0 ? (
-          <p style={{ fontSize: '11px', color: 'var(--ui-card-muted)', textAlign: 'center', padding: '8px 0' }}>
+          <p className="text-[11px] text-ui-card-muted text-center py-2">
             No collected passages
           </p>
         ) : (
@@ -907,25 +875,20 @@ function CollectionRow({
   return (
     <div
       ref={setNodeRef}
-      className="flex items-center gap-2 px-2 py-1.5 rounded"
-      style={{
-        transform: CSS.Transform.toString(transform),
-        transition,
-        background: isOver ? 'rgba(16,185,129,0.12)' : 'var(--ui-panel-2)',
-        opacity: isDragging ? 0.5 : 1,
-      }}
+      className={`flex items-center gap-2 px-2 py-1.5 rounded ${isOver ? 'bg-live/10' : 'bg-ui-panel-2'} ${isDragging ? 'opacity-50' : ''}`}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
     >
       <button
         type="button"
         className="cursor-grab active:cursor-grabbing"
-        style={{ color: 'var(--ui-card-muted)' }}
+        className="text-ui-card-muted"
         {...attributes}
         {...listeners}
         aria-label="Drag passage"
       >
         ⋮⋮
       </button>
-      <span className="flex-1 truncate" style={{ fontSize: '10px', color: 'var(--ui-card-text)' }}>
+      <span className="flex-1 truncate text-[10px] text-ui-card-text">
         {label}
       </span>
       <Button variant="ghost" size="sm" onClick={onRemove}>Remove</Button>

@@ -34,36 +34,21 @@ export default function PlaylistItemComponent({
     transition,
   }
 
+  const borderColor = isOver ? 'border-l-live' : isActive ? 'border-l-trust' : 'border-l-transparent'
+  const bgClass = isOver
+    ? 'bg-live/10'
+    : isActive
+      ? 'bg-trust/[0.08]'
+      : 'bg-transparent hover:bg-ui-panel-2 hover:border-l-ui-border'
+
   return (
     <li
       ref={setNodeRef}
       role="option"
       aria-selected={isActive}
       onClick={onSelect}
-      className="flex items-center gap-2.5 cursor-pointer transition-all duration-100"
-      style={{
-        ...dragStyle,
-        padding: compact ? '8px 12px' : '10px 12px',
-        borderLeft: `2px solid ${isOver ? '#10B981' : isActive ? '#2563EB' : 'transparent'}`,
-        background: isOver
-          ? 'rgba(16,185,129,0.12)'
-          : isActive
-            ? 'rgba(37,99,235,0.08)'
-            : 'transparent',
-        opacity: isDragging ? 0.45 : 1,
-      }}
-      onMouseEnter={e => {
-        if (!isActive) {
-          (e.currentTarget as HTMLLIElement).style.background = 'var(--ui-panel-2)'
-          ;(e.currentTarget as HTMLLIElement).style.borderLeftColor = 'var(--ui-border)'
-        }
-      }}
-      onMouseLeave={e => {
-        if (!isActive) {
-          (e.currentTarget as HTMLLIElement).style.background = 'transparent'
-          ;(e.currentTarget as HTMLLIElement).style.borderLeftColor = 'transparent'
-        }
-      }}
+      className={`flex items-center gap-2.5 cursor-pointer transition-all duration-100 border-l-2 ${borderColor} ${bgClass} ${compact ? 'py-2 px-3' : 'py-2.5 px-3'}`}
+      style={{ ...dragStyle, opacity: isDragging ? 0.45 : 1 }}
       onDragOver={e => {
         if (e.dataTransfer.types.includes('application/x-showtime-media-id')) {
           e.preventDefault()
@@ -83,58 +68,36 @@ export default function PlaylistItemComponent({
         {...attributes}
         {...listeners}
         onClick={e => e.stopPropagation()}
-        className="w-3 h-5 flex items-center justify-center cursor-grab active:cursor-grabbing"
-        style={{ color: 'var(--ui-card-muted)' }}
+        className="w-3 h-5 flex items-center justify-center cursor-grab active:cursor-grabbing text-ui-card-muted"
         title="Drag to reorder"
       >
         ⋮⋮
       </button>
 
       {/* Index number */}
-      <span
-        className="flex-shrink-0 w-5 text-right text-[10px]"
-        style={{
-          fontFamily: "'SF Mono', Menlo, monospace",
-          color: isActive ? '#4a6a9e' : 'var(--ui-card-muted)',
-        }}
-      >
+      <span className={`shrink-0 w-5 text-right text-[10px] font-system-mono ${isActive ? 'text-[#4a6a9e]' : 'text-ui-card-muted'}`}>
         {String(index + 1).padStart(2, '0')}
       </span>
 
       {/* Type badge — pill */}
       <span
-        className="flex-shrink-0 text-[9px] font-semibold px-2 py-0.5 rounded-full"
+        className="shrink-0 text-[9px] font-semibold px-2 py-0.5 rounded-full"
         style={{ background: cfg.bg, color: cfg.color }}
       >
         {cfg.label}
       </span>
 
       {/* Label */}
-      <span
-        className="flex-1 text-[13px] truncate"
-        style={{
-          color: isActive ? 'var(--ui-input-text)' : 'var(--ui-card-text)',
-          fontWeight: isActive ? 500 : 400,
-        }}
-      >
+      <span className={`flex-1 text-[13px] truncate ${isActive ? 'text-ui-input-text font-medium' : 'text-ui-card-text'}`}>
         {item.label}
       </span>
 
       {/* Slide count pill */}
       {!compact && (
-        <span
-          className="flex-shrink-0 text-[9px] px-1.5 py-0.5 rounded-full"
-          style={{
-            fontFamily: "'SF Mono', Menlo, monospace",
-            background: 'var(--ui-card-bg)',
-            border: '1px solid var(--ui-card-border)',
-            color: 'var(--ui-card-muted)',
-          }}
-        >
+        <span className="shrink-0 text-[9px] px-1.5 py-0.5 rounded-full font-system-mono bg-ui-card-bg border border-ui-card-border text-ui-card-muted">
           {slideCount}
         </span>
       )}
     </li>
   )
 }
-

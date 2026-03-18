@@ -31,7 +31,6 @@ export default function SongsTab(): JSX.Element {
     }
   }, [])
 
-  // Load full library on mount
   useEffect(() => { void search('') }, [search])
 
   const handleQueryChange = (q: string): void => {
@@ -101,37 +100,28 @@ export default function SongsTab(): JSX.Element {
   }
 
   return (
-    <div className="h-full flex" style={{ overflow: 'hidden' }}>
+    <div className="h-full flex overflow-hidden">
 
       {/* ── Left: library search ─────────────────────────────────────────── */}
-      <div
-        className="flex flex-col"
-        style={{ width: '360px', flexShrink: 0, borderRight: '1px solid #1a1a26', overflow: 'hidden' }}
-      >
+      <div className="flex flex-col w-[360px] shrink-0 border-r border-obs-1000 overflow-hidden">
         {/* Search + import */}
-        <div style={{ padding: '12px 12px 8px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div className="px-3 pt-3 pb-2 shrink-0 flex flex-col gap-2">
           <input
             type="text"
             placeholder="Search songs…"
             value={query}
             onChange={e => handleQueryChange(e.target.value)}
-            className="w-full px-3 py-2 rounded text-sm"
-            style={{ background: 'var(--ui-input-bg)', border: '1px solid var(--ui-input-border)', color: 'var(--ui-input-text)', outline: 'none' }}
-            onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'var(--ui-input-focus)' }}
-            onBlur={e  => { (e.target as HTMLInputElement).style.borderColor = 'var(--ui-input-border)' }}
+            className="w-full px-3 py-2 rounded text-sm bg-ui-input-bg border border-ui-input-border text-ui-input-text outline-none focus:border-ui-input-focus"
           />
           <div className="flex items-center gap-2">
             <Button variant="secondary" className="flex-1 py-1" onClick={() => void handleImport()}>
               Import…
             </Button>
             <label
-              className="flex items-center gap-1 px-2 py-1 rounded"
-              style={{ border: '1px solid var(--ui-input-border)', background: 'var(--ui-input-bg)' }}
+              className="flex items-center gap-1 px-2 py-1 rounded border border-ui-input-border bg-ui-input-bg"
               title="Song lines per slide"
             >
-              <span style={{ fontSize: '9px', color: 'var(--ui-input-placeholder)', fontFamily: "'SF Mono', Menlo, monospace" }}>
-                LPS
-              </span>
+              <span className="text-[9px] text-ui-input-placeholder font-system-mono">LPS</span>
               <input
                 type="number"
                 min={1}
@@ -143,40 +133,31 @@ export default function SongsTab(): JSX.Element {
                   const clamped = Math.max(1, Math.min(12, parsed))
                   updateSettings({ songLinesPerSlide: clamped })
                 }}
-                className="w-10 text-center text-xs"
-                style={{ background: 'var(--ui-input-bg)', border: '1px solid var(--ui-input-border)', color: 'var(--ui-input-text)', borderRadius: '4px' }}
+                className="w-10 text-center text-xs bg-ui-input-bg border border-ui-input-border text-ui-input-text rounded"
               />
             </label>
             {importMsg && (
-              <span style={{ fontSize: '10px', color: '#10B981', fontFamily: "'SF Mono', Menlo, monospace" }}>
-                {importMsg}
-              </span>
+              <span className="text-[10px] text-live font-system-mono">{importMsg}</span>
             )}
           </div>
         </div>
 
         {/* Library label + count */}
-        <div className="flex items-center gap-2 px-3 pb-2" style={{ flexShrink: 0 }}>
-          <span className="text-[9px] uppercase tracking-widest" style={{ color: '#2e2e40', fontFamily: "'SF Mono', Menlo, monospace" }}>
-            Song Library
-          </span>
-          <div style={{ flex: 1, height: '1px', background: '#1a1a26' }} />
-          <span style={{ fontSize: '9px', color: '#2e2e40', fontFamily: "'SF Mono', Menlo, monospace" }}>
-            {results.length}
-          </span>
+        <div className="flex items-center gap-2 px-3 pb-2 shrink-0">
+          <span className="text-[9px] uppercase tracking-widest text-obs-800 font-system-mono">Song Library</span>
+          <div className="flex-1 h-px bg-obs-1000" />
+          <span className="text-[9px] text-obs-800 font-system-mono">{results.length}</span>
         </div>
 
         {/* Song list */}
         <div className="flex-1 overflow-y-auto">
           {loading && (
-            <p style={{ fontSize: '11px', color: '#3a3a52', textAlign: 'center', padding: '16px 0' }}>Loading…</p>
+            <p className="text-[11px] text-obs-700 text-center py-4">Loading…</p>
           )}
           {!loading && results.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full gap-3 px-4">
-              <span style={{ fontSize: '28px', color: '#1e1e2e' }}>♪</span>
-              <p style={{ fontSize: '11px', color: '#2e2e40', textAlign: 'center' }}>
-                No songs yet. Use Import… to add songs.
-              </p>
+              <span className="text-[28px] text-obs-950">♪</span>
+              <p className="text-[11px] text-obs-800 text-center">No songs yet. Use Import… to add songs.</p>
             </div>
           )}
           {!loading && results.map(song => {
@@ -185,26 +166,20 @@ export default function SongsTab(): JSX.Element {
               <button
                 key={song.id}
                 onClick={() => setSelected(isSelected ? null : song)}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left transition-all"
-                style={{
-                  borderLeft: `2px solid ${isSelected ? 'rgba(147,51,234,0.7)' : 'transparent'}`,
-                  background: isSelected ? 'rgba(147,51,234,0.08)' : 'transparent',
-                }}
-                onMouseEnter={e => { if (!isSelected) (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.02)' }}
-                onMouseLeave={e => { if (!isSelected) (e.currentTarget as HTMLButtonElement).style.background = 'transparent' }}
+                className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-left transition-all border-l-2 ${
+                  isSelected ? 'border-l-purple-500/70 bg-purple-500/[0.08]' : 'border-l-transparent hover:bg-white/[0.02]'
+                }`}
               >
-                <span style={{ fontSize: '11px', color: '#9333ea', flexShrink: 0 }}>♪</span>
+                <span className="text-[11px] text-purple-500 shrink-0">♪</span>
                 <div className="flex-1 min-w-0">
-                  <p className="truncate" style={{ fontSize: '13px', color: isSelected ? '#e0d0f0' : '#8080a0', fontWeight: isSelected ? 500 : 400 }}>
+                  <p className={`truncate text-[13px] ${isSelected ? 'text-[#e0d0f0] font-medium' : 'text-obs-300'}`}>
                     {song.title}
                   </p>
                   {song.artist && (
-                    <p className="truncate" style={{ fontSize: '10px', color: '#3a3a52' }}>{song.artist}</p>
+                    <p className="truncate text-[10px] text-obs-700">{song.artist}</p>
                   )}
                 </div>
-                <span style={{ fontSize: '9px', color: '#2e2e42', fontFamily: "'SF Mono', Menlo, monospace", flexShrink: 0 }}>
-                  {song.arrangement.length}
-                </span>
+                <span className="text-[9px] text-obs-800 font-system-mono shrink-0">{song.arrangement.length}</span>
               </button>
             )
           })}
@@ -215,35 +190,28 @@ export default function SongsTab(): JSX.Element {
       <div className="flex-1 flex flex-col overflow-hidden">
         {!selected ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6">
-            <span style={{ fontSize: '32px', color: '#1e1e2e' }}>♪</span>
-            <p style={{ fontSize: '12px', color: '#2e2e40', textAlign: 'center' }}>
-              Select a song to preview
-            </p>
+            <span className="text-[32px] text-obs-950">♪</span>
+            <p className="text-xs text-obs-800 text-center">Select a song to preview</p>
           </div>
         ) : (
           <>
             {/* Song header */}
-            <div style={{ padding: '16px', borderBottom: '1px solid #1a1a26', flexShrink: 0 }}>
-              <p style={{ fontSize: '16px', color: '#c0c0d8', fontWeight: 600, marginBottom: '2px' }}>
-                {selected.title}
-              </p>
-              {selected.artist && (
-                <p style={{ fontSize: '12px', color: '#4a4a62' }}>{selected.artist}</p>
-              )}
+            <div className="p-4 border-b border-obs-1000 shrink-0">
+              <p className="text-base text-obs-100 font-semibold mb-0.5">{selected.title}</p>
+              {selected.artist && <p className="text-xs text-ui-card-muted">{selected.artist}</p>}
               {selected.ccliNumber && (
-                <p style={{ fontSize: '10px', color: '#2e2e40', fontFamily: "'SF Mono', Menlo, monospace", marginTop: '2px' }}>
-                  CCLI #{selected.ccliNumber}
-                </p>
+                <p className="text-[10px] text-obs-800 font-system-mono mt-0.5">CCLI #{selected.ccliNumber}</p>
               )}
+
               {/* Backing track */}
-              <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '10px', color: selected.audioAssetId ? '#10B981' : '#2e2e40', fontFamily: "'SF Mono', Menlo, monospace" }}>
+              <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                <span className={`text-[10px] font-system-mono ${selected.audioAssetId ? 'text-live' : 'text-obs-800'}`}>
                   {selected.audioAssetId ? '♫ Backing track linked' : '♫ No backing track'}
                 </span>
                 {selected.audioAssetId ? (
                   <button
                     onClick={() => void handleUnlinkTrack()}
-                    style={{ fontSize: '9px', color: '#EF4444', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                    className="text-[9px] text-danger bg-transparent border-none cursor-pointer p-0"
                     title="Remove backing track link"
                   >
                     unlink
@@ -251,7 +219,7 @@ export default function SongsTab(): JSX.Element {
                 ) : (
                   <button
                     onClick={() => void openTrackPicker()}
-                    style={{ fontSize: '9px', color: '#2563EB', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                    className="text-[9px] text-trust bg-transparent border-none cursor-pointer p-0"
                     title="Link an audio file from media library"
                   >
                     link…
@@ -262,24 +230,20 @@ export default function SongsTab(): JSX.Element {
               {/* Audio picker modal */}
               {showPicker && (
                 <div
-                  style={{
-                    position: 'fixed', inset: 0, zIndex: 9999,
-                    background: 'rgba(0,0,0,0.7)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}
+                  className="fixed inset-0 z-[9999] bg-black/70 flex items-center justify-center"
                   onClick={() => setShowPicker(false)}
                 >
                   <div
-                    style={{ background: '#0d0d1a', border: '1px solid #2a2a3e', borderRadius: '8px', width: '340px', maxHeight: '400px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+                    className="bg-[#0d0d1a] border border-obs-700 rounded-lg w-[340px] max-h-[400px] flex flex-col overflow-hidden"
                     onClick={e => e.stopPropagation()}
                   >
-                    <div style={{ padding: '12px 16px', borderBottom: '1px solid #1a1a26', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '12px', color: '#c0c0d8', fontWeight: 600 }}>Link Backing Track</span>
-                      <button onClick={() => setShowPicker(false)} style={{ background: 'none', border: 'none', color: '#4a4a62', cursor: 'pointer', fontSize: '14px' }}>✕</button>
+                    <div className="px-4 py-3 border-b border-obs-1000 flex justify-between items-center">
+                      <span className="text-xs text-obs-100 font-semibold">Link Backing Track</span>
+                      <button onClick={() => setShowPicker(false)} className="bg-transparent border-none text-ui-card-muted cursor-pointer text-sm">✕</button>
                     </div>
-                    <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
+                    <div className="flex-1 overflow-y-auto p-2">
                       {audioAssets.length === 0 ? (
-                        <p style={{ fontSize: '11px', color: '#3a3a52', textAlign: 'center', padding: '24px 0' }}>
+                        <p className="text-[11px] text-obs-700 text-center py-6">
                           No audio files in media library.<br />Import MP3s from the Media tab first.
                         </p>
                       ) : (
@@ -287,15 +251,12 @@ export default function SongsTab(): JSX.Element {
                           <button
                             key={asset.id}
                             onClick={() => void handleLinkTrack(asset)}
-                            className="w-full text-left px-3 py-2.5 rounded flex items-center gap-2"
-                            style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
-                            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.04)' }}
-                            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent' }}
+                            className="w-full text-left px-3 py-2.5 rounded flex items-center gap-2 bg-transparent border-none cursor-pointer hover:bg-white/[0.04]"
                           >
-                            <span style={{ fontSize: '14px', color: '#4a4a7a', flexShrink: 0 }}>♫</span>
+                            <span className="text-sm text-obs-600 shrink-0">♫</span>
                             <div className="min-w-0">
-                              <p style={{ fontSize: '12px', color: '#9090c0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{asset.name}</p>
-                              <p style={{ fontSize: '9px', color: '#2e2e40', fontFamily: "'SF Mono', Menlo, monospace" }}>{asset.mimeType}</p>
+                              <p className="text-xs text-obs-200 truncate">{asset.name}</p>
+                              <p className="text-[9px] text-obs-800 font-system-mono">{asset.mimeType}</p>
                             </div>
                           </button>
                         ))
@@ -304,16 +265,16 @@ export default function SongsTab(): JSX.Element {
                   </div>
                 </div>
               )}
+
               <div className="flex gap-2 mt-3">
                 <Button onClick={() => void addToService(selected)} className="flex-1 py-2">
                   + Add to Service
                 </Button>
                 <Button
                   variant="ghost"
-                  className="px-3 py-2"
+                  className="px-3 py-2 text-danger"
                   onClick={() => void handleDelete(selected)}
                   title="Delete from library"
-                  style={{ color: '#EF4444' }}
                 >
                   ✕
                 </Button>
@@ -323,16 +284,16 @@ export default function SongsTab(): JSX.Element {
             {/* Section breakdown */}
             <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
               {selected.arrangement.length === 0 && (
-                <p style={{ fontSize: '11px', color: '#3a3a52', textAlign: 'center', padding: '12px' }}>No sections</p>
+                <p className="text-[11px] text-obs-700 text-center p-3">No sections</p>
               )}
               {selected.arrangement.map(section => {
                 const rawLyrics: string = (section as any)._rawLyrics ?? ''
                 return (
-                  <div key={section.id} className="rounded p-3" style={{ background: 'var(--ui-card-bg)', border: '1px solid var(--ui-card-border)' }}>
-                    <p style={{ fontSize: '9px', color: '#5a5a82', fontFamily: "'SF Mono', Menlo, monospace", letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '6px' }}>
+                  <div key={section.id} className="rounded p-3 bg-ui-card-bg border border-ui-card-border">
+                    <p className="text-[9px] text-obs-400 font-system-mono tracking-[0.12em] uppercase mb-1.5">
                       {section.label}
                     </p>
-                    <p style={{ fontSize: '12px', color: '#6060a0', lineHeight: 1.7, whiteSpace: 'pre-line' }}>
+                    <p className="text-xs text-obs-400 leading-[1.7] whitespace-pre-line">
                       {rawLyrics || '(no lyrics)'}
                     </p>
                   </div>

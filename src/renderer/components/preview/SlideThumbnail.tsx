@@ -16,20 +16,14 @@ const SIZES = {
 /**
  * CSS-rendered slide thumbnail.
  * Approximates the slide appearance without WebGL — suitable for operator preview.
- * The actual output uses the WebGL renderer.
  *
- * Sizes:
- *   sm  — 160×90  (slide tray)
- *   md  — 320×180 (compact preview)
- *   lg  — 640×360 (large preview)
- *   xl  — 480×270 (PROGRAM monitor in dual-monitor layout)
+ * Note: text block positioning and font sizes are computed from data, so they
+ * remain as inline style. Only the structural/chrome styles use Tailwind.
  */
 export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JSX.Element {
   if (!slide) {
     return (
-      <div
-        className={`${SIZES[size]} bg-[#0e0e18] rounded flex items-center justify-center flex-shrink-0 relative overflow-hidden`}
-      >
+      <div className={`${SIZES[size]} bg-[#0e0e18] rounded flex items-center justify-center shrink-0 relative overflow-hidden`}>
         {/* Subtle grid for empty state depth */}
         <div
           className="absolute inset-0 opacity-[0.04]"
@@ -40,7 +34,7 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
           }}
         />
         {label && (
-          <span className="text-[#3a3a52] text-xs tracking-wide relative z-10" style={{ fontFamily: "'SF Mono', Menlo, monospace" }}>
+          <span className="text-obs-700 text-xs tracking-wide relative z-10 font-system-mono">
             {label}
           </span>
         )}
@@ -72,7 +66,7 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
 
   return (
     <div
-      className={`${SIZES[size]} rounded overflow-hidden flex-shrink-0 relative`}
+      className={`${SIZES[size]} rounded overflow-hidden shrink-0 relative`}
       style={backgroundStyle}
     >
       {firstTextBlock && (
@@ -120,10 +114,7 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
         </div>
       )}
       {label && (
-        <div
-          className="absolute bottom-0.5 left-0.5 text-[6px] text-white/40 bg-black/50 px-1 rounded"
-          style={{ fontFamily: "'SF Mono', Menlo, monospace" }}
-        >
+        <div className="absolute bottom-0.5 left-0.5 text-[6px] text-white/40 bg-black/50 px-1 rounded font-system-mono">
           {label}
         </div>
       )}

@@ -87,30 +87,18 @@ export default function AudioPlayer(): JSX.Element {
       />
 
       {src && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '0 12px',
-            height: '100%',
-            borderLeft: '1px solid #1a1a26',
-          }}
-        >
+        <div className="flex items-center gap-2 px-3 h-full border-l border-obs-1000">
           {/* Play / pause */}
           <button
             onClick={togglePlay}
-            style={{
-              background: 'none', border: 'none', cursor: 'pointer',
-              color: '#10B981', fontSize: '13px', flexShrink: 0, padding: 0,
-            }}
+            className="bg-transparent border-none cursor-pointer text-live text-[13px] shrink-0 p-0"
             title={playing ? 'Pause backing track' : 'Play backing track'}
           >
             {playing ? '⏸' : '▶'}
           </button>
 
           {/* Time */}
-          <span style={{ fontSize: '9px', color: '#3a3a52', fontFamily: "'SF Mono', Menlo, monospace", flexShrink: 0 }}>
+          <span className="text-[9px] text-obs-700 font-system-mono shrink-0">
             {fmt(currentTime)}
           </span>
 
@@ -122,14 +110,14 @@ export default function AudioPlayer(): JSX.Element {
             step={0.5}
             value={currentTime}
             onChange={handleSeek}
-            style={{ width: '80px', accentColor: '#10B981', cursor: 'pointer' }}
+            className="w-20 cursor-pointer accent-live"
           />
 
-          <span style={{ fontSize: '9px', color: '#2e2e40', fontFamily: "'SF Mono', Menlo, monospace", flexShrink: 0 }}>
+          <span className="text-[9px] text-obs-800 font-system-mono shrink-0">
             {fmt(duration)}
           </span>
 
-          <span style={{ fontSize: '9px', color: '#2e2e40', fontFamily: "'SF Mono', Menlo, monospace" }}>♫</span>
+          <span className="text-[9px] text-obs-800 font-system-mono">♫</span>
         </div>
       )}
     </>

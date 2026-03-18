@@ -19,26 +19,20 @@ import ContentPanel from '../content-panel/ContentPanel'
  */
 export default function PrepLayout(): JSX.Element {
   return (
-    <div className="h-full flex flex-col" style={{ background: 'var(--ui-bg)' }}>
+    <div className="h-full flex flex-col bg-ui-bg">
       <TransportBar />
 
       <div className="flex-1 flex overflow-hidden min-h-0">
 
         {/* Left: SERVICE ORDER (full height) */}
-        <div
-          className="w-72 flex-shrink-0 flex flex-col overflow-hidden"
-          style={{ borderRight: '1px solid var(--ui-border)', background: 'var(--ui-panel)' }}
-        >
+        <div className="w-72 shrink-0 flex flex-col overflow-hidden border-r border-ui-border bg-ui-panel">
           <PlaylistPanel />
         </div>
 
         {/* Center: 60% preview / 40% content panel */}
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           {/* Top section — dual monitors (takes remaining space above ContentPanel) */}
-          <div
-            className="flex-1 flex items-center justify-center overflow-hidden"
-            style={{ background: 'var(--ui-bg)', padding: '20px', minHeight: 0 }}
-          >
+          <div className="flex-1 flex items-center justify-center overflow-hidden bg-ui-bg p-5 min-h-0">
             <OperatorPreview />
           </div>
 
@@ -47,10 +41,7 @@ export default function PrepLayout(): JSX.Element {
         </div>
 
         {/* Right: MEDIA ASSETS (full height) */}
-        <div
-          className="w-64 flex-shrink-0 flex flex-col overflow-hidden"
-          style={{ borderLeft: '1px solid var(--ui-border)', background: 'var(--ui-panel)' }}
-        >
+        <div className="w-64 shrink-0 flex flex-col overflow-hidden border-l border-ui-border bg-ui-panel">
           <MediaLibrary />
         </div>
 
