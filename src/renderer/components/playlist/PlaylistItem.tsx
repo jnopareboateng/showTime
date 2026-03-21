@@ -99,7 +99,7 @@ export default function PlaylistItemComponent({
           fontWeight: isActive ? 500 : 400,
         }}
       >
-        {item.label}
+        {typeof item.label === 'string' ? item.label.replace(/^#+\s*/, '') : item.label}
       </span>
 
       {/* Slide count pill */}
