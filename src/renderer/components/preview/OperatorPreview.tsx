@@ -106,7 +106,7 @@ export default function OperatorPreview({
             <div 
               className="w-full monitor-frame border border-slate-800 aspect-video max-h-full max-w-full"
             >
-              <SlideThumbnail slide={nextSlide} size="panel" label={nextSlide ? undefined : 'No items queued'} />
+              <SlideThumbnail slide={nextSlide} size="stage" label={nextSlide ? undefined : 'No items queued'} />
             </div>
             <div className={`w-full text-left text-[11px] mt-3 font-bold uppercase tracking-widest transition-colors ${nextSlide ? 'text-blue-400' : 'text-slate-600'}`}>
                {nextSlide ? 'Queued Ready' : 'End of show'}
@@ -144,6 +144,7 @@ export default function OperatorPreview({
             >
               <SlideThumbnail slide={liveSlide} size="stage" label={liveSlide ? undefined : 'Output Idle'} />
             </div>
+            <div className="w-full text-[11px] mt-3 invisible">Placeholder</div>
           </div>
         </div>
       </div>

@@ -74,26 +74,22 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
   const firstTextBlock = slide.textBlocks[0]
   const secondTextBlock = slide.textBlocks[1]
 
-  const firstScale = size === 'stage'
+  const firstScale = size === 'stage' || size === 'panel'
     ? 0.115
-    : size === 'panel'
+    : size === 'xl'
       ? 0.08
-      : size === 'xl'
-        ? 0.08
-        : size === 'lg'
-          ? 0.07
-          : 0.04
-  const secondScale = size === 'stage'
+      : size === 'lg'
+        ? 0.07
+        : 0.04
+  const secondScale = size === 'stage' || size === 'panel'
     ? 0.07
-    : size === 'panel'
-      ? 0.052
-      : size === 'xl'
-        ? 0.05
-        : size === 'lg'
-          ? 0.045
-          : 0.03
-  const firstMin = size === 'stage' ? 18 : size === 'panel' ? 11 : size === 'xl' ? 9 : size === 'lg' ? 8 : 5
-  const secondMin = size === 'stage' ? 12 : size === 'panel' ? 8 : size === 'xl' ? 6 : size === 'lg' ? 5 : 4
+    : size === 'xl'
+      ? 0.05
+      : size === 'lg'
+        ? 0.045
+        : 0.03
+  const firstMin = size === 'stage' || size === 'panel' ? 18 : size === 'xl' ? 9 : size === 'lg' ? 8 : 5
+  const secondMin = size === 'stage' || size === 'panel' ? 12 : size === 'xl' ? 6 : size === 'lg' ? 5 : 4
 
   return (
     <div
