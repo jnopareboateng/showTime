@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useAppStore } from '../../stores/app-store'
 import { useBibleStore } from '../../stores/bible-store'
 import { useDisplayStore } from '../../stores/display-store'
 import { usePlaylistStore } from '../../stores/playlist-store'
@@ -10,14 +11,8 @@ import type { BibleBook, BiblePassage, BibleSearchResult, BookAutocompleteResult
 
 type SearchMode = 'reference' | 'fulltext'
 
-type PlaylistState = ReturnType<typeof usePlaylistStore.getState>['playlist']
-type SetPlaylist = ReturnType<typeof usePlaylistStore.getState>['setPlaylist']
-type UpdatePlaylist = ReturnType<typeof usePlaylistStore.getState>['updatePlaylist']
-type SetLastPassage = ReturnType<typeof useBibleStore.getState>['setLastPassage']
-type SetOutputState = ReturnType<typeof useDisplayStore.getState>['setOutputState']
-type SetLiveSlide = ReturnType<typeof useDisplayStore.getState>['setLiveSlide']
-
 export default function BibleTab(): JSX.Element {
+  const appMode = useAppStore(s => s.mode)
   const activeTranslation = useBibleStore(s => s.activeTranslation)
   const translations = useBibleStore(s => s.translations)
   const lastPassage = useBibleStore(s => s.lastPassage)
@@ -32,30 +27,54 @@ export default function BibleTab(): JSX.Element {
   const [mode, setMode] = useState<SearchMode>('reference')
   const [chapterPassage, setChapterPassage] = useState<BiblePassage | null>(null)
 
+  const outputState = useDisplayStore(s => s.outputState)
+
   useEffect(() => {
     if (!lastPassage) {
       setChapterPassage(null)
       return
     }
 
+    let isMounted = true
+
+    // Fetch chapter for side panel
     void window.api.bible
       .getPassage(activeTranslation, lastPassage.bookId, lastPassage.chapter, 1, 200)
-      .then(setChapterPassage)
-      .catch(() => setChapterPassage(null))
-  }, [activeTranslation, lastPassage])
+      .then(passage => {
+        if (isMounted) setChapterPassage(passage)
+      })
+      .catch(() => {
+        if (isMounted) setChapterPassage(null)
+      })
+
+    // If active translation changes while a verse is LIVE, push the new translation live
+    if (appMode === 'LIVE' && outputState === 'live' && lastPassage.translation !== activeTranslation) {
+      void window.api.bible
+        .getPassage(activeTranslation, lastPassage.bookId, lastPassage.chapter, lastPassage.verseStart, lastPassage.verseEnd)
+        .then(newPassage => {
+          if (isMounted && newPassage) {
+            void pushPassageLive(newPassage, false)
+          }
+        })
+    }
+
+    return () => { isMounted = false }
+  }, [activeTranslation, lastPassage, appMode, outputState])
 
   const pushPassageLive = async (passage: BiblePassage, addToService = false): Promise<void> => {
     setLastPassage(passage)
-    setOutputState('live')
 
     const slides = createVerseSlides(passage)
     if (slides[0]) {
       setLiveSlide(slides[0])
-      await window.api.output.showSlide({
-        slideJson: JSON.stringify(slides[0]),
-        transitionMs: 300,
-        role: 'live',
-      })
+      if (appMode === 'LIVE') {
+        setOutputState('live')
+        await window.api.output.showSlide({
+          slideJson: JSON.stringify(slides[0]),
+          transitionMs: 300,
+          role: 'live',
+        })
+      }
     }
 
     if (addToService) {
@@ -65,49 +84,64 @@ export default function BibleTab(): JSX.Element {
         target = await window.api.playlist.new()
         setPlaylist(target)
       }
-      updatePlaylist({ items: [...target.items, item] })
+
+      const isDuplicate = target.items.some((i: any) =>
+        i.type === 'bible' &&
+        i.passage?.bookId === passage.bookId &&
+        i.passage?.chapter === passage.chapter &&
+        i.passage?.verseStart === passage.verseStart &&
+        i.passage?.verseEnd === passage.verseEnd &&
+        i.translation === passage.translation
+      )
+
+      if (!isDuplicate) {
+        updatePlaylist({ items: [...target.items, item] })
+      }
     }
   }
 
   return (
     <div className="h-full flex overflow-hidden">
       <div
-        className="shrink-0 border-r border-[#1a1a26] p-5 flex flex-col gap-5 overflow-hidden"
-        style={{ width: '460px' }}
+        className="shrink-0 border-r border-[#1f2937] p-3 flex flex-col gap-3 overflow-hidden"
+        style={{ width: '340px', background: '#0a0e17' }}
       >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex rounded-xl overflow-hidden border border-[#24324f]">
+        <div className="rounded-xl p-3 flex flex-col gap-3 border border-[#1f2937] bg-[#121826]">
+          <div className="flex items-center justify-between gap-3">
+            <SectionTitle>Scripture</SectionTitle>
+
+            <Select
+              value={activeTranslation}
+              onChange={e => setActiveTranslation(e.target.value)}
+              className="h-9 min-w-[80px] px-2 text-[12px] font-bold bg-[#010307] border-[#1e293b]"
+            >
+              {translations.map(translation => (
+                <option key={translation.id} value={translation.id}>
+                  {translation.shortName ?? translation.id}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="flex rounded-lg overflow-hidden border border-[#24324f]">
             {(['reference', 'fulltext'] as SearchMode[]).map(currentMode => (
               <button
                 key={currentMode}
                 type="button"
                 onClick={() => setMode(currentMode)}
-                className="px-5 py-2.5 text-[12px] uppercase tracking-[0.08em]"
+                className="flex-1 px-4 py-2 text-[11px] font-bold uppercase tracking-widest transition-all"
                 style={{
-                  background: mode === currentMode ? '#17356d' : '#0b1220',
-                  color: mode === currentMode ? '#eff5ff' : '#6f87ac',
-                  borderRight: currentMode === 'reference' ? '1px solid rgba(58,79,118,0.65)' : 'none',
+                  background: mode === currentMode ? '#1e40af' : 'transparent',
+                  color: mode === currentMode ? '#ffffff' : '#64748b',
                 }}
               >
                 {currentMode === 'reference' ? 'Reference' : 'Search'}
               </button>
             ))}
           </div>
-
-          <Select
-            value={activeTranslation}
-            onChange={e => setActiveTranslation(e.target.value)}
-            className="h-11 px-3 text-[13px] font-mono"
-          >
-            {translations.map(translation => (
-              <option key={translation.id} value={translation.id}>
-                {translation.shortName ?? translation.id}
-              </option>
-            ))}
-          </Select>
         </div>
 
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto pr-1">
           {mode === 'reference' ? (
             <ReferenceSearch
               activeTranslation={activeTranslation}
@@ -182,7 +216,10 @@ function ReferenceSearch({
 
   const sendResolvedPassage = async (addToService: boolean): Promise<void> => {
     const targetBook = resolvedBook ?? topSuggestion?.book ?? null
-    if (!targetBook || !parsed.chapter || !parsed.verse) return
+    const targetChapter = parsed.chapter || 1
+    const targetVerse = parsed.verse || 1
+
+    if (!targetBook) return
 
     setStatus('loading')
     setErrorMsg('')
@@ -191,14 +228,14 @@ function ReferenceSearch({
       const passage = await fetchPassage(
         activeTranslation,
         targetBook.id,
-        parsed.chapter,
-        parsed.verse,
+        targetChapter,
+        targetVerse,
         parsed.verseEnd,
       )
 
       if (!passage) {
         setStatus('error')
-        setErrorMsg(`${targetBook.name} ${parsed.chapter}:${parsed.verse} not found in ${activeTranslation}`)
+        setErrorMsg(`${targetBook.name} ${targetChapter}:${targetVerse} not found in ${activeTranslation}`)
         return
       }
 
@@ -219,55 +256,55 @@ function ReferenceSearch({
     <div className="flex flex-col gap-4">
       <div className="relative">
         <div
-          className="absolute inset-0 flex items-center px-3 pointer-events-none text-[16px] whitespace-pre overflow-hidden"
+          className="absolute inset-0 flex items-center px-4 pointer-events-none text-[18px] whitespace-pre overflow-hidden"
           style={{ color: '#506582' }}
         >
           <span className="invisible">{value}</span>
           {ghostSuffix && <span>{ghostSuffix}</span>}
         </div>
-        <Input
-          ref={inputRef}
-          value={value}
-          onChange={e => {
-            const nextValue = e.target.value
-            setValue(nextValue)
-            setStatus('idle')
-            setErrorMsg('')
-
-            if (resolvedBook && !nextValue.toLowerCase().startsWith(resolvedBook.name.toLowerCase())) {
-              setResolvedBook(null)
-            }
-
-            void searchBooks(nextValue)
-          }}
-          onKeyDown={e => {
-            if ((e.key === 'Tab' || e.key === ' ') && !resolvedBook && topSuggestion) {
-              e.preventDefault()
-              acceptSuggestion(topSuggestion)
-              return
-            }
-
-            if (e.key === 'Escape') {
-              setValue('')
-              setResolvedBook(null)
-              setSuggestions([])
+          <Input
+            ref={inputRef}
+            value={value}
+            onChange={e => {
+              const nextValue = e.target.value
+              setValue(nextValue)
               setStatus('idle')
               setErrorMsg('')
-              return
-            }
 
-            if (e.key !== 'Enter') return
-            e.preventDefault()
-            void sendResolvedPassage(true)
-          }}
-          placeholder="Type a book, chapter, and verse"
-          className="h-14 bg-transparent text-[16px] font-medium"
-        />
+              if (resolvedBook && !nextValue.toLowerCase().startsWith(resolvedBook.name.toLowerCase())) {
+                setResolvedBook(null)
+              }
+
+              void searchBooks(nextValue)
+            }}
+            onKeyDown={e => {
+              if ((e.key === 'Tab' || e.key === ' ') && !resolvedBook && topSuggestion) {
+                e.preventDefault()
+                acceptSuggestion(topSuggestion)
+                return
+              }
+
+              if (e.key === 'Escape') {
+                setValue('')
+                setResolvedBook(null)
+                setSuggestions([])
+                setStatus('idle')
+                setErrorMsg('')
+                return
+              }
+
+              if (e.key !== 'Enter') return
+              e.preventDefault()
+              void sendResolvedPassage(true)
+            }}
+            placeholder="Book, chapter, verse"
+            className="h-10 bg-[#01030b] border-[#1e293b] text-[14px] font-medium placeholder:text-[#334155]"
+          />
       </div>
 
       {!resolvedBook && suggestions.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {suggestions.slice(0, 4).map(result => (
+          {suggestions.slice(0, 6).map(result => (
             <button
               key={result.book.id}
               type="button"
@@ -289,37 +326,24 @@ function ReferenceSearch({
       {(resolvedBook || parsed.chapter) && (
         <div className="flex items-center gap-2 flex-wrap">
           {resolvedBook && <Pill>{resolvedBook.name}</Pill>}
-          {parsed.chapter && <Pill>Ch {parsed.chapter}</Pill>}
+          {parsed.chapter && <Pill>CH {parsed.chapter}</Pill>}
           {parsed.verse && (
             <Pill>
-              v {parsed.verse}
+              V {parsed.verse}
               {parsed.verseEnd ? `-${parsed.verseEnd}` : ''}
             </Pill>
           )}
         </div>
       )}
 
-      <p
-        style={{
-          fontSize: '12px',
-          color: '#5e7396',
-          fontFamily: "'SF Mono', Menlo, monospace",
-          lineHeight: 1.8,
-        }}
-      >
-        <span style={{ color: '#8fb0df' }}>Tab / Space</span> confirm book /{' '}
-        <span style={{ color: '#8fb0df' }}>Enter</span> send live and add to playlist /{' '}
-        <span style={{ color: '#8fb0df' }}>Esc</span> clear
-      </p>
-
       {errorMsg && <p style={{ fontSize: '13px', color: '#EF4444' }}>{errorMsg}</p>}
 
-      {parsed.chapter && parsed.verse && (
+      {(resolvedBook || parsed.chapter) && (
         <Button
-          className="w-full py-3 text-[14px]"
+          className="w-full h-10 text-[13px] font-bold uppercase tracking-wider"
           onClick={() => void sendResolvedPassage(true)}
         >
-          {status === 'loading' ? 'Sending...' : status === 'sent' ? 'Sent live and added to playlist' : 'Send to Live'}
+          {status === 'loading' ? 'Sending...' : status === 'sent' ? 'Added to Service' : 'Send to Live'}
         </Button>
       )}
     </div>
@@ -350,10 +374,10 @@ function FulltextSearch({
           setResults((await window.api.bible.search(nextValue.trim(), activeTranslation)).slice(0, 20))
         }}
         placeholder="Search verses by text..."
-        className="h-14 text-[16px]"
+        className="h-11 text-[15px]"
       />
 
-      <div className="flex-1 overflow-y-auto flex flex-col gap-3">
+      <div className="flex-1 overflow-y-auto flex flex-col gap-3 pr-1">
         {results.map((result, index) => (
           <button
             key={index}
@@ -394,40 +418,63 @@ function ScriptureSidePanel({
   lastPassage: BiblePassage | null
   pushPassageLive: (passage: BiblePassage, addToService?: boolean) => Promise<void>
 }): JSX.Element {
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore if typing in an input
+      if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') {
+        return
+      }
+      if (!chapterPassage || !lastPassage) return
+
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        const nextVerse = lastPassage.verseEnd + 1
+        const target = chapterPassage.verses.find(v => v.verse === nextVerse)
+        if (target) {
+          e.preventDefault()
+          void fetchPassage(activeTranslation, target.bookId, target.chapter, target.verse, null)
+            .then(p => p && pushPassageLive(p))
+        }
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        const prevVerse = lastPassage.verseStart - 1
+        const target = chapterPassage.verses.find(v => v.verse === prevVerse)
+        if (target) {
+          e.preventDefault()
+          void fetchPassage(activeTranslation, target.bookId, target.chapter, target.verse, null)
+            .then(p => p && pushPassageLive(p))
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [chapterPassage, lastPassage, activeTranslation, pushPassageLive])
+
   return (
-    <div className="flex-1 flex flex-col p-5 gap-4 overflow-y-auto">
+    <div className="flex-1 flex flex-col p-4 gap-3 overflow-hidden">
       <SectionTitle>Chapter Verses</SectionTitle>
 
-      <div
-        className="rounded-[18px] flex flex-col min-h-[420px]"
-        style={{ background: '#0b1120', border: '1px solid rgba(44, 66, 104, 0.5)' }}
-      >
+      <div className="rounded-xl flex flex-col min-h-[320px] overflow-hidden border border-[#1f2937] bg-[#0c101c]">
         {chapterPassage ? (
           <>
-            <div className="px-5 py-5 border-b border-[rgba(44,66,104,0.45)]">
-              <div className="flex items-start justify-between gap-4">
+            <div className="px-5 py-4 border-b border-[#1f2937] bg-[#121826]">
+              <div className="flex items-end justify-between gap-4">
                 <div>
-                  <p style={{ fontSize: '31px', color: '#f2f7ff', fontWeight: 700 }}>
+                  <p className="text-[20px] font-bold text-[#f2f7ff]">
                     {chapterPassage.book} {chapterPassage.chapter}
                   </p>
-                  <p style={{ fontSize: '14px', color: '#8aa4cd', marginTop: '8px' }}>
+                  <p className="text-[13px] text-[#94a3b8] mt-1">
                     {chapterPassage.verses.length} verses ready for output in {activeTranslation.toUpperCase()}
                   </p>
                 </div>
                 {lastPassage && (
-                  <div className="text-right">
+                  <div className="text-right flex flex-col items-end">
                     <p
-                      style={{
-                        fontSize: '11px',
-                        color: '#6780a7',
-                        fontFamily: "'SF Mono', Menlo, monospace",
-                        letterSpacing: '0.14em',
-                        textTransform: 'uppercase',
-                      }}
+                      className="text-[10px] font-black uppercase tracking-[0.2em] text-[#3b82f6]"
                     >
                       Live Range
                     </p>
-                    <p style={{ fontSize: '15px', color: '#edf5ff', marginTop: '6px', fontWeight: 600 }}>
+                    <p className="text-[14px] text-white mt-1 font-bold">
                       {lastPassage.book} {lastPassage.chapter}:{lastPassage.verseStart}
                       {lastPassage.verseEnd !== lastPassage.verseStart ? `-${lastPassage.verseEnd}` : ''}
                     </p>
@@ -509,17 +556,9 @@ function ScriptureSidePanel({
 
 function SectionTitle({ children }: { children: React.ReactNode }): JSX.Element {
   return (
-    <p
-      style={{
-        fontSize: '11px',
-        color: '#5e7396',
-        fontFamily: "'SF Mono', Menlo, monospace",
-        letterSpacing: '0.16em',
-        textTransform: 'uppercase',
-      }}
-    >
+    <h3 className="text-[14px] font-bold text-gray-200 tracking-wide">
       {children}
-    </p>
+    </h3>
   )
 }
 
@@ -588,7 +627,7 @@ async function fetchPassage(
 function buildBibleItem(passage: BiblePassage) {
   return {
     id: `bible-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    type: 'bible',
+    type: 'bible' as const,
     passage,
     translation: passage.translation,
     label: `${passage.book} ${passage.chapter}:${passage.verseStart}${passage.verseEnd !== passage.verseStart ? `-${passage.verseEnd}` : ''} (${passage.translation})`,

@@ -16,6 +16,14 @@ function createEmptyDraft(sourceUrl = ''): CommunityLyricsDraft {
   }
 }
 
+function SectionLabel({ label }: { label: string }): JSX.Element {
+  return (
+    <p className="text-[10px] tracking-[0.2em] font-black uppercase text-[#334155]">
+      {label}
+    </p>
+  )
+}
+
 export default function SongsTab(): JSX.Element {
   const playlist = usePlaylistStore(s => s.playlist)
   const setPlaylist = usePlaylistStore(s => s.setPlaylist)
@@ -38,14 +46,12 @@ export default function SongsTab(): JSX.Element {
   const [message, setMessage] = useState('')
 
   const consentGiven = settings.communityImportConsent
-
+  const isBusy = busyStage !== null
   const busyLabel =
     busyStage === 'search' ? 'Searching sources...'
       : busyStage === 'fetch' ? 'Fetching and parsing lyrics...'
       : busyStage === 'save' ? 'Saving song to library...'
       : ''
-
-  const isBusy = busyStage !== null
 
   useEffect(() => {
     let active = true
@@ -100,9 +106,7 @@ export default function SongsTab(): JSX.Element {
         setMessage(result.error || 'Community search failed.')
       } else {
         setCommunityResults(result.candidates)
-        if (result.candidates.length === 0) {
-          setMessage('No candidates found. Try a more specific title.')
-        }
+        if (result.candidates.length === 0) setMessage('No candidates found. Try a more specific title.')
       }
     } finally {
       setBusyStage(null)
@@ -119,6 +123,7 @@ export default function SongsTab(): JSX.Element {
         setMessage(result.error || 'Failed to fetch lyrics from selected source.')
         return
       }
+
       setSelectedDraft({
         ...createEmptyDraft(candidate.url),
         ...result.draft,
@@ -188,220 +193,235 @@ export default function SongsTab(): JSX.Element {
   }
 
   return (
-    <div className="h-full grid relative" style={{ gridTemplateColumns: '340px 1fr', overflow: 'hidden' }}>
+    <div className="h-full grid relative min-h-0" style={{ gridTemplateColumns: '360px minmax(0, 1fr)', overflow: 'hidden' }}>
       {isBusy && (
-        <div
-          className="absolute inset-0 z-40 flex items-center justify-center"
-          style={{ background: 'rgba(3,7,18,0.62)', backdropFilter: 'blur(2px)' }}
-        >
-          <div className="px-4 py-3 rounded-md" style={{ background: '#0f172a', border: '1px solid #1e293b' }}>
-            <div className="text-sm" style={{ color: '#bfdbfe' }}>{busyLabel}</div>
-            <div className="text-[11px] mt-1" style={{ color: '#64748b' }}>Please wait...</div>
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="px-6 py-5 rounded-2xl bg-[#0a0e17] border border-[#1f2937] shadow-xl text-center">
+            <div className="text-[13px] text-[#dce8ff] font-medium">{busyLabel}</div>
+            <div className="text-[11px] mt-2 text-[#7691bb]">Please wait...</div>
           </div>
         </div>
       )}
 
-      <div className="flex flex-col" style={{ borderRight: '1px solid #1a1a26' }}>
-        <div style={{ padding: '12px' }}>
+      <aside className="flex flex-col min-h-0 border-r border-[#1f2937] bg-[#0a0e17]">
+        <div className="px-5 py-5 border-b border-[#1f2937]">
+          <SectionLabel label="Local Library" />
+          <h3 className="text-[15px] mt-3 font-bold text-white tracking-tight">Songs on machine</h3>
+          <p className="text-[12px] mt-1 leading-normal text-slate-400 font-medium">
+            Search saved songs and add them to the set.
+          </p>
           <input
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search local song library"
-            className="w-full px-3 py-2 rounded text-sm"
-            style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8', outline: 'none' }}
+            placeholder="Search title or artist..."
+            className="w-full mt-5 px-3 py-2.5 h-10 rounded-lg text-[13px] bg-[#010307] border border-[#1e293b] text-slate-200 outline-none focus:border-blue-500/50 transition-colors placeholder:text-slate-600"
           />
         </div>
 
-        <div className="px-3 pb-2 text-[10px] uppercase tracking-wider" style={{ color: '#3a3a52' }}>
-          Local library
-        </div>
-
-        <div className="flex-1 overflow-y-auto">
-          {isLoadingSongs && <p className="px-3 py-2 text-xs" style={{ color: '#6b7280' }}>Loading songs...</p>}
+        <div className="flex-1 overflow-y-auto px-2 py-2 p-4">
+          {isLoadingSongs && <p className="text-[12px] text-[#9ab0d2] px-2 py-2">Loading songs...</p>}
           {!isLoadingSongs && songs.length === 0 && (
-            <p className="px-3 py-3 text-xs" style={{ color: '#6b7280' }}>No songs found in local library.</p>
+            <p className="text-[12px] text-[#9ab0d2] px-2 py-2">No songs found in local library.</p>
           )}
 
-          {songs.map(song => {
-            const alreadyInService = serviceSongIds.has(song.id)
-            return (
-              <div key={song.id} className="px-3 py-2" style={{ borderTop: '1px solid #121221' }}>
-                <div className="text-sm" style={{ color: '#d1d5db' }}>{song.title}</div>
-                <div className="text-[11px]" style={{ color: '#94a3b8' }}>{song.artist || 'Unknown artist'}</div>
-                <div className="text-[11px]" style={{ color: '#6b7280' }}>
-                  {song.importSource} {song.ccliNumber ? `� CCLI ${song.ccliNumber}` : ''}
-                </div>
-                <button
-                  onClick={() => void addSongToService(song)}
-                  className="mt-2 px-2 py-1 text-xs rounded"
-                  style={{
-                    background: alreadyInService ? '#334155' : '#2563eb',
-                    color: '#f8fafc',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                  }}
-                >
-                  {alreadyInService ? 'Add Again' : 'Add to Service'}
-                </button>
-              </div>
-            )
-          })}
+          <div className="flex flex-col gap-2">
+            {songs.map(song => {
+              const alreadyInService = serviceSongIds.has(song.id)
+              return (
+                <article key={song.id} className="p-3 rounded-xl bg-[#121826] border border-[#1f2937]">
+                  <div className="text-[13px] font-semibold text-[#f5f9ff] truncate">{song.title}</div>
+                  <div className="text-[11px] mt-1 text-[#c1d2ee] truncate">{song.artist || 'Unknown artist'}</div>
+                  <div className="text-[10px] mt-0.5 text-[#7691bb]">
+                    {song.importSource}{song.ccliNumber ? ` • CCLI ${song.ccliNumber}` : ''}
+                  </div>
+                  <button
+                    onClick={() => void addSongToService(song)}
+                    disabled={alreadyInService}
+                    className="mt-3 w-full px-3 py-2 rounded-lg text-[12px] transition-colors font-medium border disabled:opacity-50 disabled:cursor-not-allowed"
+                    style={{
+                      background: alreadyInService ? 'transparent' : '#2563eb',
+                      color: alreadyInService ? '#9ab0d2' : '#ffffff',
+                      borderColor: alreadyInService ? '#1f2937' : 'transparent',
+                    }}
+                  >
+                    {alreadyInService ? 'Added' : 'Add to Service'}
+                  </button>
+                </article>
+              )
+            })}
+          </div>
         </div>
-      </div>
+      </aside>
 
-      <div className="flex flex-col h-full overflow-hidden">
-        <div className="p-4" style={{ borderBottom: '1px solid #1a1a26' }}>
-          <div className="flex items-center gap-2 mb-2">
+      <section className="flex flex-col min-w-0 bg-[#070b12]">
+        <div className="px-6 py-5 border-b border-[#1f2937]">
+          <SectionLabel label="Community Import" />
+          <div className="flex items-end justify-between gap-4 mt-3">
+            <div>
+              <h3 className="text-[15px] text-white font-bold tracking-tight">Bring in new lyrics</h3>
+              <p className="text-[12px] mt-1 text-slate-400 font-medium leading-normal">
+                Search external sources and save a cleaned local copy.
+              </p>
+            </div>
+            {!consentGiven && (
+              <button
+                onClick={grantConsent}
+                className="px-4 py-2 rounded border border-[#e3b54a]/30 text-[12px] bg-[#7c5a13] text-[#fff2cc] hover:bg-[#8a6515] transition-colors"
+              >
+                Enable Import
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3 mt-5">
             <input
               type="text"
               value={communityQuery}
               onChange={e => setCommunityQuery(e.target.value)}
-              placeholder="Community import: search by song title"
-              className="flex-1 px-3 py-2 rounded text-sm"
-              style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8', outline: 'none' }}
+              placeholder="Search by song title or lyric fragment..."
+              className="flex-1 px-3 py-2.5 h-10 rounded-lg text-[13px] bg-[#010307] border border-[#1e293b] text-slate-200 outline-none focus:border-blue-500/50 transition-colors placeholder:text-slate-600"
             />
             <button
               onClick={() => void runCommunitySearch()}
               disabled={isBusy || !consentGiven}
-              className="px-3 py-2 text-xs rounded"
-              style={{ background: consentGiven ? '#16a34a' : '#475569', color: '#f8fafc' }}
+              className={`px-6 h-10 rounded-lg text-[12px] font-bold uppercase tracking-wider transition-all ${
+                consentGiven && !isBusy 
+                  ? 'bg-[#2563eb] text-white hover:bg-blue-500 shadow-lg shadow-blue-500/10' 
+                  : 'bg-[#1f2937] text-[#475569] cursor-not-allowed border border-[#2d3748]'
+              }`}
             >
               Search
             </button>
           </div>
 
-          {!consentGiven && (
-            <div className="text-xs" style={{ color: '#fbbf24' }}>
-              Community import is disabled until consent is granted.
-              <button
-                onClick={grantConsent}
-                className="ml-2 px-2 py-1 rounded"
-                style={{ background: '#ca8a04', color: '#111827' }}
-              >
-                I Consent
-              </button>
-            </div>
-          )}
-
-          <p className="text-[11px] mt-2" style={{ color: '#6b7280' }}>
-            Community imports are user-initiated and stored locally only.
+          <p className="text-[11px] mt-3" style={{ color: consentGiven ? '#7691bb' : '#f3c26e' }}>
+            {consentGiven
+              ? 'Community imports are user-initiated and stored locally only.'
+              : 'Community import is disabled until consent is granted for this device.'}
           </p>
         </div>
 
-        <div className="flex-1 grid" style={{ gridTemplateColumns: '320px 1fr', minHeight: 0 }}>
-          <div className="overflow-y-auto" style={{ borderRight: '1px solid #1a1a26' }}>
+        <div className="flex-1 grid min-h-0" style={{ gridTemplateColumns: 'minmax(250px, 35%) minmax(0, 1fr)' }}>
+          <div className="overflow-y-auto border-r border-[#1f2937] p-3 flex flex-col gap-2">
             {communityResults.length === 0 && (
-              <p className="px-3 py-3 text-xs" style={{ color: '#6b7280' }}>
-                Search results appear here.
-              </p>
+              <div className="flex flex-col items-center justify-center py-12 px-4 opacity-40">
+                <div className="w-10 h-10 rounded-full border border-dashed border-slate-500 flex items-center justify-center mb-3 text-[14px] text-slate-400">
+                   ?
+                </div>
+                <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest text-center">No Results Yet</p>
+              </div>
             )}
             {communityResults.map(candidate => (
               <button
                 key={candidate.id}
                 onClick={() => void fetchCandidate(candidate)}
                 disabled={isBusy}
-                className="w-full text-left px-3 py-3"
-                style={{ borderTop: '1px solid #121221', color: '#d1d5db' }}
+                className="w-full text-left p-3 rounded-lg border border-[#1f2937] bg-[#121826] hover:bg-[#1f2937] transition-colors"
               >
-                <div className="text-sm truncate">{candidate.title}</div>
-                <div className="text-[11px] truncate" style={{ color: '#6b7280' }}>{candidate.url}</div>
-                <div className="text-[11px] mt-1" style={{ color: '#9ca3af' }}>{candidate.snippet}</div>
+                <div className="text-[13px] font-semibold text-[#f5f9ff] truncate">{candidate.title}</div>
+                <div className="text-[10px] truncate mt-1 text-[#7691bb]">{candidate.url}</div>
+                <div className="text-[11px] mt-1.5 leading-5 text-[#9ab0d2] line-clamp-2">{candidate.snippet}</div>
               </button>
             ))}
           </div>
 
-          <div className="p-4 overflow-y-auto">
+          <div className="p-4 overflow-y-auto min-w-0">
             {!selectedDraft && (
-              <p className="text-xs" style={{ color: '#6b7280' }}>
-                Select a result to fetch lyrics, confirm metadata, then save.
-              </p>
+              <div className="h-full flex items-center justify-center p-8">
+                <div className="max-w-[320px] w-full rounded-2xl p-10 bg-[#0a0e17] border border-dashed border-[#1e293b] text-center flex flex-col items-center">
+                  <div className="w-12 h-12 rounded-xl bg-slate-900 border border-[#1e293b] flex items-center justify-center mb-4">
+                     <span className="text-slate-600 text-[18px]">✏️</span>
+                  </div>
+                  <p className="text-[13px] font-bold text-white tracking-tight">No Draft Selected</p>
+                  <p className="text-[11px] mt-2 text-slate-500 leading-normal font-medium">
+                    Pick a candidate on the left rail to view lyrics and begin importing this song to your library.
+                  </p>
+                </div>
+              </div>
             )}
 
             {selectedDraft && (
-              <>
-                <div className="grid grid-cols-2 gap-2 mb-2">
+              <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-2 gap-3">
                   <input
                     type="text"
                     value={selectedDraft.title}
                     onChange={e => setSelectedDraft({ ...selectedDraft, title: e.target.value })}
                     placeholder="Song title (required)"
-                    className="px-2 py-1.5 rounded text-xs"
-                    style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8' }}
+                    className="px-3 py-2 rounded-lg text-[12px] bg-[#121826] border border-[#1f2937] text-[#e6eefc] outline-none"
                   />
                   <input
                     type="text"
                     value={selectedDraft.artist}
                     onChange={e => setSelectedDraft({ ...selectedDraft, artist: e.target.value })}
                     placeholder="Artist"
-                    className="px-2 py-1.5 rounded text-xs"
-                    style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8' }}
+                    className="px-3 py-2 rounded-lg text-[12px] bg-[#121826] border border-[#1f2937] text-[#e6eefc] outline-none"
                   />
                   <input
                     type="text"
                     value={selectedDraft.ccliNumber}
                     onChange={e => setSelectedDraft({ ...selectedDraft, ccliNumber: e.target.value })}
                     placeholder="CCLI number"
-                    className="px-2 py-1.5 rounded text-xs"
-                    style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8' }}
+                    className="px-3 py-2 rounded-lg text-[12px] bg-[#121826] border border-[#1f2937] text-[#e6eefc] outline-none"
                   />
                   <input
                     type="text"
                     value={selectedDraft.copyright}
                     onChange={e => setSelectedDraft({ ...selectedDraft, copyright: e.target.value })}
                     placeholder="Copyright"
-                    className="px-2 py-1.5 rounded text-xs"
-                    style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8' }}
+                    className="px-3 py-2 rounded-lg text-[12px] bg-[#121826] border border-[#1f2937] text-[#e6eefc] outline-none"
                   />
                 </div>
 
-                <div className="mb-2 text-[11px] truncate" style={{ color: '#9ca3af' }}>{selectedDraft.sourceUrl}</div>
-                <label className="text-[11px]" style={{ color: '#9ca3af' }}>
-                  Lines per slide
+                <div className="text-[11px] truncate text-[#7691bb]">{selectedDraft.sourceUrl}</div>
+
+                <div className="flex items-center gap-3 text-[11px] text-[#9ab0d2]">
+                  <span>Lines per slide</span>
                   <input
                     type="number"
                     min={1}
                     max={12}
                     value={linesPerSlide}
                     onChange={e => setLinesPerSlide(Number(e.target.value) || 4)}
-                    className="ml-2 w-16 px-2 py-1 rounded"
-                    style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8' }}
+                    className="w-20 px-2 py-1.5 rounded bg-[#121826] border border-[#1f2937] text-[#e6eefc] outline-none"
                   />
-                </label>
+                </div>
+
                 <textarea
                   value={selectedDraft.lyrics}
                   onChange={e => setSelectedDraft({ ...selectedDraft, lyrics: e.target.value })}
-                  className="w-full mt-2 p-2 rounded text-xs"
-                  rows={16}
-                  style={{ background: '#0f0f1a', border: '1px solid #2a2a3e', color: '#d0d0e8', resize: 'vertical' }}
+                  className="w-full p-3 rounded-lg text-[12px] leading-6 bg-[#121826] border border-[#1f2937] text-[#e6eefc] outline-none"
+                  rows={14}
+                  style={{ resize: 'vertical' }}
                 />
-                <div className="mt-3 flex gap-2">
+
+                <div className="flex gap-3">
                   <button
                     onClick={() => void saveDraft()}
                     disabled={isBusy}
-                    className="px-3 py-2 text-xs rounded"
-                    style={{ background: '#2563eb', color: '#f8fafc' }}
+                    className="px-4 py-2 rounded-lg text-[12px] font-medium bg-[#2563eb] text-white hover:bg-[#3b82f6] transition-colors"
                   >
                     Save to Library
                   </button>
                   <button
                     onClick={() => setSelectedDraft(null)}
-                    className="px-3 py-2 text-xs rounded"
-                    style={{ background: '#334155', color: '#f8fafc' }}
+                    className="px-4 py-2 rounded-lg text-[12px] font-medium bg-[#1f2937] text-[#dce8ff] hover:bg-[#374151] transition-colors"
                   >
                     Discard
                   </button>
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>
 
         {message && (
-          <div className="px-4 py-2 text-xs" style={{ borderTop: '1px solid #1a1a26', color: '#fbbf24' }}>
+          <div className="px-4 py-3 text-[12px] text-[#f3c26e] border-t border-[#1f2937] bg-[#121826]">
             {message}
           </div>
         )}
-      </div>
+      </section>
     </div>
   )
 }
