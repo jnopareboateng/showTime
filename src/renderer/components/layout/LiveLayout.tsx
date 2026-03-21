@@ -6,39 +6,80 @@ import OperatorPreview from '../preview/OperatorPreview'
 import ContentPanel from '../content-panel/ContentPanel'
 import ResizeHandle from './ResizeHandle'
 
-const LEFT_MIN = 220
-const LEFT_MAX = 420
-const BOTTOM_MIN = 220
-const BOTTOM_MAX = 520
+const LEFT_MIN = 280
+const LEFT_MAX = 430
+const BOTTOM_MIN = 280
+const BOTTOM_MAX = 800
 
 export default function LiveLayout(): JSX.Element {
   const outputState = useDisplayStore(s => s.outputState)
-  const [leftWidth, setLeftWidth] = useState(260)
-  const [bottomHeight, setBottomHeight] = useState(280)
+  const [leftWidth, setLeftWidth] = useState(308)
+  const [bottomHeight, setBottomHeight] = useState(450)
 
-  const STATE_CONFIG: Record<string, { label: string; color: string; dot: string }> = {
-    live: { label: 'LIVE', color: '#10B981', dot: 'bg-live live-dot-pulse' },
-    blackout: { label: 'BLACKOUT', color: '#9ca3af', dot: 'bg-gray-500' },
-    white: { label: 'WHITE', color: '#e5e7eb', dot: 'bg-gray-200' },
-    logo: { label: 'LOGO', color: '#f59e0b', dot: 'bg-preview' },
-    clear: { label: 'CLEAR', color: '#6b7280', dot: 'bg-gray-600' },
-  }
+  const stateConfig = {
+    live: {
+      label: 'LIVE',
+      color: '#10b981',
+      summary: 'Program output is active on the assigned display.',
+    },
+    blackout: {
+      label: 'BLACKOUT',
+      color: '#cbd5e1',
+      summary: 'Audience output is forced to black.',
+    },
+    white: {
+      label: 'WHITE',
+      color: '#f8fafc',
+      summary: 'Audience output is forced to white.',
+    },
+    logo: {
+      label: 'LOGO',
+      color: '#fbbf24',
+      summary: 'Logo slate is currently on air.',
+    },
+    clear: {
+      label: 'CLEAR',
+      color: '#fca5a5',
+      summary: 'Output is cleared and awaiting the next send.',
+    },
+  } as Record<string, { label: string; color: string; summary: string } | undefined>
 
-  const cfg = STATE_CONFIG[outputState] ?? STATE_CONFIG.live
+  const currentState = stateConfig[outputState] ?? stateConfig.live!
 
   return (
-    <div className="h-full flex flex-col" style={{ background: '#070a14' }}>
-      <div className="flex-shrink-0 flex items-stretch" style={{ borderBottom: '1px solid #10182f' }}>
+    <div
+      className="h-full flex flex-col"
+      style={{ background: 'linear-gradient(180deg, #060912 0%, #05070d 100%)' }}
+    >
+      <div
+        className="flex items-stretch flex-shrink-0 min-h-[72px]"
+        style={{ borderBottom: '1px solid rgba(148,163,184,0.12)' }}
+      >
         <div
-          className="flex items-center gap-2 flex-shrink-0 px-4"
-          style={{ borderRight: '1px solid #10182f', background: '#080f1f', minWidth: '112px' }}
+          className="flex flex-col justify-center px-4 py-3 min-w-[292px] max-w-[340px]"
+          style={{
+            background: '#08101d',
+            borderRight: '1px solid rgba(148,163,184,0.12)',
+          }}
         >
-          <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${cfg.dot}`} />
-          <span className="text-[10px] font-semibold tracking-[0.2em]" style={{ color: cfg.color }}>
-            {cfg.label}
+          <div className="flex items-center gap-2">
+            <div
+              className={`w-2 h-2 rounded-full ${outputState === 'live' ? 'live-dot-pulse' : ''}`}
+              style={{ background: currentState.color }}
+            />
+            <span
+              className="text-[11px] font-semibold tracking-[0.26em]"
+              style={{ color: currentState.color }}
+            >
+              {currentState.label}
+            </span>
+          </div>
+          <span className="text-[12px] mt-2" style={{ color: '#bfd0ea' }}>
+            {currentState.summary}
           </span>
         </div>
-        <div className="flex-1">
+
+        <div className="flex-1 min-w-0">
           <TransportBar />
         </div>
       </div>
@@ -46,7 +87,11 @@ export default function LiveLayout(): JSX.Element {
       <div className="flex-1 flex overflow-hidden min-h-0">
         <div
           className="flex-shrink-0 flex flex-col overflow-hidden"
-          style={{ width: leftWidth, borderRight: '1px solid #10182f', background: '#0b1020' }}
+          style={{
+            width: leftWidth,
+            borderRight: '1px solid rgba(148,163,184,0.12)',
+            background: '#040b18',
+          }}
         >
           <PlaylistPanel compact />
         </div>
@@ -58,18 +103,30 @@ export default function LiveLayout(): JSX.Element {
 
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           <div
-            className="flex-1 flex items-center justify-center overflow-hidden"
-            style={{ background: '#070a14', padding: '12px', minHeight: 140 }}
+            className="flex-1 min-h-0 overflow-hidden"
+            style={{
+              padding: '14px 18px 12px',
+              background: '#040811',
+            }}
           >
             <OperatorPreview />
           </div>
 
           <ResizeHandle
             orientation="horizontal"
-            onDrag={delta => setBottomHeight(prev => Math.max(BOTTOM_MIN, Math.min(BOTTOM_MAX, prev - delta)))}
+            onDrag={delta =>
+              setBottomHeight(prev => Math.max(BOTTOM_MIN, Math.min(BOTTOM_MAX, prev - delta)))
+            }
           />
 
-          <div style={{ height: bottomHeight, minHeight: BOTTOM_MIN, maxHeight: BOTTOM_MAX }}>
+          <div
+            className="min-h-0"
+            style={{
+              height: bottomHeight,
+              borderTop: '1px solid rgba(148,163,184,0.08)',
+              background: '#050a12',
+            }}
+          >
             <ContentPanel />
           </div>
         </div>

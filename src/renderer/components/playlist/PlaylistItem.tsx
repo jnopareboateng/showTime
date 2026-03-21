@@ -8,21 +8,22 @@ interface Props {
   isActive: boolean
   compact: boolean
   onSelect: () => void
+  onRemove?: () => void
 }
 
 /** Type badge colors — inline style for precision */
 const TYPE_CONFIG: Record<string, { label: string; bg: string; color: string }> = {
-  song:         { label: 'Song',  bg: 'rgba(147,51,234,0.18)',  color: '#c084fc' },
-  bible:        { label: 'Bible', bg: 'rgba(37,99,235,0.18)',   color: '#93c5fd' },
-  media:        { label: 'Media', bg: 'rgba(245,158,11,0.18)',  color: '#fcd34d' },
-  blank:        { label: 'Blank', bg: 'rgba(75,85,99,0.25)',    color: '#9ca3af' },
-  custom:       { label: 'Slide', bg: 'rgba(20,184,166,0.18)',  color: '#5eead4' },
-  timer:        { label: 'Timer', bg: 'rgba(249,115,22,0.18)',  color: '#fb923c' },
-  announcement: { label: 'Ann.',  bg: 'rgba(34,197,94,0.18)',   color: '#86efac' },
+  song:         { label: 'Song',  bg: 'rgba(147,51,234,0.12)',  color: '#c084fc' },
+  bible:        { label: 'Scripture', bg: 'rgba(37,99,235,0.12)',   color: '#60a5fa' },
+  media:        { label: 'Media', bg: 'rgba(245,158,11,0.12)',  color: '#fbbf24' },
+  blank:        { label: 'Blank', bg: 'rgba(75,85,99,0.15)',    color: '#94a3b8' },
+  custom:       { label: 'Slide', bg: 'rgba(20,184,166,0.12)',  color: '#2dd4bf' },
+  timer:        { label: 'Timer', bg: 'rgba(249,115,22,0.12)',  color: '#fb923c' },
+  announcement: { label: 'Notice',  bg: 'rgba(34,197,94,0.12)',   color: '#4ade80' },
 }
 
 export default function PlaylistItemComponent({
-  item, index, isActive, compact, onSelect,
+  item, index, isActive, compact, onSelect, onRemove
 }: Props): JSX.Element {
   const cfg        = TYPE_CONFIG[item.type] ?? TYPE_CONFIG['custom']!
   const slideCount = item.slides.length
@@ -36,45 +37,40 @@ export default function PlaylistItemComponent({
   return (
     <li
       ref={setNodeRef}
-      role="option"
       aria-selected={isActive}
       onClick={onSelect}
-      className="flex items-center gap-2.5 cursor-pointer transition-all duration-100"
+      {...attributes}
+      {...listeners}
+      className={`group relative flex items-center gap-3 cursor-pointer transition-all duration-100 ${isDragging ? 'z-50 shadow-2xl' : 'z-auto'}`}
       style={{
         ...dragStyle,
-        padding: compact ? '8px 12px' : '10px 12px',
-        borderLeft: `2px solid ${isOver ? '#10B981' : isActive ? '#2563EB' : 'transparent'}`,
-        background: isOver
-          ? 'rgba(16,185,129,0.12)'
+        padding: compact ? '7px 12px' : '9px 14px',
+        borderLeft: `3px solid ${isOver ? '#10B981' : isActive ? '#2563EB' : 'transparent'}`,
+        backgroundColor: isOver
+          ? 'rgba(16,185,129,0.1)'
           : isActive
-            ? 'rgba(37,99,235,0.08)'
+            ? 'rgba(37,99,235,0.06)'
             : 'transparent',
-        opacity: isDragging ? 0.45 : 1,
+        opacity: isDragging ? 0.6 : 1,
       }}
       onMouseEnter={e => {
         if (!isActive) {
-          (e.currentTarget as HTMLLIElement).style.background = 'rgba(255,255,255,0.03)'
-          ;(e.currentTarget as HTMLLIElement).style.borderLeftColor = '#2a2a3e'
+          (e.currentTarget as HTMLLIElement).style.backgroundColor = 'rgba(255,255,255,0.02)'
+          ;(e.currentTarget as HTMLLIElement).style.borderLeftColor = 'rgba(255,255,255,0.05)'
         }
       }}
       onMouseLeave={e => {
         if (!isActive) {
-          (e.currentTarget as HTMLLIElement).style.background = 'transparent'
+          (e.currentTarget as HTMLLIElement).style.backgroundColor = 'transparent'
           ;(e.currentTarget as HTMLLIElement).style.borderLeftColor = 'transparent'
         }
       }}
     >
-      <button
-        type="button"
-        aria-label={`Drag ${item.label}`}
-        {...attributes}
-        {...listeners}
-        onClick={e => e.stopPropagation()}
-        className="w-3 h-5 flex items-center justify-center text-[#3a3a52] hover:text-[#9090aa] cursor-grab active:cursor-grabbing"
-        title="Drag to reorder"
+      <div 
+        className="w-3 h-5 flex items-center justify-center text-[#3a3a52] group-hover:text-[#9090aa] cursor-grab active:cursor-grabbing"
       >
         ⋮⋮
-      </button>
+      </div>
 
       {/* Index number */}
       <span
@@ -109,16 +105,30 @@ export default function PlaylistItemComponent({
       {/* Slide count pill */}
       {!compact && (
         <span
-          className="flex-shrink-0 text-[9px] px-1.5 py-0.5 rounded-full"
+          className="flex-shrink-0 text-[10px] px-1.5 py-0.5 rounded font-black"
           style={{
             fontFamily: "'SF Mono', Menlo, monospace",
-            background: '#14141f',
-            border: '1px solid #2a2a3e',
-            color: '#3a3a52',
+            background: 'rgba(148, 163, 184, 0.05)',
+            border: '1px solid rgba(148, 163, 184, 0.1)',
+            color: '#475569',
           }}
         >
           {slideCount}
         </span>
+      )}
+
+      {/* Delete button (shows on hover) */}
+      {onRemove && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            onRemove()
+          }}
+          className="w-6 h-6 flex items-center justify-center rounded-lg opacity-0 hover:bg-red-500/20 text-red-400 group-hover:opacity-100 absolute right-2 transition-all bg-[#080d15]"
+          title="Remove item"
+        >
+          ✕
+        </button>
       )}
     </li>
   )
