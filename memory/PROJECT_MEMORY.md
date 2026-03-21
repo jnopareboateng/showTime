@@ -24,12 +24,14 @@
   - `usePlaylistStore`: queue, active item/slide, reorder, movement.
   - `useBibleStore`: translation, shorthand, last passage, scripture collection.
   - `useDisplayStore`: output state + current live slide.
+  - `useDisplayStore` now also tracks the active live display id for operator-visible routing.
 
 ## Working Agreements
 - Keep diffs focused and reviewable.
 - Fix root causes over temporary patches.
 - Validate with `yarn typecheck` and `yarn build` before handoff.
 - Treat `.gitignore` as strict boundary for local artifacts.
+- Root `AGENTS.md` is the contributor-facing quick guide; keep it concise and aligned with current scripts/tooling.
 
 ## Active Issues to Monitor
 - Electron-only interaction parity (drag/drop + keyboard in LIVE mode) needs manual smoke checks.
@@ -49,4 +51,48 @@
   - Right/Down -> next
   - Left/Up -> previous
 - Active branch for current polish track:
+  - `feature/ui-polish-lyrics-loading-metadata`
+
+## 2026-03-06 Additions
+- Bible DB builder now supports optional community translation packs via
+  `resources/bible-imports/manifest.json`.
+- Supported import sources:
+  - `sqlite` via configurable SQL query
+  - `jsonl` with `book/chapter/verse/text` payload lines
+- Also supports API-style `bible.eng.db` chapter JSON bundles via source type `bible-eng-db`.
+- Also supports `xml-bible` source packs (`English<VersionTag>Bible.xml`).
+- Starter examples added for `NKJV`, `TPT`, `AMPC` (manifest template only).
+- Local smoke import verified for `NKJV`, `AMPC`, and `NLT` from Downloads XML files.
+
+## 2026-03-14 Additions
+- Windows Node tooling is stable again only after moving `nvm4w` root to `C:\nvm4w`.
+- PowerShell needs `RemoteSigned` at current-user scope for npm/yarn shim scripts to work cleanly.
+- Repo now pins Node with `.nvmrc = 22`.
+- Official CLIs installed via npm:
+  - `@openai/codex`
+  - `@google/gemini-cli`
+- Dual-screen audit confirmed:
+  - operator launches on primary at `1440x900`
+  - live output window lands fullscreen on the external display
+- Fullscreen output screenshots taken through Playwright are not trustworthy for this app's output surface; use OS/window-handle or main-process capture for audience-screen evidence.
+- Prep mode must never send audience output.
+- Live exit should destroy output windows, not paint them black.
+- The operator shell needs a draggable horizontal divider, but the handle must resize cleanly without distorting the preview surfaces.
+- Operator-shell direction for the current redesign:
+  - smaller program monitor
+  - stronger next/context column
+  - denser scripture workbench
+  - media hidden by default
+
+## 2026-03-21 Additions
+- Premium UI design system implemented:
+  - Dark-mode optimized color palette with high-contrast semantics.
+  - Hierarchical typography system (Title, Meta, Label).
+- UI Consistency pass:
+  - Standardized `h-10` / `h-9` sizing across all modules.
+  - Sentence-case headers and labels applied globally.
+- Slides Grid Zoom added to `ContentPanel`.
+- "Live Range" anchoring fixed in `BibleTab`.
+- Operator console status indicators (Live/Queued) refined for production clarity.
+- Active branch for current UI polish:
   - `feature/ui-polish-lyrics-loading-metadata`

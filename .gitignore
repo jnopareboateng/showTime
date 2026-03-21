@@ -23,3 +23,13 @@ clever-*.md
 showtime-current.*
 Task *.md
 tmp_crawl_*.txt
+*.png
+*.log
+.nvmrc
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/audit-assets/
+*.png
+*.log
+.nvmrc
