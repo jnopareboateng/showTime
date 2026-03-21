@@ -28,6 +28,7 @@ interface PlaylistState {
   setActiveItem: (itemIndex: number, slideIndex?: number) => void
   setActiveSlide: (slideIndex: number) => void
   reorderItems: (fromIndex: number, toIndex: number) => void
+  removeItem: (index: number) => void
   moveActiveItem: (direction: 'up' | 'down') => void
   advance: () => void
   previous: () => void
@@ -94,6 +95,26 @@ export const usePlaylistStore = create<PlaylistState>()(
         nextActive = activeItemIndex - 1
       } else if (fromIndex > activeItemIndex && toIndex <= activeItemIndex) {
         nextActive = activeItemIndex + 1
+      }
+
+      set({
+        playlist: { ...playlist, items },
+        activeItemIndex: nextActive,
+        isDirty: true,
+      })
+    },
+
+    removeItem: (index) => {
+      const { playlist, activeItemIndex } = get()
+      if (!playlist || index < 0 || index >= playlist.items.length) return
+      const items = [...playlist.items]
+      items.splice(index, 1)
+
+      let nextActive = activeItemIndex
+      if (activeItemIndex === index) {
+        nextActive = Math.max(0, index - 1)
+      } else if (activeItemIndex > index) {
+        nextActive = activeItemIndex - 1
       }
 
       set({
