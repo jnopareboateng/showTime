@@ -9,8 +9,8 @@ export default function ResizeHandle({ orientation, onDrag }: ResizeHandleProps)
   const isVertical = orientation === 'vertical'
 
   const style: CSSProperties = isVertical
-    ? { width: 8, cursor: 'col-resize', borderLeft: '1px solid #161b2d', borderRight: '1px solid #161b2d' }
-    : { height: 8, cursor: 'row-resize', borderTop: '1px solid #161b2d', borderBottom: '1px solid #161b2d' }
+    ? { width: 10, cursor: 'col-resize', borderLeft: '1px solid #161b2d', borderRight: '1px solid #161b2d' }
+    : { height: 10, cursor: 'row-resize', borderTop: '1px solid #161b2d', borderBottom: '1px solid #161b2d' }
 
   const onMouseDown = (e: MouseEvent<HTMLDivElement>): void => {
     e.preventDefault()
@@ -39,15 +39,25 @@ export default function ResizeHandle({ orientation, onDrag }: ResizeHandleProps)
       onMouseDown={onMouseDown}
       style={{
         ...style,
-        background: '#0b0f1d',
+        background: '#08101d',
         flexShrink: 0,
+        position: 'relative',
       }}
       onMouseEnter={e => {
-        e.currentTarget.style.background = '#1b2542'
+        e.currentTarget.style.background = '#14243f'
       }}
       onMouseLeave={e => {
-        e.currentTarget.style.background = '#0b0f1d'
+        e.currentTarget.style.background = '#08101d'
       }}
-    />
+    >
+      <div
+        style={{
+          position: 'absolute',
+          inset: isVertical ? '20% 3px' : '3px 20%',
+          borderRadius: 999,
+          background: 'rgba(123, 154, 205, 0.2)',
+        }}
+      />
+    </div>
   )
 }

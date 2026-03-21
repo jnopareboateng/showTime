@@ -169,10 +169,7 @@ export class SlideRenderer {
 
     // Font size: stored in pt, convert to px at 96dpi equivalent
     const ptToPx = 96 / 72
-    const fontSize = fp.size * ptToPx
-
     ctx.save()
-    ctx.font = `${fp.weight} ${fontSize}px ${fp.family}`
     ctx.fillStyle = fp.color
     ctx.textAlign = fp.alignment
     ctx.textBaseline = 'middle'
@@ -184,8 +181,16 @@ export class SlideRenderer {
       ctx.shadowOffsetY = 2
     }
 
-    // Word wrap
-    const lines = this.wrapText(ctx, block.content, w)
+    const { fontSize, lines } = this.fitTextBlock(
+      block.content,
+      w,
+      h,
+      fp.size * ptToPx,
+      fp.lineHeight,
+      `${fp.weight}`,
+      fp.family,
+    )
+    ctx.font = `${fp.weight} ${fontSize}px ${fp.family}`
     const lineHeight = fontSize * fp.lineHeight
     const totalHeight = lines.length * lineHeight
     const startY = y + (h - totalHeight) / 2 + lineHeight / 2
@@ -199,6 +204,36 @@ export class SlideRenderer {
     }
 
     ctx.restore()
+  }
+
+  private fitTextBlock(
+    text: string,
+    maxWidth: number,
+    maxHeight: number,
+    requestedFontSize: number,
+    lineHeightRatio: number,
+    weight: string,
+    family: string,
+  ): { fontSize: number; lines: string[] } {
+    const minFontSize = 28
+    let fontSize = requestedFontSize
+    let lines: string[] = []
+
+    while (fontSize >= minFontSize) {
+      this.ctx.font = `${weight} ${fontSize}px ${family}`
+      lines = this.wrapText(this.ctx, text, maxWidth)
+      const totalHeight = lines.length * fontSize * lineHeightRatio
+      if (totalHeight <= maxHeight) {
+        return { fontSize, lines }
+      }
+      fontSize -= 4
+    }
+
+    this.ctx.font = `${weight} ${minFontSize}px ${family}`
+    return {
+      fontSize: minFontSize,
+      lines: this.wrapText(this.ctx, text, maxWidth),
+    }
   }
 
   private wrapText(ctx: OffscreenCanvasRenderingContext2D, text: string, maxWidth: number): string[] {

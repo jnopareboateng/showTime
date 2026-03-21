@@ -33,3 +33,11 @@ docs/audit-assets/
 *.png
 *.log
 .nvmrc
+docs/implementation.md
+docs/runtime-repair-2026-03-14.md
+docs/sprints.md
+docs/ui-audit-2026-03-14.md
+docs/ui-correction-pass-2026-03-14.md
+docs/ui-redesign-pass-2026-03-14.md
+docs/ui-revision-backlog-2026-03-14.md
+AGENTS.md

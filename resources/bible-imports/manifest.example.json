@@ -1,0 +1,30 @@
+{
+  "translations": [
+    {
+      "shortName": "NKJV",
+      "name": "New King James Version",
+      "sourceType": "xml-bible",
+      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/EnglishNKJBible.xml"
+    },
+    {
+      "shortName": "TPT",
+      "name": "The Passion Translation",
+      "sourceType": "sqlite",
+      "path": "tpt.sqlite",
+      "query": "SELECT book_id AS bookId, chapter, verse, text FROM verses"
+    },
+    {
+      "shortName": "AMPC",
+      "name": "Amplified Bible, Classic Edition",
+      "sourceType": "xml-bible",
+      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/EnglishAmplifiedClassicBible.xml"
+    },
+    {
+      "shortName": "BSB",
+      "name": "Berean Standard Bible",
+      "sourceType": "bible-eng-db",
+      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/bible.eng.db",
+      "translationId": "BSB"
+    }
+  ]
+}

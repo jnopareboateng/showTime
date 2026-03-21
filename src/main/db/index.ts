@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3'
 import { app } from 'electron'
-import { existsSync, mkdirSync, copyFileSync } from 'fs'
+import { copyFileSync, existsSync, mkdirSync, statSync } from 'fs'
 import { join } from 'path'
 
 let _db: Database.Database | null = null
@@ -10,7 +10,7 @@ let _db: Database.Database | null = null
  * Call initDb() at app startup before using this.
  */
 export function getDb(): Database.Database {
-  if (!_db) throw new Error('DB not initialised — call initDb() first')
+  if (!_db) throw new Error('DB not initialised - call initDb() first')
   return _db
 }
 
@@ -27,52 +27,62 @@ export function initDb(): void {
   appDb.pragma('synchronous = NORMAL')
   appDb.pragma('foreign_keys = ON')
   appDb.pragma('temp_store = MEMORY')
-  appDb.pragma('mmap_size = 268435456')  // 256MB mmap for FTS5
+  appDb.pragma('mmap_size = 268435456') // 256MB mmap for FTS5
 
   runMigrations(appDb)
   _db = appDb
 
-  // Copy bundled bible.db into userData on first run
+  // Keep the installed Bible DB aligned with the bundled build output.
   ensureBibleDb(dbDir)
 }
 
 function ensureBibleDb(dbDir: string): void {
   const destPath = join(dbDir, 'bible.db')
+  const resourceDbPath = app.isPackaged
+    ? join(process.resourcesPath, 'db', 'bible.db')
+    : join(app.getAppPath(), 'resources', 'db', 'bible.db')
 
-  if (!existsSync(destPath)) {
-    const resourceDbPath = app.isPackaged
-      ? join(process.resourcesPath, 'db', 'bible.db')
-      : join(app.getAppPath(), 'resources', 'db', 'bible.db')
-
-    if (!existsSync(resourceDbPath)) {
-      console.warn('[DB] bible.db not found at', resourceDbPath, '— run npm run build:bible-db')
-      return
-    }
-
-    copyFileSync(resourceDbPath, destPath)
-    console.log('[DB] Installed bible.db to', destPath)
+  if (!existsSync(resourceDbPath)) {
+    console.warn('[DB] bible.db not found at', resourceDbPath, '- run yarn build:bible-db')
+    return
   }
 
-  // Bootstrap FTS5 tables if not present (bible.db was built with sql.js which lacks FTS5 WASM).
-  // better-sqlite3 in Electron supports FTS5 natively — add it here once.
+  if (!existsSync(destPath) || shouldRefreshBundledBibleDb(resourceDbPath, destPath)) {
+    copyFileSync(resourceDbPath, destPath)
+    console.log('[DB] Installed bundled bible.db to', destPath)
+  }
+
+  // sql.js cannot create FTS5, so Electron bootstraps it locally on first use.
   bootstrapBibleFts(destPath)
+}
+
+function shouldRefreshBundledBibleDb(sourcePath: string, destPath: string): boolean {
+  try {
+    const source = statSync(sourcePath)
+    const dest = statSync(destPath)
+    return source.size !== dest.size || source.mtimeMs > dest.mtimeMs + 1000
+  } catch (error) {
+    console.warn('[DB] Failed to compare bundled bible.db versions. Refreshing copy.', error)
+    return true
+  }
 }
 
 function bootstrapBibleFts(dbPath: string): void {
   const bibleDb = new Database(dbPath)
   bibleDb.pragma('journal_mode = WAL')
 
-  // Check if FTS5 tables already exist
-  const hasFts = (bibleDb.prepare(`
-    SELECT name FROM sqlite_master WHERE type='table' AND name='verses_fts'
-  `).get() as { name: string } | undefined) !== undefined
+  const hasFts = (
+    bibleDb.prepare(`
+      SELECT name FROM sqlite_master WHERE type='table' AND name='verses_fts'
+    `).get() as { name: string } | undefined
+  ) !== undefined
 
   if (hasFts) {
     bibleDb.close()
     return
   }
 
-  console.log('[DB] Building bible FTS5 index (first launch — one-time)...')
+  console.log('[DB] Building bible FTS5 index (first launch - one-time)...')
 
   bibleDb.exec(`
     CREATE VIRTUAL TABLE IF NOT EXISTS verses_fts USING fts5(
@@ -88,20 +98,19 @@ function bootstrapBibleFts(dbPath: string): void {
     );
   `)
 
-  // Populate books_aliases_fts from the pre-built books_aliases_search table
   const aliases = bibleDb.prepare('SELECT book_id, alias FROM books_aliases_search').all() as
     Array<{ book_id: number; alias: string }>
 
   const insertAlias = bibleDb.prepare(
-    'INSERT INTO books_aliases_fts (alias, matched_alias, book_id) VALUES (?, ?, ?)'
+    'INSERT INTO books_aliases_fts (alias, matched_alias, book_id) VALUES (?, ?, ?)',
   )
+
   bibleDb.transaction(() => {
-    for (const a of aliases) {
-      insertAlias.run(a.alias, a.alias, a.book_id)
+    for (const alias of aliases) {
+      insertAlias.run(alias.alias, alias.alias, alias.book_id)
     }
   })()
 
-  // Rebuild verses FTS5 from content table
   bibleDb.exec(`INSERT INTO verses_fts(verses_fts) VALUES('rebuild');`)
 
   bibleDb.close()
@@ -125,13 +134,11 @@ function runMigrations(db: Database.Database): void {
     {
       version: 1,
       sql: `
-        -- Settings KV store
         CREATE TABLE IF NOT EXISTS settings (
           key   TEXT PRIMARY KEY,
           value TEXT NOT NULL
         );
 
-        -- Media asset library
         CREATE TABLE IF NOT EXISTS media_assets (
           id           TEXT PRIMARY KEY,
           name         TEXT NOT NULL,
@@ -152,7 +159,6 @@ function runMigrations(db: Database.Database): void {
         CREATE INDEX IF NOT EXISTS idx_media_type ON media_assets(type);
         CREATE INDEX IF NOT EXISTS idx_media_imported ON media_assets(imported_at DESC);
 
-        -- FTS5 over media names/tags for instant search
         CREATE VIRTUAL TABLE IF NOT EXISTS media_fts USING fts5(
           id UNINDEXED,
           name,
@@ -162,7 +168,6 @@ function runMigrations(db: Database.Database): void {
           content_rowid='rowid'
         );
 
-        -- Song library
         CREATE TABLE IF NOT EXISTS songs (
           id             TEXT PRIMARY KEY,
           title          TEXT NOT NULL,
@@ -170,7 +175,7 @@ function runMigrations(db: Database.Database): void {
           ccli_number    TEXT NOT NULL DEFAULT '',
           copyright      TEXT NOT NULL DEFAULT '',
           import_source  TEXT NOT NULL DEFAULT 'manual',
-          data           TEXT NOT NULL,  -- JSON serialised Song
+          data           TEXT NOT NULL,
           created_at     INTEGER NOT NULL,
           updated_at     INTEGER NOT NULL
         );
@@ -183,15 +188,13 @@ function runMigrations(db: Database.Database): void {
           content_rowid='rowid'
         );
 
-        -- Display profiles
         CREATE TABLE IF NOT EXISTS display_profiles (
           id          TEXT PRIMARY KEY,
           name        TEXT NOT NULL,
-          data        TEXT NOT NULL,  -- JSON serialised DisplayProfile
+          data        TEXT NOT NULL,
           created_at  INTEGER NOT NULL
         );
 
-        -- Event log (for post-event review)
         CREATE TABLE IF NOT EXISTS event_log (
           id         INTEGER PRIMARY KEY AUTOINCREMENT,
           ts         INTEGER NOT NULL,

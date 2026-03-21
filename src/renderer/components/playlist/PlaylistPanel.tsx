@@ -215,6 +215,7 @@ export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
                   isActive={idx === activeItemIndex}
                   compact={compact}
                   onSelect={() => setActiveItem(idx)}
+                  onRemove={() => usePlaylistStore.getState().removeItem(idx)}
                 />
               ))}
             </SortableContext>

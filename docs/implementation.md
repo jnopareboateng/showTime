@@ -49,3 +49,22 @@
   - metadata capture before save (artist, CCLI number, copyright)
   - preserved source URL and editable draft before commit
 - Improved local song cards to surface key metadata (artist/import source/CCLI).
+
+## 2026-03-06 (Bible versions import path)
+- Extended `scripts/build-bible-db.ts` to support optional translation imports from:
+  - `resources/bible-imports/manifest.json`
+  - source type `sqlite` (custom query)
+  - source type `jsonl` (book/chapter/verse/text)
+- Added source type `bible-eng-db` for API-style SQLite bundles with chapter JSON payloads.
+- Added source type `xml-bible` for files like `EnglishNKJBible.xml`.
+- Added flexible book normalization for import rows (`bookId`, numeric ids, and common aliases).
+- Added community import examples for `NKJV`, `TPT`, and `AMPC`:
+  - `resources/bible-imports/manifest.example.json`
+- Added usage guide:
+  - `docs/bible-versions.md`
+- Smoke-tested import from `C:/Users/Mecha Mino 5 Outlook/Downloads/bible.eng.db` (`BSB` -> 31,086 verses).
+- Smoke-tested XML imports from `Downloads`:
+  - `NKJV` -> 31,102 verses
+  - `AMPC` -> 31,097 verses
+  - `NLT` -> 31,101 verses
+- Added repository `README.md` with setup + Bible import workflow.

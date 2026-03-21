@@ -26,10 +26,10 @@ export default function MediaLibrary(): JSX.Element {
         </div>
         <div>
           <p className="text-[13px] font-semibold" style={{ color: '#dce8ff' }}>
-            Media panel reserved
+            Media drawer standby
           </p>
           <p className="mt-2 text-[11px] leading-5" style={{ color: '#7390bc' }}>
-            Keep this rail hidden until you need logos, stills, backgrounds, or standalone media cues.
+            Keep this hidden by default. Open it only when you need logos, stills, or background media.
           </p>
         </div>
       </div>

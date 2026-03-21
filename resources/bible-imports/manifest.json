@@ -1,0 +1,34 @@
+﻿{
+  "translations": [
+    {
+      "shortName": "NKJV",
+      "name": "New King James Version",
+      "sourceType": "xml-bible",
+      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/EnglishNKJBible.xml"
+    },
+    {
+      "shortName": "AMPC",
+      "name": "Amplified Bible, Classic Edition",
+      "sourceType": "xml-bible",
+      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/EnglishAmplifiedClassicBible.xml"
+    },
+    {
+      "shortName": "NLT",
+      "name": "New Living Translation",
+      "sourceType": "xml-bible",
+      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/EnglishNLTBible.xml"
+    },
+    {
+      "shortName": "TPT",
+      "name": "The Passion Translation",
+      "sourceType": "xml-bible",
+      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/EnglishPassionBible.xml"
+    },
+    {
+      "shortname": "GNT",
+      "name": "Good News Translation",
+      "sourceType": "xml-bible",
+      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/EnglishGNTBible.xml"
+    }
+  ]
+}

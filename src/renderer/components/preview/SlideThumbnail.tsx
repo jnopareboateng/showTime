@@ -3,7 +3,7 @@ import type { Slide } from '@shared/types'
 interface Props {
   slide: Slide | null
   label?: string
-  size?: 'sm' | 'md' | 'lg' | 'xl'
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'stage' | 'panel'
 }
 
 const SIZES = {
@@ -11,6 +11,8 @@ const SIZES = {
   md: 'w-[320px] h-[180px]',
   lg: 'w-[760px] h-[428px]',
   xl: 'w-[480px] h-[270px]',
+  stage: 'w-full h-full',
+  panel: 'w-full h-full',
 }
 
 export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JSX.Element {
@@ -72,10 +74,26 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
   const firstTextBlock = slide.textBlocks[0]
   const secondTextBlock = slide.textBlocks[1]
 
-  const firstScale = size === 'xl' ? 0.08 : size === 'lg' ? 0.06 : 0.04
-  const secondScale = size === 'xl' ? 0.05 : size === 'lg' ? 0.04 : 0.03
-  const firstMin = size === 'xl' ? 9 : size === 'lg' ? 7 : 5
-  const secondMin = size === 'xl' ? 6 : size === 'lg' ? 5 : 4
+  const firstScale = size === 'stage'
+    ? 0.115
+    : size === 'panel'
+      ? 0.08
+      : size === 'xl'
+        ? 0.08
+        : size === 'lg'
+          ? 0.07
+          : 0.04
+  const secondScale = size === 'stage'
+    ? 0.07
+    : size === 'panel'
+      ? 0.052
+      : size === 'xl'
+        ? 0.05
+        : size === 'lg'
+          ? 0.045
+          : 0.03
+  const firstMin = size === 'stage' ? 18 : size === 'panel' ? 11 : size === 'xl' ? 9 : size === 'lg' ? 8 : 5
+  const secondMin = size === 'stage' ? 12 : size === 'panel' ? 8 : size === 'xl' ? 6 : size === 'lg' ? 5 : 4
 
   return (
     <div
