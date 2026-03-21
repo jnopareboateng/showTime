@@ -51,27 +51,32 @@ function ActionButton({
   tone?: 'default' | 'primary' | 'warning' | 'danger'
   onClick: () => void | Promise<void>
 }): JSX.Element {
-  const styleMap = {
-    default: active
-      ? { background: '#14294f', color: '#f5f9ff', border: '1px solid rgba(81,129,207,0.72)' }
-      : { background: '#0d1628', color: '#f5f9ff', border: '1px solid rgba(64,87,124,0.72)' },
-    primary: active
-      ? { background: '#15408a', color: '#ffffff', border: '1px solid rgba(85,148,255,0.82)' }
-      : { background: '#123067', color: '#ffffff', border: '1px solid rgba(61,107,186,0.84)' },
-    warning: active
-      ? { background: '#513208', color: '#ffdb79', border: '1px solid rgba(240,184,56,0.72)' }
-      : { background: '#332410', color: '#ffdb79', border: '1px solid rgba(155,113,31,0.72)' },
-    danger: active
-      ? { background: '#9d2d24', color: '#fff1f0', border: '1px solid rgba(255,131,122,0.68)' }
-      : { background: '#61241f', color: '#ffd0cd', border: '1px solid rgba(151,82,76,0.72)' },
-  }[tone]
+  const baseClasses = "px-4 py-2 rounded-xl text-[13px] font-medium leading-none whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+  
+  let toneClasses = ""
+  if (tone === 'default') {
+    toneClasses = active
+      ? "bg-blue-600 text-white border border-blue-400 shadow-[0_0_12px_-2px_rgba(59,130,246,0.5)]"
+      : "bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 hover:text-white"
+  } else if (tone === 'primary') {
+    toneClasses = active
+      ? "bg-blue-700 text-white border border-blue-500 shadow-[0_0_12px_-2px_rgba(37,99,235,0.5)]"
+      : "bg-blue-600 text-white border border-blue-500 hover:bg-blue-500 hover:border-blue-400"
+  } else if (tone === 'warning') {
+    toneClasses = active
+      ? "bg-amber-500 text-stone-900 border border-amber-300 shadow-[0_0_12px_-2px_rgba(245,158,11,0.5)] font-bold"
+      : "bg-amber-900/40 text-amber-200 border border-amber-700/50 hover:bg-amber-800/60"
+  } else if (tone === 'danger') {
+    toneClasses = active
+      ? "bg-red-500 text-white border border-red-400 shadow-[0_0_12px_-2px_rgba(239,68,68,0.5)] font-bold"
+      : "bg-red-900/40 text-red-200 border border-red-800/50 hover:bg-red-800/60"
+  }
 
   return (
     <button
       onClick={() => void onClick()}
       disabled={disabled}
-      className="px-4 py-2 rounded-xl text-[13px] leading-none whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45"
-      style={styleMap}
+      className={`${baseClasses} ${toneClasses}`}
     >
       {label}
     </button>
@@ -205,12 +210,11 @@ export default function TransportBar(): JSX.Element {
         </div>
         <button
           onClick={() => void handleToggleLive()}
-          className="px-5 py-2.5 rounded-xl text-[13px] font-semibold whitespace-nowrap"
-          style={
+          className={`px-6 py-2.5 rounded-xl text-[13px] font-bold whitespace-nowrap transition-all shadow-lg ${
             isLive
-              ? { background: '#0c4338', border: '1px solid rgba(34,197,94,0.64)', color: '#d5fff0' }
-              : { background: '#054431', border: '1px solid rgba(16,185,129,0.74)', color: '#d5fff0' }
-          }
+              ? 'bg-emerald-800 text-emerald-100 border border-emerald-500 hover:bg-emerald-700 shadow-emerald-900/20'
+              : 'bg-emerald-600 text-white border border-emerald-400 hover:bg-emerald-500 shadow-emerald-600/20'
+          }`}
         >
           {isLive ? 'Exit Live' : 'Go Live'}
         </button>

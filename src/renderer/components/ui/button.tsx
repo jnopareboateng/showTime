@@ -7,9 +7,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border border-[#2563EB] bg-[rgba(37,99,235,0.2)] text-[#93c5fd] hover:bg-[rgba(37,99,235,0.3)]',
-        secondary: 'border border-[rgba(245,158,11,0.35)] bg-[rgba(245,158,11,0.1)] text-[#fcd34d] hover:bg-[rgba(245,158,11,0.2)]',
-        ghost: 'border border-[#2a2a3e] bg-[#18182a] text-[#9090aa] hover:bg-[#22223a] hover:text-[#c0c0d8]',
+        default: 'bg-blue-600 border border-blue-500 text-white shadow-[0_0_12px_-2px_rgba(37,99,235,0.4)] hover:bg-blue-500 hover:border-blue-400',
+        secondary: 'bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 hover:text-white',
+        ghost: 'bg-transparent border border-transparent text-slate-400 hover:bg-slate-800 hover:text-slate-200',
       },
       size: {
         default: 'h-9 px-3',
