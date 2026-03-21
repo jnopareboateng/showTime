@@ -58,10 +58,10 @@
 |---|------|--------|
 | 2.8 | Service order panel: compact (LIVE) + full (PREP) | ✅ |
 | 2.9 | Drag-and-drop item reorder (`@dnd-kit/core`) | ✅ |
-| 2.10 | Keyboard reorder: `Alt+↑` / `Alt+↓` | 🔄 |
+| 2.10 | Keyboard reorder: `Alt+↑` / `Alt+↓` | ✅ |
 | 2.11 | New / Open / Save playlist IPC handlers | ✅ |
 | 2.12 | Auto-save on change (`services/autosave.ts`) | ✅ |
-| 2.13 | Inline playlist rename (click-to-edit, Enter/Esc) | ⬜ |
+| 2.13 | Inline playlist rename (click-to-edit, Enter/Esc) | ✅ |
 
 ### Scripture Tab
 | # | Item | Status |
@@ -170,30 +170,30 @@
 
 ---
 
-## Sprint 6 — Display Profiles + Settings `M7` ⬜
+## Sprint 6 — Display Profiles + Settings `M7` ✅
 
 **Goal:** Multi-display configuration, user-customisable shortcuts, and full settings screen.
 
 ### Display Profiles
 | # | Item | Status |
 |---|------|--------|
-| 6.1 | `DisplayProfile` + `OutputAssignment` types | ✅ (type only) |
-| 6.2 | Auto-detect connected displays (`electron.screen.getAllDisplays`) | ⬜ |
-| 6.3 | Assign role per display: live / stage / stream / unassigned | ⬜ |
-| 6.4 | Display profile create / switch / delete | ⬜ |
-| 6.5 | Output rotation support (0° / 90° / 180° / 270°) | ⬜ |
-| 6.6 | Projection latency mode: quality vs low-latency | ⬜ |
+| 6.1 | `DisplayProfile` + `OutputAssignment` types | ✅ |
+| 6.2 | Auto-detect connected displays (`electron.screen.getAllDisplays`) | ✅ |
+| 6.3 | Assign role per display: live / stage / stream / unassigned | ✅ |
+| 6.4 | Display profile create / switch / delete | ✅ |
+| 6.5 | Output rotation support (0° / 90° / 180° / 270°) | ✅ |
+| 6.6 | Projection latency mode: quality vs low-latency | ✅ |
 
 ### Settings Screen
 | # | Item | Status |
 |---|------|--------|
-| 6.7 | Settings page (accessible from toolbar) | ⬜ |
-| 6.8 | Keyboard shortcut remapping UI | ⬜ |
-| 6.9 | Default translation picker | ✅ (stored, no UI) |
-| 6.10 | Bible autocomplete delimiter: space / tab / both | ⬜ |
-| 6.11 | Media store path configuration | ⬜ |
-| 6.12 | Undo depth setting | ⬜ |
-| 6.13 | Dark / light / system theme switch | ⬜ |
+| 6.7 | Settings page (accessible from toolbar) | ✅ |
+| 6.8 | Keyboard shortcut remapping UI | ✅ |
+| 6.9 | Default translation picker | ✅ |
+| 6.10 | Bible autocomplete delimiter: space / tab / both | ✅ |
+| 6.11 | Media store path configuration | ✅ |
+| 6.12 | Undo depth setting | ✅ |
+| 6.13 | Dark / light / system theme switch | ✅ |
 
 ---
 
@@ -215,9 +215,9 @@
 
 ---
 
-## Currently Active — Sprint 6
+## Currently Active — Sprint 7
 
-All Sprint 5 items complete. Next: Sprint 6 — Display Profiles + Settings.
+All Sprint 6 items complete. Next: Sprint 7 — Quality + Release.
 
 ---
 
@@ -230,5 +230,5 @@ All Sprint 5 items complete. Next: Sprint 6 — Display Profiles + Settings.
 | S3 | `src/main/db/song-queries.ts` (new), `src/renderer/components/content-panel/SongsTab.tsx` |
 | S4 | `src/renderer/components/media-library/`, `src/main/db/media-queries.ts`, `src/main/ipc/media-handlers.ts`, `src/renderer/stores/media-store.ts`, `src/renderer/utils/theme-presets.ts`, `src/renderer/utils/slide-theme.ts` |
 | S5 | `src/renderer/components/slide-editor/` (new), `src/output/renderer/` |
-| S6 | `src/renderer/components/settings/` (new), `src/main/services/display-manager.ts` |
+| S6 | `src/renderer/components/settings/` (new), `src/main/ipc/settings-handlers.ts`, `src/main/ipc/display-handlers.ts`, `src/main/windows/output-window.ts`, `src/renderer/utils/theme-ui.ts` |
 | S7 | `tests/`, `electron-builder.yml`, GitHub Actions CI |

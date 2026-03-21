@@ -121,6 +121,12 @@ export function registerDisplayHandlers(): void {
     return rows.map((r) => JSON.parse(r.data) as DisplayProfile);
   });
 
+  ipcMain.handle(IPC.DISPLAY_PROFILE_DELETE, (_event, profileId: string) => {
+    const db = getDb();
+    db.prepare("DELETE FROM display_profiles WHERE id = ?").run(profileId);
+    return true;
+  });
+
   // Live output commands — forwarded to all matching output windows
   ipcMain.handle(
     IPC.OUTPUT_SHOW_SLIDE,

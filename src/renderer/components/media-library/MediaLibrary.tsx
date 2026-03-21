@@ -115,6 +115,7 @@ export default function MediaLibrary(): JSX.Element {
   const query = useMediaStore(s => s.query)
   const loading = useMediaStore(s => s.loading)
   const importMsg = useMediaStore(s => s.importMsg)
+  const importMsgLevel = useMediaStore(s => s.importMsgLevel)
   const setFilter = useMediaStore(s => s.setFilter)
   const setQuery = useMediaStore(s => s.setQuery)
   const load = useMediaStore(s => s.load)
@@ -163,7 +164,14 @@ export default function MediaLibrary(): JSX.Element {
               Import…
             </Button>
             {importMsg && (
-              <span style={{ fontSize: '10px', color: '#10B981', fontFamily: "'SF Mono', Menlo, monospace" }}>
+              <span
+                title={importMsg}
+                style={{
+                  fontSize: '10px',
+                  color: importMsgLevel === 'warn' ? '#F59E0B' : '#10B981',
+                  fontFamily: "'SF Mono', Menlo, monospace",
+                }}
+              >
                 {importMsg}
               </span>
             )}
@@ -171,7 +179,7 @@ export default function MediaLibrary(): JSX.Element {
         </div>
 
         {/* Type filter tabs */}
-        <div className="flex items-center gap-1 px-3 pb-2" style={{ flexShrink: 0 }}>
+        <div className="flex items-center gap-1 overflow-auto px-3 pb-2" style={{ flexShrink: 0 }}>
           {TYPE_FILTERS.map(f => {
             const active = filter === f.id
             return (

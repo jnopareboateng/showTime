@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import type { Slide } from '@shared/types'
 
 interface Props {
@@ -43,7 +44,32 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
   }
 
   const bg = slide.background
+  const isMediaBg = bg.type === 'image' || bg.type === 'video'
+  const assetId = isMediaBg ? bg.assetId : null
+  const [thumbUrl, setThumbUrl] = useState<string | null>(null)
+  const [videoUrl, setVideoUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    setThumbUrl(null)
+    setVideoUrl(null)
+    if (!assetId) return
+    let cancelled = false
+
+    if (bg.type === 'image') {
+      window.api.media.thumbnail(assetId).then(url => {
+        if (!cancelled) setThumbUrl(url)
+      }).catch(() => {})
+    } else if (bg.type === 'video') {
+      window.api.media.resolvePath(assetId).then(url => {
+        if (!cancelled) setVideoUrl(url)
+      }).catch(() => {})
+    }
+
+    return () => { cancelled = true }
+  }, [assetId, bg.type])
+
   let backgroundStyle: React.CSSProperties = {}
+  const showVideo = bg.type === 'video' && !!videoUrl
 
   if (bg.type === 'color') {
     backgroundStyle = { backgroundColor: bg.color }
@@ -51,7 +77,13 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
     backgroundStyle = {
       background: `linear-gradient(${bg.angle}deg, ${bg.from}, ${bg.to})`,
     }
-  } else {
+  } else if (thumbUrl) {
+    backgroundStyle = {
+      backgroundImage: `url(${thumbUrl})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+    }
+  } else if (!showVideo) {
     backgroundStyle = { backgroundColor: '#111' }
   }
 
@@ -67,8 +99,19 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
   return (
     <div
       className={`${SIZES[size]} rounded overflow-hidden shrink-0 relative`}
-      style={backgroundStyle}
+      style={{ ...backgroundStyle, backgroundColor: showVideo ? '#000' : backgroundStyle.backgroundColor }}
     >
+      {/* Video background — loops silently */}
+      {showVideo && (
+        <video
+          src={videoUrl!}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      )}
       {firstTextBlock && (
         <div
           className="absolute text-center px-1"

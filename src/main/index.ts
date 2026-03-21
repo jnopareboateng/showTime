@@ -20,6 +20,7 @@ protocol.registerSchemesAsPrivileged([
 // Prevent GPU acceleration issues — keep explicit for now, revisit in perf pass
 app.commandLine.appendSwitch('enable-gpu-rasterization')
 app.commandLine.appendSwitch('ignore-gpu-blacklist')
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
 
 // Single instance lock — prevent two ShowTime processes competing for DB
 if (!app.requestSingleInstanceLock()) {

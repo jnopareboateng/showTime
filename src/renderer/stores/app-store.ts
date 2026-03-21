@@ -18,6 +18,7 @@ interface AppState {
   settings: Settings
   isLoading: boolean
   panels: PanelVisibility
+  settingsOpen: boolean
 
   // Actions
   setMode: (mode: AppMode) => void
@@ -26,6 +27,8 @@ interface AppState {
   setSettings: (settings: Settings) => void
   updateSettings: (partial: Partial<Settings>) => void
   togglePanel: (panel: keyof PanelVisibility) => void
+  openSettings: () => void
+  closeSettings: () => void
 
   // Shortcut lookup — O(1) via prebuilt map
   shortcutMap: Map<string, KeyAction>
@@ -39,12 +42,15 @@ export const useAppStore = create<AppState>()(
     settings: { ...DEFAULT_SETTINGS },
     isLoading: true,
     panels: { playlist: true, media: true, content: true },
+    settingsOpen: false,
     shortcutMap: buildShortcutMap(DEFAULT_SETTINGS.shortcuts),
 
     setMode: (mode) => set({ mode }),
     toggleMode: () => set(s => ({ mode: s.mode === 'PREP' ? 'LIVE' : 'PREP' })),
     setContentTab: (contentTab) => set({ contentTab }),
     togglePanel: (panel) => set(s => ({ panels: { ...s.panels, [panel]: !s.panels[panel] } })),
+    openSettings: () => set({ settingsOpen: true }),
+    closeSettings: () => set({ settingsOpen: false }),
 
     setSettings: (settings) => {
       const map = buildShortcutMap(settings.shortcuts)

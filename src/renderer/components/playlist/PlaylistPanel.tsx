@@ -86,7 +86,7 @@ export default function PlaylistPanel({ compact = false }: Props): JSX.Element {
 
     const background: Background = asset.type === 'image'
       ? { type: 'image', assetId: asset.id, fit: 'cover' }
-      : { type: 'video', assetId: asset.id, loop: true, muted: true }
+      : { type: 'video', assetId: asset.id, loop: true, muted: false }
 
     const index = playlist.items.findIndex(i => i.id === itemId)
     if (index < 0) return

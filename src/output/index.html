@@ -8,6 +8,7 @@
       style-src 'self' 'unsafe-inline';
       img-src 'self' data: blob: media:;
       media-src 'self' blob: media:;
+      connect-src 'self' media:;
     " />
     <style>
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -19,6 +20,7 @@
         width: 100%;
         height: 100%;
         display: block;
+        z-index: 1;
       }
       #slide-indicator {
         position: fixed;
@@ -94,7 +96,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        display: none;
         opacity: 0;
+        pointer-events: none;
         transition: opacity 0.3s ease;
         backdrop-filter: blur(4px);
       }
@@ -105,16 +109,18 @@
       }
       #stage:hover #close-btn {
         opacity: 0.7;
+        pointer-events: auto;
       }
     </style>
     <title>ShowTime Output</title>
   </head>
   <body>
     <div id="stage">
-      <button id="close-btn" title="Close output window">✕</button>
+      <button id="close-btn" title="Close output window (Ctrl+Shift+Click)">✕</button>
       <div id="slide-indicator"></div>
       <canvas id="output-canvas"></canvas>
     </div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
+

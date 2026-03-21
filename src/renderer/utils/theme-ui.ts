@@ -257,6 +257,27 @@ const UI_PRESETS = {
 
 export type OperatorUiPreset = keyof typeof UI_PRESETS
 
+let _systemThemeCleanup: (() => void) | null = null
+
+/** Apply the app theme: dark, light, or system (auto-detect). */
+export function applyAppTheme(theme: 'dark' | 'light' | 'system'): void {
+  // Clean up any previous system theme listener
+  if (_systemThemeCleanup) { _systemThemeCleanup(); _systemThemeCleanup = null }
+
+  if (theme === 'dark') {
+    applyOperatorUiPreset('default')
+  } else if (theme === 'light') {
+    applyOperatorUiPreset('white')
+  } else {
+    // System: detect and listen for changes
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const apply = (): void => applyOperatorUiPreset(mq.matches ? 'default' : 'white')
+    apply()
+    mq.addEventListener('change', apply)
+    _systemThemeCleanup = () => mq.removeEventListener('change', apply)
+  }
+}
+
 export function applyOperatorUiPreset(preset: OperatorUiPreset): void {
   const root = document.documentElement
   if (!root) return

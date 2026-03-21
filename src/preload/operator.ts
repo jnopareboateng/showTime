@@ -24,6 +24,7 @@ import type {
   Song,
   MediaAsset,
   MediaType,
+  OutputWindowClosedPayload,
 } from '@shared/types'
 
 const api = {
@@ -103,8 +104,8 @@ const api = {
     logo:     (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_LOGO),
     clear:    (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_CLEAR),
 
-    onWindowClosed: (cb: () => void): (() => void) => {
-      const handler = (): void => cb()
+    onWindowClosed: (cb: (payload: OutputWindowClosedPayload) => void): (() => void) => {
+      const handler = (_: Electron.IpcRendererEvent, payload: OutputWindowClosedPayload): void => cb(payload)
       ipcRenderer.on(IPC.OUTPUT_WINDOW_CLOSED, handler)
       return () => ipcRenderer.off(IPC.OUTPUT_WINDOW_CLOSED, handler)
     },
@@ -139,6 +140,9 @@ const api = {
     listProfiles: (): Promise<DisplayProfile[]> =>
       ipcRenderer.invoke(IPC.DISPLAY_PROFILE_LIST),
 
+    deleteProfile: (id: string): Promise<boolean> =>
+      ipcRenderer.invoke(IPC.DISPLAY_PROFILE_DELETE, id),
+
     onChanged: (cb: () => void): (() => void) => {
       const handler = (): void => cb()
       ipcRenderer.on(IPC.DISPLAY_CHANGED, handler)
@@ -171,6 +175,9 @@ const api = {
 
     set: (partial: Partial<Settings>): Promise<boolean> =>
       ipcRenderer.invoke(IPC.SETTINGS_SET, partial),
+
+    browseMediaPath: (): Promise<string | null> =>
+      ipcRenderer.invoke(IPC.SETTINGS_BROWSE_MEDIA_PATH),
   },
 }
 

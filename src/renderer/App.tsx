@@ -7,7 +7,9 @@ import { useKeyboard } from './hooks/use-keyboard'
 import PrepLayout from './components/layout/PrepLayout'
 import LiveLayout from './components/layout/LiveLayout'
 import BibleSearchOverlay from './components/bible-search/BibleSearchOverlay'
+import SettingsModal from './components/settings/SettingsModal'
 import { AUTOSAVE_INTERVAL_MS } from '@shared/constants'
+import { applyAppTheme } from './utils/theme-ui'
 
 export default function App(): JSX.Element {
   const mode       = useAppStore(s => s.mode)
@@ -15,6 +17,7 @@ export default function App(): JSX.Element {
   const setTranslations = useBibleStore(s => s.setTranslations)
   const setDisplays = useDisplayStore(s => s.setDisplays)
   const overlayMode = useBibleStore(s => s.overlayMode)
+  const settingsOpen = useAppStore(s => s.settingsOpen)
   const autosaveInFlightRef = useRef(false)
 
   // Mount global keyboard handler
@@ -32,6 +35,7 @@ export default function App(): JSX.Element {
         setSettings(settings)
         setTranslations(translations)
         setDisplays(displays)
+        applyAppTheme(settings.theme)
 
         // Sync active translation from settings, but recover from stale numeric IDs.
         const hasConfiguredTranslation = translations.some(t => t.id === settings.defaultTranslation)
@@ -52,9 +56,9 @@ export default function App(): JSX.Element {
     })
 
     // Auto-exit LIVE mode when output window is closed externally
-    const unsubOutputClosed = window.api.output.onWindowClosed(() => {
+    const unsubOutputClosed = window.api.output.onWindowClosed((payload) => {
       const { mode } = useAppStore.getState()
-      if (mode === 'LIVE') {
+      if (mode === 'LIVE' && payload.role === 'live') {
         useAppStore.getState().setMode('PREP')
       }
     })
@@ -107,6 +111,9 @@ export default function App(): JSX.Element {
 
       {/* Bible search overlay — rendered above both layouts */}
       {overlayMode !== 'closed' && <BibleSearchOverlay />}
+
+      {/* Settings modal */}
+      {settingsOpen && <SettingsModal />}
     </div>
   )
 }

@@ -879,8 +879,7 @@ function CollectionRow({
     >
       <button
         type="button"
-        className="cursor-grab active:cursor-grabbing"
-        className="text-ui-card-muted"
+        className="cursor-grab active:cursor-grabbing text-ui-card-muted"
         {...attributes}
         {...listeners}
         aria-label="Drag passage"

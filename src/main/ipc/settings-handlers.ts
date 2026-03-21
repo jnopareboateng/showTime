@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { ipcMain, dialog } from 'electron'
 import { IPC } from '@shared/ipc-channels'
 import { getDb } from '../db/index'
 import { DEFAULT_SETTINGS } from '@shared/types'
@@ -34,5 +34,14 @@ export function registerSettingsHandlers(): void {
       INSERT OR REPLACE INTO settings (key, value) VALUES ('app_settings', ?)
     `).run(JSON.stringify(updated))
     return true
+  })
+
+  ipcMain.handle(IPC.SETTINGS_BROWSE_MEDIA_PATH, async (): Promise<string | null> => {
+    const result = await dialog.showOpenDialog({
+      title: 'Select Media Storage Folder',
+      properties: ['openDirectory'],
+    })
+    if (result.canceled || !result.filePaths.length) return null
+    return result.filePaths[0]!
   })
 }

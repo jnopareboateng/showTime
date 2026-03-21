@@ -27,10 +27,16 @@ export class SlideRenderer {
 
   // Video background state
   private activeVideo: HTMLVideoElement | null = null
+  private activeVideoSrc: string | null = null
+  private pendingVideo: HTMLVideoElement | null = null
+  private pendingVideoSrc: string | null = null
+  private videoRequestId = 0
+  private unsupportedVideoSources = new Set<string>()
+  private unsupportedVideoWarned = new Set<string>()
   private currentSlide: Slide | null = null
 
-  // Image background cache
-  private bgImageCache = new Map<string, HTMLImageElement>()
+  // Image background cache — stores ImageBitmap for OffscreenCanvas compatibility
+  private bgImageCache = new Map<string, ImageBitmap>()
   private _currentBgImageSrc: string | null = null
 
   constructor(canvas: HTMLCanvasElement) {
@@ -55,9 +61,8 @@ export class SlideRenderer {
   /** Show a new slide with crossfade. */
   async showSlide(slide: Slide): Promise<void> {
     const start = performance.now()
+    const requestId = ++this.videoRequestId
 
-    // Stop any previous video
-    this.stopActiveVideo()
     this.currentSlide = slide
 
     // Resize offscreen to match current output resolution
@@ -65,12 +70,40 @@ export class SlideRenderer {
     this.offscreen.width  = canvas.clientWidth  || 1920
     this.offscreen.height = canvas.clientHeight || 1080
 
-    // Handle video background — start video, first frame will be uploaded in loop()
+    // Handle video background.
+    // Important: don't immediately stop current video here, because repeated
+    // showSlide() calls for the same video slide can otherwise cause restart loops.
     if (slide.background.type === 'video' && this.resolveMediaPath) {
       const path = await this.resolveMediaPath(slide.background.assetId)
-      if (path) {
-        await this.startVideo(path, slide.background.loop, slide.background.muted)
+      if (path && requestId === this.videoRequestId) {
+        const sameAsActive =
+          this.activeVideo !== null &&
+          this.activeVideoSrc === path &&
+          this.activeVideo.loop === slide.background.loop &&
+          this.activeVideo.muted === slide.background.muted
+
+        const sameAsPending =
+          this.pendingVideo !== null &&
+          this.pendingVideoSrc === path
+
+        if (this.unsupportedVideoSources.has(path)) {
+          if (!this.unsupportedVideoWarned.has(path)) {
+            this.unsupportedVideoWarned.add(path)
+            console.warn('[SlideRenderer] Skipping unsupported video source', path)
+          }
+        } else if (!sameAsActive && !sameAsPending) {
+          // Switching to a different video source: tear down previous video first.
+          this.stopActiveVideo()
+          void this.startVideo(path, slide.background.loop, slide.background.muted, requestId).then(ok => {
+            if (!ok) {
+              console.warn('[SlideRenderer] Video could not be played, using fallback background')
+            }
+          })
+        }
       }
+    } else {
+      // Non-video slide: make sure any previous video is stopped.
+      this.stopActiveVideo()
     }
 
     // Handle image background — preload and cache
@@ -103,6 +136,8 @@ export class SlideRenderer {
   }
 
   showBlack(): void {
+    this.videoRequestId += 1
+    this.stopActiveVideo()
     this.ctx.fillStyle = '#000000'
     this.ctx.fillRect(0, 0, this.offscreen.width, this.offscreen.height)
     createImageBitmap(this.offscreen).then(bitmap => {
@@ -114,6 +149,8 @@ export class SlideRenderer {
   }
 
   showWhite(): void {
+    this.videoRequestId += 1
+    this.stopActiveVideo()
     this.ctx.fillStyle = '#FFFFFF'
     this.ctx.fillRect(0, 0, this.offscreen.width, this.offscreen.height)
     createImageBitmap(this.offscreen).then(bitmap => {
@@ -133,108 +170,162 @@ export class SlideRenderer {
   // ─── Private ──────────────────────────────────────────────────────────
 
   private loop = (): void => {
-    const now = performance.now()
-    // Stable state should render slot A (the current slide) with no blend.
-    let progress = 0.0
-
-    if (this.transitionStart !== null) {
-      const elapsed = now - this.transitionStart
-      progress = Math.min(elapsed / Math.max(this.transitionDuration, 1), 1.0)
-
-      if (progress >= 1.0) {
-        // Transition complete: swap textures, no more animation needed
-        this.glRenderer.swapTextures()
-        this.transitionStart = null
-        // After swap, current slide is in slot A again.
-        progress = 0.0
-      }
+    // When no transition is active, keep the last rendered frame.
+    // This avoids unnecessary per-frame WebGL work and helps video smoothness.
+    if (this.transitionStart === null) {
+      this.animationId = requestAnimationFrame(this.loop)
+      return
     }
 
-    // Upload live video frame to texture A every tick (after transition settles)
-    if (this.activeVideo && this.transitionStart === null && this.currentSlide) {
-      if (this.activeVideo.readyState >= 2) {
-        // Re-render: video frame as background + text overlay into slot A
-        this.renderVideoFrame()
-      }
+    const now = performance.now()
+    let progress = Math.min((now - this.transitionStart) / Math.max(this.transitionDuration, 1), 1.0)
+
+    if (progress >= 1.0) {
+      // Transition complete: swap textures, then render stable slot A once.
+      this.glRenderer.swapTextures()
+      this.transitionStart = null
+      progress = 0.0
     }
 
     this.glRenderer.render(progress)
     this.animationId = requestAnimationFrame(this.loop)
   }
 
-  /** Upload current video frame + text overlay into texture A (live slot). */
-  private renderVideoFrame(): void {
-    if (!this.activeVideo || !this.currentSlide) return
-    const canvas = this.glRenderer['gl'].canvas as HTMLCanvasElement
-    const W = canvas.clientWidth  || 1920
-    const H = canvas.clientHeight || 1080
-
-    // Only resize if dimensions changed
-    if (this.offscreen.width !== W || this.offscreen.height !== H) {
-      this.offscreen.width  = W
-      this.offscreen.height = H
-    }
-
-    const { ctx, offscreen } = this
-
-    // Draw video frame as background (cover fit)
-    ctx.clearRect(0, 0, W, H)
-    const vw = this.activeVideo.videoWidth || W
-    const vh = this.activeVideo.videoHeight || H
-    const scale = Math.max(W / vw, H / vh)
-    const dw = vw * scale
-    const dh = vh * scale
-    ctx.drawImage(this.activeVideo, (W - dw) / 2, (H - dh) / 2, dw, dh)
-
-    // Draw text blocks on top of video
-    for (const block of this.currentSlide.textBlocks) {
-      this.renderTextBlock(block, W, H)
-    }
-
-    // Upload composited frame directly to texture slot A
-    const gl = this.glRenderer['gl']
-    gl.bindTexture(gl.TEXTURE_2D, this.glRenderer['slotA'])
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, offscreen)
-  }
-
-  private async startVideo(src: string, loop: boolean, muted: boolean): Promise<void> {
+  private async startVideo(src: string, loop: boolean, muted: boolean, requestId: number): Promise<boolean> {
     const video = document.createElement('video')
+    this.pendingVideo = video
+    this.pendingVideoSrc = src
     video.src = src
     video.loop = loop
     video.muted = muted
+    if (muted) video.setAttribute('muted', '')
+    video.autoplay = true
+    video.preload = 'auto'
     video.playsInline = true
-    video.crossOrigin = 'anonymous'
-    video.style.display = 'none'
-    document.body.appendChild(video)
+    // Render the video behind the WebGL canvas (which has alpha: true)
+    video.style.position = 'absolute'
+    video.style.inset = '0'
+    video.style.width = '100%'
+    video.style.height = '100%'
+    video.style.objectFit = 'cover'
+    video.style.zIndex = '0'
+    video.style.background = '#000'
 
-    await new Promise<void>((resolve) => {
-      video.addEventListener('canplay', () => resolve(), { once: true })
-      video.load()
-    })
+    // Insert before the canvas so it renders behind
+    const stage = document.getElementById('stage')
+    const canvas = document.getElementById('output-canvas')
+    if (stage && canvas) {
+      stage.insertBefore(video, canvas)
+    } else {
+      document.body.appendChild(video)
+    }
 
-    await video.play().catch(err => console.error('[SlideRenderer] video play failed', err))
-    this.activeVideo = video
+    if (requestId !== this.videoRequestId) {
+      if (this.pendingVideo === video) {
+        this.pendingVideo = null
+        this.pendingVideoSrc = null
+      }
+      video.pause()
+      video.src = ''
+      video.remove()
+      return false
+    }
+
+    try {
+      // Try to start immediately; browsers can begin once enough data arrives.
+      await video.play()
+      if (requestId !== this.videoRequestId) {
+        video.pause()
+        video.src = ''
+        video.remove()
+        if (this.pendingVideo === video) {
+          this.pendingVideo = null
+          this.pendingVideoSrc = null
+        }
+        return false
+      }
+      this.activeVideo = video
+      this.activeVideoSrc = src
+      this.pendingVideo = null
+      this.pendingVideoSrc = null
+      return true
+    } catch (err) {
+      const name = err instanceof DOMException ? err.name : ''
+
+      // Autoplay policy can block unmuted media. Retry muted once so video still shows.
+      if (name === 'NotAllowedError' && !video.muted) {
+        try {
+          video.muted = true
+          video.setAttribute('muted', '')
+          await video.play()
+          if (requestId !== this.videoRequestId) {
+            video.pause()
+            video.src = ''
+            video.remove()
+            if (this.pendingVideo === video) {
+              this.pendingVideo = null
+              this.pendingVideoSrc = null
+            }
+            return false
+          }
+          this.activeVideo = video
+          this.activeVideoSrc = src
+          this.pendingVideo = null
+          this.pendingVideoSrc = null
+          console.warn('[SlideRenderer] Autoplay blocked unmuted video, started muted instead', src)
+          return true
+        } catch (retryErr) {
+          console.error('[SlideRenderer] video muted retry failed', src, retryErr)
+        }
+      }
+
+      // Only mark as unsupported when decode/container is invalid.
+      if (
+        name === 'NotSupportedError' ||
+        name === 'AbortError' ||
+        /decode|codec|format|unsupported/i.test(String(err))
+      ) {
+        this.unsupportedVideoSources.add(src)
+      }
+      console.error('[SlideRenderer] video play failed', src, err)
+      if (this.pendingVideo === video) {
+        this.pendingVideo = null
+        this.pendingVideoSrc = null
+      }
+      video.pause()
+      video.src = ''
+      video.remove()
+      return false
+    }
   }
 
   private stopActiveVideo(): void {
+    if (this.pendingVideo) {
+      this.pendingVideo.pause()
+      this.pendingVideo.src = ''
+      this.pendingVideo.remove()
+      this.pendingVideo = null
+      this.pendingVideoSrc = null
+    }
     if (this.activeVideo) {
       this.activeVideo.pause()
       this.activeVideo.src = ''
       this.activeVideo.remove()
       this.activeVideo = null
+      this.activeVideoSrc = null
     }
   }
 
   private async loadBgImage(src: string): Promise<void> {
     if (this.bgImageCache.has(src)) return
-    return new Promise<void>((resolve) => {
-      const img = new Image()
-      img.crossOrigin = 'anonymous'
-      img.onload = () => { this.bgImageCache.set(src, img); resolve() }
-      img.onerror = () => resolve()
-      img.src = src
-    })
+    try {
+      const resp = await fetch(src)
+      const blob = await resp.blob()
+      const bitmap = await createImageBitmap(blob)
+      this.bgImageCache.set(src, bitmap)
+    } catch (err) {
+      console.error('[SlideRenderer] loadBgImage failed', src, err)
+    }
   }
 
   private renderSlideToCanvas(slide: Slide): void {
@@ -272,18 +363,17 @@ export class SlideRenderer {
       ctx.fillStyle = grad
       ctx.fillRect(0, 0, W, H)
     } else if (bg.type === 'image') {
-      // Draw cached image as background (cover fit)
-      const img = this._currentBgImageSrc ? this.bgImageCache.get(this._currentBgImageSrc) : null
-      if (img && img.complete && img.naturalWidth > 0) {
-        const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight)
-        const dw = img.naturalWidth * scale
-        const dh = img.naturalHeight * scale
-        ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh)
+      // Draw cached ImageBitmap as background (cover fit)
+      const bmp = this._currentBgImageSrc ? this.bgImageCache.get(this._currentBgImageSrc) : null
+      if (bmp) {
+        const scale = Math.max(W / bmp.width, H / bmp.height)
+        const dw = bmp.width * scale
+        const dh = bmp.height * scale
+        ctx.drawImage(bmp, (W - dw) / 2, (H - dh) / 2, dw, dh)
       }
     } else if (bg.type === 'video') {
-      // Video background: first frame drawn black; live frames handled by renderVideoFrame()
-      ctx.fillStyle = '#000000'
-      ctx.fillRect(0, 0, W, H)
+      // Keep transparent — the DOM <video> element renders behind the canvas
+      ctx.clearRect(0, 0, W, H)
     }
   }
 

@@ -79,7 +79,8 @@ outputApi.onClear(() => renderer.showBlack())
 // Close button — closes this output window
 const closeBtn = document.getElementById('close-btn')
 if (closeBtn) {
-  closeBtn.addEventListener('click', () => { void outputApi.closeWindow() })
+  // Stability mode: disable in-window close action to avoid accidental shutdown.
+  closeBtn.setAttribute('disabled', 'true')
 }
 
 // Cleanup on unload

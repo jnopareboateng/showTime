@@ -36,4 +36,9 @@ export interface OutputSlidePayload {
   notes?: string         // operator notes for current slide — used by stage display
 }
 
+export interface OutputWindowClosedPayload {
+  role: OutputRole
+  displayId: string
+}
+
 export type OutputState = 'live' | 'blackout' | 'white' | 'logo' | 'clear'

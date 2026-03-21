@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { CSS } from '@dnd-kit/utilities'
 import { useSortable } from '@dnd-kit/sortable'
 import { GripVertical } from 'lucide-react'
@@ -29,14 +30,16 @@ export default function PlaylistItemComponent({
   const cfg        = TYPE_CONFIG[item.type] ?? TYPE_CONFIG['custom']!
   const slideCount = item.slides.length
   const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({ id: item.id })
+  const [mediaDragOver, setMediaDragOver] = useState(false)
 
   const dragStyle: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
   }
 
-  const borderColor = isOver ? 'border-l-live' : isActive ? 'border-l-trust' : 'border-l-transparent'
-  const bgClass = isOver
+  const isHighlighted = mediaDragOver || isOver
+  const borderColor = isHighlighted ? 'border-l-live' : isActive ? 'border-l-trust' : 'border-l-transparent'
+  const bgClass = isHighlighted
     ? 'bg-live/10'
     : isActive
       ? 'bg-trust/[0.08]'
@@ -50,13 +53,20 @@ export default function PlaylistItemComponent({
       onClick={onSelect}
       className={`flex items-center gap-2.5 cursor-pointer transition-all duration-100 border-l-2 ${borderColor} ${bgClass} ${compact ? 'py-2 px-3' : 'py-2.5 px-3'}`}
       style={{ ...dragStyle, opacity: isDragging ? 0.45 : 1 }}
+      onDragEnter={e => {
+        if (e.dataTransfer.types.includes('application/x-showtime-media-id')) {
+          setMediaDragOver(true)
+        }
+      }}
       onDragOver={e => {
         if (e.dataTransfer.types.includes('application/x-showtime-media-id')) {
           e.preventDefault()
           e.dataTransfer.dropEffect = 'copy'
         }
       }}
+      onDragLeave={() => setMediaDragOver(false)}
       onDrop={e => {
+        setMediaDragOver(false)
         const assetId = e.dataTransfer.getData('application/x-showtime-media-id')
         if (!assetId || !onMediaDrop) return
         e.preventDefault()

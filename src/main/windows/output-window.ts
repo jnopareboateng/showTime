@@ -15,17 +15,23 @@ const _outputs = new Map<string, OutputWindow>()
 export function createOutputWindow(
   displayId: string,
   role: OutputRole,
+  rotation: 0 | 90 | 180 | 270 = 0,
 ): BrowserWindow {
   const displays = screen.getAllDisplays()
   const display = displays.find(d => String(d.id) === displayId)
 
   const bounds = display?.bounds ?? { x: 0, y: 0, width: 1920, height: 1080 }
 
+  // Swap dimensions when rotated 90° or 270°
+  const swapDims = rotation === 90 || rotation === 270
+  const winWidth = swapDims ? bounds.height : bounds.width
+  const winHeight = swapDims ? bounds.width : bounds.height
+
   const win = new BrowserWindow({
     x: bounds.x,
     y: bounds.y,
-    width: bounds.width,
-    height: bounds.height,
+    width: winWidth,
+    height: winHeight,
     fullscreen: !!app.isPackaged,
     frame: false,
     transparent: false,
@@ -46,6 +52,20 @@ export function createOutputWindow(
 
   win.on('ready-to-show', () => win.show())
 
+  // Inject rotation CSS if non-zero
+  if (rotation !== 0) {
+    win.webContents.once('did-finish-load', () => {
+      win.webContents.insertCSS(`
+        body {
+          transform: rotate(${rotation}deg);
+          transform-origin: center center;
+          width: ${rotation === 90 || rotation === 270 ? '100vh' : '100vw'};
+          height: ${rotation === 90 || rotation === 270 ? '100vw' : '100vh'};
+        }
+      `).catch(() => {})
+    })
+  }
+
   // Stage display uses a different HTML page
   const htmlFile = role === 'stage' ? 'stage.html' : 'index.html'
 
@@ -59,10 +79,11 @@ export function createOutputWindow(
   win.on('closed', () => {
     _outputs.delete(displayId)
     // Notify operator window so it can exit LIVE mode
+    const payload = { role, displayId }
     const allWindows = BrowserWindow.getAllWindows()
     for (const w of allWindows) {
       if (!w.isDestroyed() && w.webContents && !w.webContents.isDestroyed()) {
-        try { w.webContents.send(IPC.OUTPUT_WINDOW_CLOSED) } catch { /* ignore */ }
+        try { w.webContents.send(IPC.OUTPUT_WINDOW_CLOSED, payload) } catch { /* ignore */ }
       }
     }
   })
@@ -105,7 +126,7 @@ export function applyDisplayProfile(profile: DisplayProfile): void {
   destroyAllOutputWindows()
   for (const assignment of profile.assignments) {
     if (assignment.role !== 'unassigned') {
-      createOutputWindow(assignment.displayId, assignment.role)
+      createOutputWindow(assignment.displayId, assignment.role, assignment.rotation)
     }
   }
 }

@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
-import { ChevronLeft, ChevronRight, Undo2, FilePlus, FolderOpen, Save, Radio } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Undo2, FilePlus, FolderOpen, Save, Radio, Settings } from 'lucide-react'
 import { useAppStore } from '../../stores/app-store'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useDisplayStore } from '../../stores/display-store'
 import AudioPlayer from './AudioPlayer'
 import CountdownTimer from '../slide-editor/CountdownTimer'
-import { applyOperatorUiPreset } from '../../utils/theme-ui'
+
 
 const DIVIDER = <div className="shrink-0 self-stretch w-px bg-obs-950 my-2" />
 
@@ -51,26 +51,6 @@ export default function TransportBar(): JSX.Element {
     markClean()
   }
 
-  const handleBlackout = async (): Promise<void> => {
-    applyOperatorUiPreset('blackout')
-    setOutput('blackout')
-    await window.api.output.blackout()
-  }
-  const handleWhite = async (): Promise<void> => {
-    applyOperatorUiPreset('white')
-    setOutput('white')
-    await window.api.output.white()
-  }
-  const handleLogo = async (): Promise<void> => {
-    applyOperatorUiPreset('logo')
-    setOutput('logo')
-    await window.api.output.logo()
-  }
-  const handleClear = async (): Promise<void> => {
-    setOutput('clear')
-    await window.api.output.clear()
-  }
-
   const handleReturnToPlaylist = async (): Promise<void> => {
     const state = usePlaylistStore.getState()
     const slide = state.activeSlide()
@@ -91,6 +71,23 @@ export default function TransportBar(): JSX.Element {
       notes: slide.notes ?? undefined,
     })
   }
+
+  const runOutputCommand = async (
+    nextState: 'blackout' | 'white' | 'logo' | 'clear',
+    command: () => Promise<boolean>,
+  ): Promise<void> => {
+    setOutput(nextState)
+    try {
+      await command()
+    } catch (err) {
+      console.warn(`[TransportBar] output ${nextState} failed`, err)
+    }
+  }
+
+  const handleBlackout = (): void => { void runOutputCommand('blackout', () => window.api.output.blackout()) }
+  const handleWhite = (): void => { void runOutputCommand('white', () => window.api.output.white()) }
+  const handleLogo = (): void => { void runOutputCommand('logo', () => window.api.output.logo()) }
+  const handleClear = (): void => { void runOutputCommand('clear', () => window.api.output.clear()) }
 
   // Go Live: start 3-second countdown, then open output + switch to LIVE
   const handleGoLive = useCallback(() => {
@@ -114,7 +111,8 @@ export default function TransportBar(): JSX.Element {
       void (async () => {
         // openWindow waits until the output page is loaded (did-finish-load + 300ms)
         await window.api.output.openWindow()
-        await window.api.output.openStage()
+        // Stability mode: do not auto-open stage window here.
+        // Stage can be opened explicitly from dedicated controls later.
         setMode('LIVE')
         // Send current active slide to output
         const state = usePlaylistStore.getState()
@@ -202,40 +200,11 @@ export default function TransportBar(): JSX.Element {
         </div>
 
         {DIVIDER}
-
-        {/* ── Output controls ───────────────────────────────── */}
         <div className="flex items-center gap-1.5">
-          <button
-            onClick={handleBlackout}
-            className={`${btnBase} btn-blackout ${outputState === 'blackout' ? 'active' : ''}`}
-            title="Blackout (B)"
-          >
-            Blackout
-          </button>
-
-          <button
-            onClick={handleWhite}
-            className={`${btnBase} btn-white-out ${outputState === 'white' ? 'active' : ''}`}
-            title="White (W)"
-          >
-            White
-          </button>
-
-          <button
-            onClick={handleLogo}
-            className={`${btnBase} btn-logo ${outputState === 'logo' ? 'active' : ''}`}
-            title="Logo (L)"
-          >
-            Logo
-          </button>
-
-          <button
-            onClick={handleClear}
-            className={`${btnBase} btn-clear ${outputState === 'clear' ? 'active' : ''}`}
-            title="Clear output (Esc)"
-          >
-            Clear
-          </button>
+          <button onClick={handleBlackout} className={`${btnBase} btn-blackout ${outputState === 'blackout' ? 'active' : ''}`} title="Blackout (B)">Blackout</button>
+          <button onClick={handleWhite} className={`${btnBase} btn-white-out ${outputState === 'white' ? 'active' : ''}`} title="White (W)">White</button>
+          <button onClick={handleLogo} className={`${btnBase} btn-logo ${outputState === 'logo' ? 'active' : ''}`} title="Logo (L)">Logo</button>
+          <button onClick={handleClear} className={`${btnBase} btn-clear ${outputState === 'clear' ? 'active' : ''}`} title="Clear output (Esc)">Clear</button>
         </div>
 
         {/* ── Ad-hoc scripture indicator ────────────────────── */}
@@ -261,7 +230,15 @@ export default function TransportBar(): JSX.Element {
         {/* ── Spacer ─────────────────────────────────────────── */}
         <div className="flex-1" />
 
-        {/* ── Stage monitor ─────────────────────────────────── */}
+        {/* ── Settings ─────────────────────────────────────── */}
+        <button
+          onClick={() => useAppStore.getState().openSettings()}
+          className={`${btnBase} btn-neutral`}
+          title="Settings"
+        >
+          <Settings size={13} />
+        </button>
+
         {/* ── Go Live / Exit Live ─────────────────────────────── */}
         <button
           onClick={isLive ? handleExitLive : handleGoLive}
@@ -276,3 +253,4 @@ export default function TransportBar(): JSX.Element {
     </>
   )
 }
+

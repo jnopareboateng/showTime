@@ -39,6 +39,7 @@ export const IPC = {
   DISPLAY_PROFILE_SAVE:   'display:profile-save',
   DISPLAY_PROFILE_LOAD:   'display:profile-load',
   DISPLAY_PROFILE_LIST:   'display:profile-list',
+  DISPLAY_PROFILE_DELETE: 'display:profile-delete',
   DISPLAY_CHANGED:        'display:changed',      // main → renderer (push event)
 
   // ─── Songs ────────────────────────────────────────────────────────────────
@@ -61,6 +62,7 @@ export const IPC = {
   SETTINGS_GET:           'settings:get',
   SETTINGS_SET:           'settings:set',
   SETTINGS_GET_ALL:       'settings:get-all',
+  SETTINGS_BROWSE_MEDIA_PATH: 'settings:browse-media-path',
 
   // ─── App lifecycle ────────────────────────────────────────────────────────
   APP_READY:              'app:ready',
