@@ -2,18 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-app: #060912;
+  --bg-panel: #0a0e17;
+  --bg-elevated: #111827;
+  --bg-active: #1e3a8a;
+  --bg-input: #0f172a;
+  
+  --border-subtle: rgba(148, 163, 184, 0.12);
+  --border-strong: #1f2937;
+  
+  --text-main: #e2e8f0;
+  --text-dim: #94a3b8;
+  --text-muted: #64748b;
+  --text-accent: #3b82f6;
+}
+
 @layer base {
   html {
-    /* SF Pro on macOS, high-quality fallbacks elsewhere */
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
   body {
-    background-color: #0c0c14;
-    color: #e2e2ea;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--bg-app);
+    color: var(--text-main);
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
@@ -24,92 +43,70 @@
   }
 
   *:focus-visible {
-    @apply ring-2 ring-trust ring-offset-1 ring-offset-[#0c0c14];
+    @apply ring-2 ring-blue-500/50 ring-offset-1 ring-offset-[#060912];
   }
 
   ::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    width: 5px;
+    height: 5px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2e2e40;
-    border-radius: 2px;
+    background: #1f2937;
+    border-radius: 10px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3e3e52;
+    background: #374151;
   }
 }
 
 @layer utilities {
-  /* ─── Live indicator animations ─────────────────────────────────────── */
-  .live-pulse {
-    animation: livePulse 2s ease-in-out infinite;
+  /* ─── Typography ─── */
+  .text-title {
+    @apply text-sm font-semibold tracking-tight text-white;
+  }
+  .text-meta {
+    @apply text-[11px] font-medium tracking-wide text-slate-400;
+  }
+  .text-label {
+    @apply text-[11px] font-bold uppercase tracking-widest text-slate-500;
   }
 
+  /* ─── Animations ─── */
+  .live-pulse {
+    animation: livePulse 2.5s ease-in-out infinite;
+  }
   @keyframes livePulse {
     0%, 100% { opacity: 1; }
-    50%       { opacity: 0.65; }
+    50%       { opacity: 0.7; }
   }
 
   .live-dot-pulse {
-    animation: dotPulse 1.8s ease-in-out infinite;
+    animation: dotPulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
-
   @keyframes dotPulse {
     0%, 100% { opacity: 1; transform: scale(1); }
-    50%       { opacity: 0.5; transform: scale(0.85); }
+    50%       { opacity: 0.4; transform: scale(0.8); }
   }
 
-  /* ─── Monitor frames ─────────────────────────────────────────────────── */
+  /* ─── Frames ─── */
   .monitor-frame {
-    border-radius: 4px;
-    overflow: hidden;
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.04),
-      inset 0 0 0 1px rgba(0, 0, 0, 0.4),
-      0 4px 24px rgba(0, 0, 0, 0.6);
-    transition: box-shadow 0.3s ease;
+    @apply rounded-lg overflow-hidden border border-white/5 shadow-2xl;
+    background: black;
   }
-
   .monitor-frame-live {
-    box-shadow:
-      0 0 0 1px #10B981,
-      0 0 0 4px rgba(16, 185, 129, 0.12),
-      0 4px 24px rgba(0, 0, 0, 0.6);
+    @apply border-emerald-500/60 ring-4 ring-emerald-500/10;
   }
 
-  .monitor-frame-idle {
-    box-shadow:
-      0 0 0 1px rgba(78, 122, 196, 0.22),
-      0 0 0 8px rgba(11, 24, 45, 0.22),
-      0 28px 80px rgba(1, 5, 12, 0.48);
+  /* ─── Surface Utilities ─── */
+  .surface-panel {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
   }
-
-  /* ─── Broadcast panel surfaces ───────────────────────────────────────── */
-  .panel-surface {
-    background: #0f0f19;
-  }
-
-  .panel-elevated {
-    background: #14141f;
-  }
-
-  /* ─── Slide thumbnail (legacy compat) ───────────────────────────────── */
-  .slide-thumbnail {
-    @apply w-[160px] h-[90px] bg-black rounded overflow-hidden flex-shrink-0;
-  }
-
-  /* ─── Selection prevention ───────────────────────────────────────────── */
-  .no-select {
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  /* ─── Mono text ──────────────────────────────────────────────────────── */
-  .font-system-mono {
-    font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Menlo, Monaco, monospace;
+  .surface-input {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-strong);
   }
 }
