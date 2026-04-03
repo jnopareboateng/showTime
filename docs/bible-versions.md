@@ -21,7 +21,7 @@ If the manifest is missing, build continues with KJV/NIV only.
 
 ## Add NKJV / TPT / AMPC
 
-1. Put licensed source files in `resources/bible-imports/`.
+1. Put licensed source files in `resources/bible-imports/sources/`.
 2. Create `resources/bible-imports/manifest.json` from `resources/bible-imports/manifest.example.json`.
 3. Run:
    - `yarn build:bible-db`
@@ -62,7 +62,7 @@ For files shaped like `bible.eng.db` (tables like `Translation`, `Book`, `Chapte
   "shortName": "BSB",
   "name": "Berean Standard Bible",
   "sourceType": "bible-eng-db",
-  "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/bible.eng.db",
+  "path": "sources/bible.eng.db",
   "translationId": "BSB"
 }
 ```
@@ -78,7 +78,7 @@ For files like `EnglishNKJBible.xml`, `EnglishAmplifiedClassicBible.xml`:
   "shortName": "NKJV",
   "name": "New King James Version",
   "sourceType": "xml-bible",
-  "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/EnglishNKJBible.xml"
+  "path": "sources/EnglishNKJBible.xml"
 }
 ```
 

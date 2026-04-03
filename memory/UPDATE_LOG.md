@@ -85,3 +85,25 @@
   - Improved "Live" and "Queued" status indicators with pulsing dots and clearer labeling.
 - Validated all changes with `yarn typecheck` and `yarn build`.
 - Updated `.gitignore` to exclude local logs, screenshots, and Node environment files.
+
+## 2026-03-22
+- Hardened backend-only runtime paths:
+  - Packaged community lyrics import now fails fast with an explicit error instead of relying on a local `.venv` and `scripts/crawl4ai_runner.py`.
+  - Electron renderer windows now run with sandboxing enabled where the preload bridge is sufficient.
+  - External link opening is restricted to `http` and `https` URLs.
+  - Output windows attempt to rehome to another attached display on disconnect before falling back to reconnect handling.
+
+## 2026-04-03
+- Moved Bible source XML files out of `Downloads` and into `resources/bible-imports/sources/`.
+- Updated `resources/bible-imports/manifest.json` to use relative repo paths, added `AMP`, and fixed the broken `GNT` entry key.
+- Rebuilt `resources/db/bible.db` successfully with `NKJV`, `AMPC`, `AMP`, `NLT`, `TPT`, and `GNT`.
+- Fixed live-output replay so going live or sending directly to a freshly created output window shows the current item immediately.
+- Fixed Bible chapter-pane keyboard navigation to focus and scroll the active verse card.
+- Aligned Songs tab top rails and switched the primary search controls there onto shared UI primitives.
+- Added persistent projection font controls for body/reference text on newly generated scripture/song slides.
+- Added an operator-facing `Media` tab with image import/list/preview/add-to-service flow.
+- Added media DB queries + IPC handlers and enabled image-backed slide rendering in both operator preview and audience output.
+- Reworked Songs tab to support manual song authoring via a lightweight rich-text editor and save reusable songs into the local library.
+- Added current-state UI audit and redesign plan docs:
+  - `docs/ui-audit-2026-04-03.md`
+  - `docs/ui-redesign-plan-2026-04-03.md`

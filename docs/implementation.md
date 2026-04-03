@@ -68,3 +68,45 @@
   - `AMPC` -> 31,097 verses
   - `NLT` -> 31,101 verses
 - Added repository `README.md` with setup + Bible import workflow.
+
+## 2026-04-03 (Bible asset + live-output reliability pass)
+- Moved Bible XML source packs into repo-owned assets:
+  - `resources/bible-imports/sources/`
+- Updated manifests and docs to use repo-relative source paths instead of machine-specific `Downloads` paths.
+- Added `AMP` to the tracked XML manifest and fixed the malformed `GNT` manifest key (`shortName`).
+- Rebuilt `resources/db/bible.db` successfully with:
+  - `NKJV`
+  - `AMPC`
+  - `AMP`
+  - `NLT`
+  - `TPT`
+  - `GNT`
+- Fixed live-output bootstrapping so the first direct live send can replay onto a newly created output window instead of waiting for a second verse/navigation event.
+- Fixed Bible chapter-pane navigation to move focus and scroll with the active verse instead of leaving keyboard focus on an older verse button.
+- Aligned the Songs tab header rails and replaced the two top search inputs with shared UI primitives (`Input`, `Button`) instead of ad hoc markup.
+
+## 2026-04-03 (Operator workflow expansion pass)
+- Added persistent projection font settings:
+  - `projectionBodyFontScale`
+  - `projectionReferenceFontScale`
+- Exposed projection controls in the content-panel header so operators can raise body/reference sizes without editing code.
+- Increased scripture reference sizing on generated verse slides so book/chapter/verse lines are readable on the live display by default.
+- Added a real `Media` content tab for image-first workflows:
+  - import images into the app media store
+  - list/search imported media
+  - preview/send image slides
+  - add image slides to the current service
+- Implemented media IPC + persistence:
+  - `src/main/db/media-queries.ts`
+  - `src/main/ipc/media-handlers.ts`
+- Extended shared slide backgrounds with local file-backed image sources and enabled `file:` CSP for renderer/output windows.
+- Upgraded the output renderer and operator thumbnails to render image-backed slides instead of black placeholders.
+- Reworked Songs tab into a library-first workflow:
+  - local search now matches title, artist, and stored lyrics text
+  - community import remains available
+  - added manual song authoring with a lightweight rich-text editor
+  - manual songs save into the same reusable library and can be added directly to service
+- Added shared UI primitives used by the new flow:
+  - `Badge`
+  - `Card`
+  - `RichTextEditor`

@@ -96,3 +96,34 @@
 - Operator console status indicators (Live/Queued) refined for production clarity.
 - Active branch for current UI polish:
   - `feature/ui-polish-lyrics-loading-metadata`
+
+## 2026-03-22 Additions
+- Packaged community lyrics import is now fail-fast instead of silently depending on a local `.venv` and `scripts/crawl4ai_runner.py`.
+- Electron window sandboxing was tightened where the preload bridge is sufficient.
+- Display removal now attempts to rehome an output window to another attached display before falling back to reconnect logic.
+
+## 2026-04-03 Additions
+- Bible import sources are now expected inside `resources/bible-imports/sources/`, not user-specific `Downloads` paths.
+- `resources/bible-imports/manifest.json` must use relative paths when the assets live in the repo.
+- Current tracked community Bible set in-repo:
+  - `NKJV`
+  - `AMPC`
+  - `AMP`
+  - `NLT`
+  - `TPT`
+  - `GNT`
+- Live-output reliability depends on replaying the last audience state when a live output window is created after the operator has already prepared content.
+- Bible keyboard navigation should move DOM focus with the active verse; otherwise the pane visually lies about what is current.
+- Projection font sizing is now a persisted operator setting, not a hardcoded constant:
+  - `projectionBodyFontScale`
+  - `projectionReferenceFontScale`
+- Image media now has a first-class path through the product:
+  - SQLite metadata
+  - app-managed media store
+  - content-panel media tab
+  - image-backed slide preview/output rendering
+- The current media implementation is intentionally image-first; video/audio should layer onto the same asset model instead of reintroducing a separate side-path.
+- The current lyrics rich-text editor is lightweight and browser-native; if richer document semantics are needed later, replace it with a real editor framework instead of stretching the temporary editor too far.
+- Current audit baseline for iterative UI review is documented in:
+  - `docs/ui-audit-2026-04-03.md`
+  - `docs/ui-redesign-plan-2026-04-03.md`
