@@ -40,12 +40,12 @@ export function listSongs(query = '', limit = 50): Song[] {
           `
           SELECT id, title, artist, ccli_number, copyright, import_source, data, created_at, updated_at
           FROM songs
-          WHERE title LIKE ? OR artist LIKE ?
+          WHERE title LIKE ? OR artist LIKE ? OR data LIKE ?
           ORDER BY updated_at DESC
           LIMIT ?
         `,
         )
-        .all(`%${q}%`, `%${q}%`, limit) as SongRow[])
+        .all(`%${q}%`, `%${q}%`, `%${q}%`, limit) as SongRow[])
     : (db
         .prepare(
           `
@@ -113,7 +113,14 @@ export function deleteSong(id: string): boolean {
   return result.changes > 0
 }
 
-function createSlidesFromLyrics(lyrics: string, linesPerSlide: number): Slide[] {
+function createSlidesFromLyrics(
+  lyrics: string,
+  linesPerSlide: number,
+  options?: {
+    bodyFontScale?: number
+  },
+): Slide[] {
+  const bodyFontScale = options?.bodyFontScale ?? 1
   const slides = chunkLyricsLines(normalizeLyrics(lyrics), linesPerSlide).map((content, index) => ({
     id: `song-${index + 1}-${crypto.randomUUID()}`,
     background: { type: 'color' as const, color: '#000000' },
@@ -124,7 +131,7 @@ function createSlidesFromLyrics(lyrics: string, linesPerSlide: number): Slide[] 
           id: 'default-body',
           name: 'Default Body',
           family: 'Open Sans, Arial, sans-serif',
-          size: 72,
+          size: Math.round(72 * bodyFontScale),
           weight: 400 as const,
           color: '#FFFFFF',
           shadow: true,
@@ -133,6 +140,7 @@ function createSlidesFromLyrics(lyrics: string, linesPerSlide: number): Slide[] 
           letterSpacing: 0,
           alignment: 'center' as const,
         },
+        purpose: 'body' as const,
         position: { x: 5, y: 15, width: 90, height: 70 },
       },
     ],
@@ -158,6 +166,9 @@ function createSlidesFromLyrics(lyrics: string, linesPerSlide: number): Slide[] 
 export function saveCommunityDraftAsSong(
   draft: CommunityLyricsDraft,
   linesPerSlide = DEFAULT_LINES_PER_SLIDE,
+  options?: {
+    bodyFontScale?: number
+  },
 ): Song {
   const normalizedTitle = draft.title.trim()
   const normalizedArtist = draft.artist.trim()
@@ -168,7 +179,7 @@ export function saveCommunityDraftAsSong(
   if (!normalizedTitle) throw new Error('Song title is required')
   if (!normalizedLyrics) throw new Error('Lyrics content is required')
 
-  const slides = createSlidesFromLyrics(normalizedLyrics, linesPerSlide)
+  const slides = createSlidesFromLyrics(normalizedLyrics, linesPerSlide, options)
   const section: SongSection = {
     id: crypto.randomUUID(),
     type: 'verse',

@@ -67,6 +67,14 @@ export default function SlideThumbnail({ slide, label, size = 'sm' }: Props): JS
     backgroundStyle = {
       background: `linear-gradient(${bg.angle}deg, ${bg.from}, ${bg.to})`,
     }
+  } else if (bg.type === 'image') {
+    backgroundStyle = {
+      backgroundColor: '#000',
+      backgroundImage: `url("${bg.source}")`,
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+      backgroundSize: bg.fit === 'fill' ? '100% 100%' : bg.fit,
+    }
   } else {
     backgroundStyle = { backgroundColor: '#111' }
   }

@@ -20,6 +20,7 @@ export class SlideRenderer {
   private glRenderer: WebGLRenderer
   private offscreen: OffscreenCanvas
   private ctx: OffscreenCanvasRenderingContext2D
+  private imageCache = new Map<string, HTMLImageElement>()
 
   private animationId: number | null = null
   private transitionStart: number | null = null
@@ -48,7 +49,7 @@ export class SlideRenderer {
     this.offscreen.height = canvas.clientHeight || 1080
 
     // Render slide to OffscreenCanvas
-    this.renderSlideToCanvas(slide)
+    await this.renderSlideToCanvas(slide)
 
     // Upload to GPU texture slot B
     const bitmap = await createImageBitmap(this.offscreen)
@@ -118,13 +119,13 @@ export class SlideRenderer {
     this.animationId = requestAnimationFrame(this.loop)
   }
 
-  private renderSlideToCanvas(slide: Slide): void {
+  private async renderSlideToCanvas(slide: Slide): Promise<void> {
     const { ctx, offscreen } = this
     const W = offscreen.width
     const H = offscreen.height
 
     // Background
-    this.renderBackground(slide, W, H)
+    await this.renderBackground(slide, W, H)
 
     // Text blocks
     for (const block of slide.textBlocks) {
@@ -132,7 +133,7 @@ export class SlideRenderer {
     }
   }
 
-  private renderBackground(slide: Slide, W: number, H: number): void {
+  private async renderBackground(slide: Slide, W: number, H: number): Promise<void> {
     const { ctx } = this
     const bg = slide.background
 
@@ -152,11 +153,75 @@ export class SlideRenderer {
       grad.addColorStop(1, bg.to)
       ctx.fillStyle = grad
       ctx.fillRect(0, 0, W, H)
+    } else if (bg.type === 'image') {
+      ctx.fillStyle = '#000000'
+      ctx.fillRect(0, 0, W, H)
+      try {
+        const image = await this.loadImage(bg.source)
+        this.drawImageFit(image, bg.fit, W, H)
+      } catch (error) {
+        console.warn('[SlideRenderer] Failed to load image background', error)
+      }
     } else {
-      // Image/video backgrounds: render black placeholder; media is overlaid by output window
+      // Video backgrounds remain a placeholder in this pass.
       ctx.fillStyle = '#000000'
       ctx.fillRect(0, 0, W, H)
     }
+  }
+
+  private async loadImage(source: string): Promise<HTMLImageElement> {
+    const cached = this.imageCache.get(source)
+    if (cached) return cached
+
+    const image = new Image()
+    image.decoding = 'async'
+
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve()
+      image.onerror = () => reject(new Error(`Failed to load image: ${source}`))
+      image.src = source
+    })
+
+    this.imageCache.set(source, image)
+    return image
+  }
+
+  private drawImageFit(image: HTMLImageElement, fit: 'cover' | 'contain' | 'fill', width: number, height: number): void {
+    const { ctx } = this
+    if (!image.naturalWidth || !image.naturalHeight) return
+
+    if (fit === 'fill') {
+      ctx.drawImage(image, 0, 0, width, height)
+      return
+    }
+
+    const sourceRatio = image.naturalWidth / image.naturalHeight
+    const targetRatio = width / height
+
+    let drawWidth = width
+    let drawHeight = height
+    let drawX = 0
+    let drawY = 0
+
+    if (fit === 'contain') {
+      if (sourceRatio > targetRatio) {
+        drawHeight = width / sourceRatio
+        drawY = (height - drawHeight) / 2
+      } else {
+        drawWidth = height * sourceRatio
+        drawX = (width - drawWidth) / 2
+      }
+    } else {
+      if (sourceRatio > targetRatio) {
+        drawWidth = height * sourceRatio
+        drawX = (width - drawWidth) / 2
+      } else {
+        drawHeight = width / sourceRatio
+        drawY = (height - drawHeight) / 2
+      }
+    }
+
+    ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight)
   }
 
   private renderTextBlock(block: TextBlock, W: number, H: number): void {

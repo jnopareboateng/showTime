@@ -4,7 +4,7 @@
       "shortName": "NKJV",
       "name": "New King James Version",
       "sourceType": "xml-bible",
-      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/EnglishNKJBible.xml"
+      "path": "sources/EnglishNKJBible.xml"
     },
     {
       "shortName": "TPT",
@@ -17,13 +17,13 @@
       "shortName": "AMPC",
       "name": "Amplified Bible, Classic Edition",
       "sourceType": "xml-bible",
-      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/EnglishAmplifiedClassicBible.xml"
+      "path": "sources/EnglishAmplifiedClassicBible.xml"
     },
     {
       "shortName": "BSB",
       "name": "Berean Standard Bible",
       "sourceType": "bible-eng-db",
-      "path": "C:/Users/Mecha Mino 5 Outlook/Downloads/bible.eng.db",
+      "path": "sources/bible.eng.db",
       "translationId": "BSB"
     }
   ]

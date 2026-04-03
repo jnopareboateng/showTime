@@ -5,6 +5,13 @@ import { spawn } from 'child_process'
 import type { CommunityFetchResponse, CommunitySearchResponse } from '@shared/types'
 
 const CRAWL_TIMEOUT_MS = 20_000
+const PACKAGED_IMPORT_ERROR = 'Community lyrics import is unavailable in packaged builds.'
+
+function ensureCommunityImportEnabled(): void {
+  if (app.isPackaged) {
+    throw new Error(PACKAGED_IMPORT_ERROR)
+  }
+}
 
 function resolvePythonExecutable(): string {
   const appRoot = app.getAppPath()
@@ -77,11 +84,13 @@ export function parseCommunityFetchResponse(raw: string): CommunityFetchResponse
 }
 
 export async function communitySearchLyrics(query: string): Promise<CommunitySearchResponse> {
+  ensureCommunityImportEnabled()
   const raw = await runRunner(['search', '--query', query])
   return parseCommunitySearchResponse(raw)
 }
 
 export async function communityFetchLyrics(url: string, title = ''): Promise<CommunityFetchResponse> {
+  ensureCommunityImportEnabled()
   const args = ['fetch', '--url', url]
   if (title.trim()) args.push('--title', title)
   const raw = await runRunner(args)

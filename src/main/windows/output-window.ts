@@ -35,7 +35,7 @@ export function createOutputWindow(
     title: `ShowTime Output [${role}]`,
     webPreferences: {
       preload: join(__dirname, '../preload/output.js'),
-      sandbox: false,
+      sandbox: false, // current preload build relies on the unsandboxed Electron preload path
       contextIsolation: true,
       nodeIntegration: false,
       offscreen: false,           // must be on-screen for WebGL

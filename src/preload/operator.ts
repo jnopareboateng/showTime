@@ -1,5 +1,5 @@
 /**
- * Operator window preload — context bridge.
+ * Operator window preload - context bridge.
  *
  * Exposes a typed `window.api` object to the renderer.
  * The renderer has ZERO access to Node.js or Electron APIs directly.
@@ -22,13 +22,13 @@ import type {
   Playlist,
   Settings,
   Song,
+  MediaAsset,
   CommunityFetchResponse,
   CommunityLyricsDraft,
   CommunitySearchResponse,
 } from '@shared/types'
 
 const api = {
-  // ─── Bible ──────────────────────────────────────────────────────────────
   bible: {
     bookAutocomplete: (input: string): Promise<BookAutocompleteResult[]> =>
       ipcRenderer.invoke(IPC.BIBLE_BOOK_AUTOCOMPLETE, input),
@@ -57,7 +57,6 @@ const api = {
       ipcRenderer.invoke(IPC.BIBLE_SEARCH, query, translation),
   },
 
-  // ─── Playlist ───────────────────────────────────────────────────────────
   playlist: {
     new: (): Promise<Playlist> =>
       ipcRenderer.invoke(IPC.PLAYLIST_NEW),
@@ -69,7 +68,6 @@ const api = {
       ipcRenderer.invoke(IPC.PLAYLIST_SAVE, playlist, filePath),
   },
 
-  // —— Songs / Community lyrics ————————————————————————————————————————————
   songs: {
     list: (query = '', limit = 50): Promise<Song[]> =>
       ipcRenderer.invoke(IPC.SONG_LIST, query, limit),
@@ -93,18 +91,30 @@ const api = {
       ipcRenderer.invoke(IPC.SONG_COMMUNITY_SAVE, draft, linesPerSlide),
   },
 
-  // ─── Output ─────────────────────────────────────────────────────────────
+  media: {
+    list: (query = ''): Promise<MediaAsset[]> =>
+      ipcRenderer.invoke(IPC.MEDIA_LIST, query),
+
+    importImages: (): Promise<MediaAsset[]> =>
+      ipcRenderer.invoke(IPC.MEDIA_IMPORT, { kind: 'image' }),
+
+    remove: (id: string): Promise<boolean> =>
+      ipcRenderer.invoke(IPC.MEDIA_DELETE, id),
+
+    getSource: (id: string): Promise<string | null> =>
+      ipcRenderer.invoke(IPC.MEDIA_GET_SOURCE, id),
+  },
+
   output: {
     showSlide: (payload: OutputSlidePayload): Promise<boolean> =>
       ipcRenderer.invoke(IPC.OUTPUT_SHOW_SLIDE, payload),
 
     blackout: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_BLACKOUT),
-    white:    (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_WHITE),
-    logo:     (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_LOGO),
-    clear:    (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_CLEAR),
+    white: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_WHITE),
+    logo: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_LOGO),
+    clear: (): Promise<boolean> => ipcRenderer.invoke(IPC.OUTPUT_CLEAR),
   },
 
-  // ─── Display ────────────────────────────────────────────────────────────
   display: {
     list: (): Promise<DisplayInfo[]> =>
       ipcRenderer.invoke(IPC.DISPLAY_LIST),
@@ -128,7 +138,6 @@ const api = {
     },
   },
 
-  // ─── Settings ───────────────────────────────────────────────────────────
   settings: {
     getAll: (): Promise<Settings> =>
       ipcRenderer.invoke(IPC.SETTINGS_GET_ALL),
@@ -140,5 +149,4 @@ const api = {
 
 contextBridge.exposeInMainWorld('api', api)
 
-// Type declaration merged into global for renderer TypeScript
 export type OperatorApi = typeof api

@@ -6,6 +6,8 @@ import { communityFetchLyrics, communitySearchLyrics } from '../services/crawl4a
 import { getDb } from '../db/index'
 import { DEFAULT_SETTINGS } from '@shared/types'
 
+const PACKAGED_IMPORT_ERROR = 'Community lyrics import is unavailable in packaged builds.'
+
 function readSettings(): Settings {
   const db = getDb()
   const row = db.prepare("SELECT value FROM settings WHERE key = 'app_settings'").get() as
@@ -68,6 +70,9 @@ export function registerSongHandlers(): void {
       return await communitySearchLyrics(String(query))
     } catch (err) {
       console.error('[song:community-search]', err)
+      if (err instanceof Error && err.message === PACKAGED_IMPORT_ERROR) {
+        return { ok: false, candidates: [], error: PACKAGED_IMPORT_ERROR }
+      }
       return { ok: false, candidates: [], error: 'Community search failed.' }
     }
   })
@@ -80,13 +85,19 @@ export function registerSongHandlers(): void {
       return await communityFetchLyrics(String(url), String(title))
     } catch (err) {
       console.error('[song:community-fetch]', err)
+      if (err instanceof Error && err.message === PACKAGED_IMPORT_ERROR) {
+        return { ok: false, draft: null, error: PACKAGED_IMPORT_ERROR }
+      }
       return { ok: false, draft: null, error: 'Community fetch failed.' }
     }
   })
 
   ipcMain.handle(IPC.SONG_COMMUNITY_SAVE, (_event, draft: CommunityLyricsDraft, linesPerSlide = 4) => {
     try {
-      const saved = saveCommunityDraftAsSong(draft, Number(linesPerSlide) || 4)
+      const settings = readSettings()
+      const saved = saveCommunityDraftAsSong(draft, Number(linesPerSlide) || 4, {
+        bodyFontScale: settings.projectionBodyFontScale,
+      })
       return { ok: true, song: saved }
     } catch (err) {
       console.error('[song:community-save]', err)

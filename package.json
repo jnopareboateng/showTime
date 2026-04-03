@@ -62,6 +62,10 @@
     "appId": "com.showtime.app",
     "productName": "ShowTime",
     "extends": null,
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US"
+    ],
     "files": [
       "out/**/*",
       "resources/**/*"

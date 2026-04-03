@@ -13,6 +13,7 @@ type SearchMode = 'reference' | 'fulltext'
 
 export default function BibleTab(): JSX.Element {
   const appMode = useAppStore(s => s.mode)
+  const settings = useAppStore(s => s.settings)
   const activeTranslation = useBibleStore(s => s.activeTranslation)
   const translations = useBibleStore(s => s.translations)
   const lastPassage = useBibleStore(s => s.lastPassage)
@@ -64,7 +65,10 @@ export default function BibleTab(): JSX.Element {
   const pushPassageLive = async (passage: BiblePassage, addToService = false): Promise<void> => {
     setLastPassage(passage)
 
-    const slides = createVerseSlides(passage)
+    const slides = createVerseSlides(passage, null, {
+      bodyFontScale: settings.projectionBodyFontScale,
+      referenceFontScale: settings.projectionReferenceFontScale,
+    })
     if (slides[0]) {
       setLiveSlide(slides[0])
       if (appMode === 'LIVE') {
@@ -145,6 +149,7 @@ export default function BibleTab(): JSX.Element {
           {mode === 'reference' ? (
             <ReferenceSearch
               activeTranslation={activeTranslation}
+              appMode={appMode}
               pushPassageLive={pushPassageLive}
             />
           ) : (
@@ -160,7 +165,7 @@ export default function BibleTab(): JSX.Element {
         activeTranslation={activeTranslation}
         chapterPassage={chapterPassage}
         lastPassage={lastPassage}
-        pushPassageLive={pushPassageLive}
+      pushPassageLive={pushPassageLive}
       />
     </div>
   )
@@ -168,9 +173,11 @@ export default function BibleTab(): JSX.Element {
 
 function ReferenceSearch({
   activeTranslation,
+  appMode,
   pushPassageLive,
 }: {
   activeTranslation: string
+  appMode: 'PREP' | 'LIVE'
   pushPassageLive: (passage: BiblePassage, addToService?: boolean) => Promise<void>
 }): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null)
@@ -343,7 +350,13 @@ function ReferenceSearch({
           className="w-full h-10 text-[13px] font-bold uppercase tracking-wider"
           onClick={() => void sendResolvedPassage(true)}
         >
-          {status === 'loading' ? 'Sending...' : status === 'sent' ? 'Added to Service' : 'Send to Live'}
+          {status === 'loading'
+            ? (appMode === 'LIVE' ? 'Sending...' : 'Preparing...')
+            : status === 'sent'
+              ? 'Added to Service'
+              : appMode === 'LIVE'
+                ? 'Send to Live'
+                : 'Preview + Add to Service'}
         </Button>
       )}
     </div>
@@ -418,6 +431,7 @@ function ScriptureSidePanel({
   lastPassage: BiblePassage | null
   pushPassageLive: (passage: BiblePassage, addToService?: boolean) => Promise<void>
 }): JSX.Element {
+  const verseButtonRefs = useRef<Record<number, HTMLButtonElement | null>>({})
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -449,6 +463,20 @@ function ScriptureSidePanel({
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [chapterPassage, lastPassage, activeTranslation, pushPassageLive])
+
+  useEffect(() => {
+    if (!lastPassage) return
+
+    const activeVerseButton = verseButtonRefs.current[lastPassage.verseStart]
+    if (!activeVerseButton) return
+
+    activeVerseButton.focus({ preventScroll: true })
+    activeVerseButton.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+      behavior: 'smooth',
+    })
+  }, [lastPassage])
 
   return (
     <div className="flex-1 flex flex-col p-4 gap-3 overflow-hidden">
@@ -494,8 +522,12 @@ function ScriptureSidePanel({
                   return (
                     <button
                       key={`${verse.bookId}-${verse.chapter}-${verse.verse}`}
+                      ref={node => {
+                        verseButtonRefs.current[verse.verse] = node
+                      }}
                       type="button"
-                      className="rounded-[16px] px-4 py-4 text-left transition-colors"
+                      className="rounded-[16px] px-4 py-4 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c101c]"
+                      aria-current={isSelected ? 'true' : undefined}
                       style={{
                         background: isSelected ? 'rgba(21,64,138,0.25)' : 'rgba(255,255,255,0.02)',
                         border: isSelected
@@ -632,7 +664,10 @@ function buildBibleItem(passage: BiblePassage) {
     translation: passage.translation,
     label: `${passage.book} ${passage.chapter}:${passage.verseStart}${passage.verseEnd !== passage.verseStart ? `-${passage.verseEnd}` : ''} (${passage.translation})`,
     themeOverride: null,
-    slides: createVerseSlides(passage),
+    slides: createVerseSlides(passage, null, {
+      bodyFontScale: useAppStore.getState().settings.projectionBodyFontScale,
+      referenceFontScale: useAppStore.getState().settings.projectionReferenceFontScale,
+    }),
   }
 }
 

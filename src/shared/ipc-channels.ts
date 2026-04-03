@@ -49,6 +49,7 @@ export const IPC = {
   MEDIA_DELETE:           'media:delete',
   MEDIA_THUMBNAIL:        'media:thumbnail',
   MEDIA_IMPORT_PROGRESS:  'media:import-progress', // push: { id, pct }
+  MEDIA_GET_SOURCE:       'media:get-source',
 
   // ─── Settings ─────────────────────────────────────────────────────────────
   SETTINGS_GET:           'settings:get',

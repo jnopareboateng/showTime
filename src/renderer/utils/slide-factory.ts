@@ -5,7 +5,7 @@
  * Keeps theme application logic centralised.
  */
 
-import type { Slide, Theme, BiblePassage, FontPreset, Background } from '@shared/types'
+import type { Slide, Theme, BiblePassage, FontPreset, Background, MediaAsset } from '@shared/types'
 
 const DEFAULT_BACKGROUND: Background = {
   type: 'color',
@@ -43,10 +43,22 @@ const DEFAULT_TITLE_FONT: FontPreset = {
 export function createVerseSlides(
   passage: BiblePassage,
   theme?: Theme | null,
+  options?: {
+    bodyFontScale?: number
+    referenceFontScale?: number
+  },
 ): Slide[] {
   const bg = theme?.background ?? DEFAULT_BACKGROUND
-  const bodyFont = theme?.bodyFont ?? DEFAULT_BODY_FONT
-  const titleFont = theme?.titleFont ?? DEFAULT_TITLE_FONT
+  const bodyFontScale = options?.bodyFontScale ?? 1
+  const referenceFontScale = options?.referenceFontScale ?? 1
+  const bodyFont = {
+    ...(theme?.bodyFont ?? DEFAULT_BODY_FONT),
+    size: Math.round((theme?.bodyFont?.size ?? DEFAULT_BODY_FONT.size) * bodyFontScale),
+  }
+  const titleFont = {
+    ...(theme?.titleFont ?? DEFAULT_TITLE_FONT),
+    size: Math.round((theme?.titleFont?.size ?? DEFAULT_TITLE_FONT.size) * referenceFontScale),
+  }
 
   return passage.verses.map(verse => {
     const reference = `${verse.book} ${verse.chapter}:${verse.verse} (${verse.translation})`
@@ -58,11 +70,13 @@ export function createVerseSlides(
         {
           content: verse.text,
           fontPreset: bodyFont,
+          purpose: 'body',
           position: { x: 8, y: 16, width: 84, height: 62 },
         },
         {
           content: reference,
-          fontPreset: { ...titleFont, size: 28, weight: 400 },
+          fontPreset: { ...titleFont, size: Math.round(28 * referenceFontScale), weight: 400 },
+          purpose: 'reference',
           position: { x: 8, y: 84, width: 84, height: 9 },
         },
       ],
@@ -83,5 +97,21 @@ export function createBlankSlide(color = '#000000'): Slide {
     notes: '',
     transition: 'none',
     transitionMs: 0,
+  }
+}
+
+export function createImageSlide(asset: MediaAsset, source: string): Slide {
+  return {
+    id: `media-${asset.id}`,
+    background: {
+      type: 'image',
+      assetId: asset.id,
+      source,
+      fit: 'contain',
+    },
+    textBlocks: [],
+    notes: asset.name,
+    transition: 'fade',
+    transitionMs: 300,
   }
 }

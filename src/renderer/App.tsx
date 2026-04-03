@@ -35,7 +35,8 @@ export default function App(): JSX.Element {
         const translationToUse = hasConfiguredTranslation
           ? settings.defaultTranslation
           : (translations[0]?.id ?? settings.defaultTranslation)
-        useBibleStore.getState().setActiveTranslation(translationToUse)
+        // Use setState to avoid triggering the updateSettings side-effect at startup
+        useBibleStore.setState({ activeTranslation: translationToUse })
       } catch (err) {
         console.error('[App] init failed:', err)
       }

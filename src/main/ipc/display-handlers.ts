@@ -10,6 +10,31 @@ import {
 import { getOperatorWindow } from '../windows/operator-window'
 import type { DisplayInfo, DisplayProfile, OutputAssignment, OutputSlidePayload } from '@shared/types'
 
+let lastLiveSlidePayload: OutputSlidePayload | null = null
+let lastOutputCommand: string | null = null
+
+function replayLatestOutputState(window: Electron.BrowserWindow): void {
+  const sendLatestState = (): void => {
+    if (window.isDestroyed()) return
+
+    if (lastOutputCommand) {
+      window.webContents.send(lastOutputCommand)
+      return
+    }
+
+    if (lastLiveSlidePayload) {
+      window.webContents.send(IPC.OUTPUT_SHOW_SLIDE, lastLiveSlidePayload)
+    }
+  }
+
+  if (window.webContents.isLoadingMainFrame()) {
+    window.webContents.once('did-finish-load', sendLatestState)
+    return
+  }
+
+  sendLatestState()
+}
+
 function ensureLiveOutputWindow(): void {
   const hasLiveWindow = getAllOutputWindows().some(w => w.role === 'live')
   if (hasLiveWindow) return
@@ -19,7 +44,8 @@ function ensureLiveOutputWindow(): void {
 
   const target = displays.find(d => d.id !== screen.getPrimaryDisplay().id) ?? displays[0]
   if (!target) return
-  createOutputWindow(String(target.id), 'live')
+  const window = createOutputWindow(String(target.id), 'live')
+  replayLatestOutputState(window)
 }
 
 export function registerDisplayHandlers(): void {
@@ -38,7 +64,10 @@ export function registerDisplayHandlers(): void {
   ipcMain.handle(IPC.DISPLAY_ASSIGN, (_event, assignment: OutputAssignment) => {
     destroyAllOutputWindows()
     if (assignment.role !== 'unassigned') {
-      createOutputWindow(assignment.displayId, assignment.role)
+      const window = createOutputWindow(assignment.displayId, assignment.role)
+      if (assignment.role === 'live') {
+        replayLatestOutputState(window)
+      }
     }
     return true
   })
@@ -71,6 +100,8 @@ export function registerDisplayHandlers(): void {
   })
 
   ipcMain.handle(IPC.OUTPUT_SHOW_SLIDE, (_event, payload: OutputSlidePayload) => {
+    lastLiveSlidePayload = payload
+    lastOutputCommand = null
     ensureLiveOutputWindow()
     const start = Date.now()
     const outputs = getAllOutputWindows()
@@ -87,6 +118,7 @@ export function registerDisplayHandlers(): void {
   })
 
   const broadcastToAll = (channel: string) => {
+    lastOutputCommand = channel
     ensureLiveOutputWindow()
     for (const out of getAllOutputWindows()) {
       out.window.webContents.send(channel)

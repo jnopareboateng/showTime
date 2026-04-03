@@ -13,6 +13,7 @@
  */
 
 import { useRef, useEffect, useCallback } from 'react'
+import { useAppStore } from '../../stores/app-store'
 import { useBibleStore } from '../../stores/bible-store'
 import { usePlaylistStore } from '../../stores/playlist-store'
 import { useDisplayStore } from '../../stores/display-store'
@@ -31,6 +32,7 @@ export default function ShorthandInput({ onClose }: Props): JSX.Element {
   const shorthand = useBibleStore(s => s.shorthand)
   const autocompleteResults = useBibleStore(s => s.autocompleteResults)
   const activeTranslation = useBibleStore(s => s.activeTranslation)
+  const settings = useAppStore(s => s.settings)
   const setShorthand = useBibleStore(s => s.setShorthand)
   const resetShorthand = useBibleStore(s => s.resetShorthand)
   const setAutocompleteResults = useBibleStore(s => s.setAutocompleteResults)
@@ -91,7 +93,10 @@ export default function ShorthandInput({ onClose }: Props): JSX.Element {
     setOutputState('live')
 
     // Convert passage → slides and send first one immediately
-    const slides = createVerseSlides(passage)
+    const slides = createVerseSlides(passage, null, {
+      bodyFontScale: settings.projectionBodyFontScale,
+      referenceFontScale: settings.projectionReferenceFontScale,
+    })
     if (slides.length === 0) return
     setLiveSlide(slides[0]!)
 
@@ -102,7 +107,7 @@ export default function ShorthandInput({ onClose }: Props): JSX.Element {
     })
 
     onClose()
-  }, [shorthand, activeTranslation, setLastPassage, setOutputState, setLiveSlide, onClose])
+  }, [shorthand, activeTranslation, settings, setLastPassage, setOutputState, setLiveSlide, onClose])
 
   const handleKeyDown = useCallback(
     async (e: React.KeyboardEvent<HTMLInputElement>): Promise<void> => {

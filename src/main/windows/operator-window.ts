@@ -23,9 +23,9 @@ export function createOperatorWindow(): BrowserWindow {
     title: 'ShowTime',
     webPreferences: {
       preload: join(__dirname, '../preload/operator.js'),
-      sandbox: false,                // needed for better-sqlite3 access via IPC
+      sandbox: false, // current preload build relies on the unsandboxed Electron preload path
       contextIsolation: true,
-      nodeIntegration: false,        // never true — context bridge only
+      nodeIntegration: false,
       webSecurity: true,
     },
   })
@@ -36,8 +36,14 @@ export function createOperatorWindow(): BrowserWindow {
   })
 
   _window.webContents.setWindowOpenHandler(({ url }) => {
-    // External links open in system browser, not in-app
-    shell.openExternal(url)
+    try {
+      const parsed = new URL(url)
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        void shell.openExternal(url)
+      }
+    } catch {
+      // Deny malformed or unsupported URLs.
+    }
     return { action: 'deny' }
   })
 

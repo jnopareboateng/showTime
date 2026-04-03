@@ -15,12 +15,14 @@ export interface GradientBackground {
 export interface ImageBackground {
   type: 'image'
   assetId: string
+  source: string
   fit: 'cover' | 'contain' | 'fill'
 }
 
 export interface VideoBackground {
   type: 'video'
   assetId: string
+  source: string
   loop: boolean
   muted: boolean
 }
@@ -47,6 +49,7 @@ export interface FontPreset {
 
 export interface TextBlock {
   content: string     // raw text, newlines = line breaks
+  purpose?: 'body' | 'reference' | 'title'
   fontPreset: FontPreset
   position: {
     x: number         // 0–100 (% of slide width)

@@ -7,6 +7,7 @@ import { registerDisplayHandlers } from './ipc/display-handlers'
 import { registerPlaylistHandlers } from './ipc/playlist-handlers'
 import { registerSettingsHandlers } from './ipc/settings-handlers'
 import { registerSongHandlers } from './ipc/song-handlers'
+import { registerMediaHandlers } from './ipc/media-handlers'
 import { initDisplayManager } from './services/display-manager'
 
 // Prevent GPU acceleration issues — keep explicit for now, revisit in perf pass
@@ -44,6 +45,7 @@ app.whenReady().then(() => {
   registerPlaylistHandlers()
   registerSettingsHandlers()
   registerSongHandlers()
+  registerMediaHandlers()
   initDisplayManager()
 
   // Create main operator window

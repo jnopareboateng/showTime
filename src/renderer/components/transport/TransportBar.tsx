@@ -24,16 +24,16 @@ function Group({
 }): JSX.Element {
   return (
     <div
-      className="flex items-center gap-2 px-3 py-2 rounded-2xl"
+      className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2 rounded-2xl min-w-0 shrink"
       style={{
         background: 'rgba(10,19,36,0.92)',
         border: '1px solid rgba(55,77,114,0.44)',
       }}
     >
-      <span className="text-[10px] tracking-[0.24em]" style={{ color: '#7691bb' }}>
+      <span className="hidden sm:inline text-[10px] tracking-[0.24em]" style={{ color: '#7691bb' }}>
         {title}
       </span>
-      <div className="flex items-center gap-2">{children}</div>
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">{children}</div>
     </div>
   )
 }
@@ -51,25 +51,25 @@ function ActionButton({
   tone?: 'default' | 'primary' | 'warning' | 'danger'
   onClick: () => void | Promise<void>
 }): JSX.Element {
-  const baseClasses = "px-4 py-2 rounded-xl text-[13px] font-medium leading-none whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-  
-  let toneClasses = ""
+  const baseClasses = 'px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[12px] sm:text-[13px] font-medium leading-none whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed'
+
+  let toneClasses = ''
   if (tone === 'default') {
     toneClasses = active
-      ? "bg-blue-600 text-white border border-blue-400 shadow-[0_0_12px_-2px_rgba(59,130,246,0.5)]"
-      : "bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 hover:text-white"
+      ? 'bg-blue-600 text-white border border-blue-400 shadow-[0_0_12px_-2px_rgba(59,130,246,0.5)]'
+      : 'bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 hover:text-white'
   } else if (tone === 'primary') {
     toneClasses = active
-      ? "bg-blue-700 text-white border border-blue-500 shadow-[0_0_12px_-2px_rgba(37,99,235,0.5)]"
-      : "bg-blue-600 text-white border border-blue-500 hover:bg-blue-500 hover:border-blue-400"
+      ? 'bg-blue-700 text-white border border-blue-500 shadow-[0_0_12px_-2px_rgba(37,99,235,0.5)]'
+      : 'bg-blue-600 text-white border border-blue-500 hover:bg-blue-500 hover:border-blue-400'
   } else if (tone === 'warning') {
     toneClasses = active
-      ? "bg-amber-500 text-stone-900 border border-amber-300 shadow-[0_0_12px_-2px_rgba(245,158,11,0.5)] font-bold"
-      : "bg-amber-900/40 text-amber-200 border border-amber-700/50 hover:bg-amber-800/60"
+      ? 'bg-amber-500 text-stone-900 border border-amber-300 shadow-[0_0_12px_-2px_rgba(245,158,11,0.5)] font-bold'
+      : 'bg-amber-900/40 text-amber-200 border border-amber-700/50 hover:bg-amber-800/60'
   } else if (tone === 'danger') {
     toneClasses = active
-      ? "bg-red-500 text-white border border-red-400 shadow-[0_0_12px_-2px_rgba(239,68,68,0.5)] font-bold"
-      : "bg-red-900/40 text-red-200 border border-red-800/50 hover:bg-red-800/60"
+      ? 'bg-red-500 text-white border border-red-400 shadow-[0_0_12px_-2px_rgba(239,68,68,0.5)] font-bold'
+      : 'bg-red-900/40 text-red-200 border border-red-800/50 hover:bg-red-800/60'
   }
 
   return (
@@ -96,10 +96,12 @@ export default function TransportBar(): JSX.Element {
   const setDisplays = useDisplayStore(s => s.setDisplays)
   const activeLiveDisplayId = useDisplayStore(s => s.activeLiveDisplayId)
   const setActiveLiveDisplay = useDisplayStore(s => s.setActiveLiveDisplay)
+  const liveSlide = useDisplayStore(s => s.liveSlide)
 
   const displays = useDisplayStore(s => s.displays)
 
   const isLive = mode === 'LIVE'
+  const hasExternalDisplay = displays.some(display => !display.isPrimary)
   const hasTrackedLiveDisplay = activeLiveDisplayId != null
   const activeLiveDisplay = activeLiveDisplayId == null
     ? (isLive ? pickBestLiveDisplay(displays) : null)
@@ -108,7 +110,9 @@ export default function TransportBar(): JSX.Element {
     ? (hasTrackedLiveDisplay && !activeLiveDisplay
         ? 'Assigned display is unavailable'
         : formatDisplayLabel(activeLiveDisplay))
-    : `${displays.length} display${displays.length === 1 ? '' : 's'} ready`
+    : hasExternalDisplay
+      ? `${displays.length} displays ready`
+      : 'Connect a second screen for Live'
 
   const handleNew = async (): Promise<void> => {
     const playlist = await window.api.playlist.new()
@@ -131,6 +135,7 @@ export default function TransportBar(): JSX.Element {
 
   const handleToggleLive = async (): Promise<void> => {
     if (!isLive) {
+      if (!hasExternalDisplay) return
       const displays = await window.api.display.list()
       setDisplays(displays)
 
@@ -148,6 +153,13 @@ export default function TransportBar(): JSX.Element {
         setActiveLiveDisplay(null)
       }
       setOutput('live')
+      if (liveSlide) {
+        await window.api.output.showSlide({
+          slideJson: JSON.stringify(liveSlide),
+          transitionMs: liveSlide.transitionMs,
+          role: 'live',
+        })
+      }
     }
 
     if (isLive) {
@@ -166,7 +178,7 @@ export default function TransportBar(): JSX.Element {
 
   return (
     <div
-      className="h-full flex items-center gap-3 px-4 overflow-x-auto"
+      className="h-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 overflow-x-auto"
       style={{
         background: 'linear-gradient(180deg, rgba(7,14,28,0.98) 0%, rgba(6,11,22,0.98) 100%)',
       }}
@@ -188,35 +200,37 @@ export default function TransportBar(): JSX.Element {
         <ActionButton label="Clear" tone="danger" active={outputState === 'clear'} disabled={!isLive} onClick={() => handleOutputAction('clear')} />
       </Group>
 
-      <div className="flex-1 min-w-[24px]" />
+      <div className="flex-1 min-w-[12px]" />
 
       <div
-        className="flex items-center gap-3 px-4 py-2 rounded-2xl"
+        className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl"
         style={{
           background: 'rgba(10,19,36,0.92)',
           border: '1px solid rgba(55,77,114,0.44)',
         }}
       >
-        <div className="text-right">
-          <p className="text-[10px] tracking-[0.24em]" style={{ color: '#7691bb' }}>
+        <div className="hidden sm:block text-right">
+          <p className="text-[9px] tracking-[0.24em]" style={{ color: '#7691bb' }}>
             WORKSPACE
           </p>
-          <p className="text-[13px]" style={{ color: '#f5f9ff' }}>
-            {isLive ? 'Live control' : 'Prep control'}
+          <p className="text-[12px] font-bold" style={{ color: isLive ? '#10b981' : '#f5f9ff' }}>
+            {isLive ? 'Live Control' : 'Prep Mode'}
           </p>
-          <p className="mt-1 text-[11px]" style={{ color: '#8fb0df' }}>
+          <p className="mt-0.5 text-[10px] leading-tight" style={{ color: !hasExternalDisplay && !isLive ? '#fbbf24' : '#8fb0df' }}>
             {displaySummary}
           </p>
         </div>
         <button
           onClick={() => void handleToggleLive()}
-          className={`px-6 py-2.5 rounded-xl text-[13px] font-bold whitespace-nowrap transition-all shadow-lg ${
+          disabled={!isLive && !hasExternalDisplay}
+          title={!isLive && !hasExternalDisplay ? 'Connect an external display before going live.' : undefined}
+          className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[12px] sm:text-[13px] font-bold whitespace-nowrap transition-all shadow-lg ${
             isLive
               ? 'bg-emerald-800 text-emerald-100 border border-emerald-500 hover:bg-emerald-700 shadow-emerald-900/20'
-              : 'bg-emerald-600 text-white border border-emerald-400 hover:bg-emerald-500 shadow-emerald-600/20'
+              : 'bg-blue-600 text-white border border-blue-400 hover:bg-blue-500 shadow-blue-600/20 disabled:bg-slate-800 disabled:text-slate-400 disabled:border-slate-700 disabled:shadow-none'
           }`}
         >
-          {isLive ? 'Exit Live' : 'Go Live'}
+          {isLive ? 'Exit Live' : hasExternalDisplay ? 'Go Live' : 'Need 2 Displays'}
         </button>
       </div>
     </div>

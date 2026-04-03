@@ -54,18 +54,30 @@ export default function OperatorPreview({
 
   const [leftWidth, setLeftWidth] = useState(50)
   const containerRef = useRef<HTMLDivElement>(null)
+  const isLiveMode = mode === 'LIVE'
+  const outputLabel = isLiveMode ? 'Live Output' : 'Program Preview'
+  const outputStatusLabel = liveSlide ? (isLiveMode ? 'Live' : 'Prepared') : (isLiveMode ? 'Stopped' : 'Idle')
+  const outputStatusTone = liveSlide
+    ? (isLiveMode ? 'text-emerald-400' : 'text-blue-400')
+    : 'text-slate-500'
+  const outputDotTone = liveSlide
+    ? (isLiveMode ? 'live-dot-pulse bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.35)]')
+    : 'bg-slate-700'
+  const outputFrameTone = liveSlide
+    ? (isLiveMode ? 'monitor-frame-live' : 'border-blue-500/60 ring-4 ring-blue-500/10')
+    : 'border-slate-800'
 
   useEffect(() => {
     if (!activeSlide) return
     setLiveSlide(activeSlide)
-    if (mode !== 'LIVE') return
+    if (!isLiveMode) return
     setOutputState('live')
     window.api.output.showSlide({
       slideJson: JSON.stringify(activeSlide),
       transitionMs: activeSlide.transitionMs,
       role: 'live',
     }).catch(console.error)
-  }, [activeItemIndex, activeSlideIndex, activeSlide, mode, setOutputState, setLiveSlide])
+  }, [activeItemIndex, activeSlideIndex, activeSlide, isLiveMode, setOutputState, setLiveSlide])
 
   return (
     <section className="h-full flex flex-col min-h-0">
@@ -129,18 +141,18 @@ export default function OperatorPreview({
         <div className="flex-1 flex flex-col min-h-0 pl-4">
           <div className="flex-1 min-h-0 relative flex flex-col justify-center items-center">
             <div className="w-full text-left text-[11px] text-slate-500 font-black uppercase tracking-[0.2em] mb-3 flex items-center justify-between">
-              <span>Live Output</span>
+              <span>{outputLabel}</span>
               <div className="flex items-center gap-2 px-2.5 py-1 rounded bg-[#030712] border border-[#1e293b]">
                 <div
-                  className={`w-1.5 h-1.5 rounded-full ${liveSlide ? 'live-dot-pulse bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-slate-700'}`}
+                  className={`w-1.5 h-1.5 rounded-full ${outputDotTone}`}
                 />
-                <span className={`text-[10px] uppercase tracking-widest font-black ${liveSlide ? 'text-emerald-400' : 'text-slate-500'}`}>
-                   {liveSlide ? 'Live' : 'Stopped'}
+                <span className={`text-[10px] uppercase tracking-widest font-black ${outputStatusTone}`}>
+                   {outputStatusLabel}
                 </span>
               </div>
             </div>
             <div
-              className={`w-full monitor-frame border-2 ${liveSlide ? 'monitor-frame-live' : 'border-slate-800'} aspect-video max-w-full max-h-full transition-all duration-300`}
+              className={`w-full monitor-frame border-2 ${outputFrameTone} aspect-video max-w-full max-h-full transition-all duration-300`}
             >
               <SlideThumbnail slide={liveSlide} size="stage" label={liveSlide ? undefined : 'Output Idle'} />
             </div>

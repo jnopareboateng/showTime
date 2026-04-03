@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useAppStore } from '../../stores/app-store'
 import { useBibleStore } from '../../stores/bible-store'
 import { useDisplayStore } from '../../stores/display-store'
 import { createVerseSlides } from '../../utils/slide-factory'
@@ -15,6 +16,7 @@ export default function BibleSearchOverlay(): JSX.Element {
   const closeOverlay = useBibleStore(s => s.closeOverlay)
   const lastPassage  = useBibleStore(s => s.lastPassage)
   const activeTranslation = useBibleStore(s => s.activeTranslation)
+  const settings = useAppStore(s => s.settings)
   const setOutputState = useDisplayStore(s => s.setOutputState)
   const setLiveSlide = useDisplayStore(s => s.setLiveSlide)
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -82,7 +84,10 @@ export default function BibleSearchOverlay(): JSX.Element {
               </span>
               <button
                 onClick={async () => {
-                  const slides = createVerseSlides(lastPassage)
+                  const slides = createVerseSlides(lastPassage, null, {
+                    bodyFontScale: settings.projectionBodyFontScale,
+                    referenceFontScale: settings.projectionReferenceFontScale,
+                  })
                   const slide = slides[0]
                   if (!slide) return
                   setOutputState('live')

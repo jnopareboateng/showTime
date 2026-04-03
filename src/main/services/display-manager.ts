@@ -6,6 +6,7 @@
  */
 
 import { screen } from 'electron'
+import type { Display } from 'electron'
 import { DISPLAY_RECONNECT_INTERVAL_MS } from '@shared/constants'
 import {
   getAllOutputWindows,
@@ -18,6 +19,20 @@ export function initDisplayManager(): void {
   screen.on('display-removed', (_, removedDisplay) => {
     const id = String(removedDisplay.id)
     console.log(`[DisplayManager] Display removed: ${id}`)
+
+    const fallback = pickFallbackDisplay(id)
+    const output = getAllOutputWindows().find(o => o.displayId === id)
+    if (output && fallback && !output.window.isDestroyed()) {
+      try {
+        output.window.setFullScreen(false)
+        output.window.setBounds(fallback.bounds)
+        output.window.setFullScreen(output.role === 'live' || output.window.isFullScreen())
+        console.log(`[DisplayManager] Rehomed output window from ${id} to ${fallback.id}`)
+        return
+      } catch (error) {
+        console.warn(`[DisplayManager] Failed to rehome output window from ${id}`, error)
+      }
+    }
 
     // Don't destroy output window immediately — reconnection may be imminent
     // The window will become invisible/black on disconnect, which is acceptable
@@ -69,4 +84,13 @@ function stopReconnectWatch(): void {
     clearInterval(reconnectTimerId)
     reconnectTimerId = null
   }
+}
+
+function pickFallbackDisplay(removedDisplayId: string): Display | null {
+  const displays = screen.getAllDisplays().filter(d => String(d.id) !== removedDisplayId)
+  if (!displays.length) return null
+
+  const primaryId = screen.getPrimaryDisplay().id
+  const external = displays.find(d => d.id !== primaryId)
+  return external ?? displays[0] ?? null
 }

@@ -25,6 +25,8 @@ export type KeyAction =
 export interface Settings {
   bibleAutocompleteDelimiter: AutocompleteDelimiter
   defaultTranslation: TranslationId
+  projectionBodyFontScale: number
+  projectionReferenceFontScale: number
   shortcuts: ShortcutBinding[]
   activeDisplayProfileId: string | null
   mediaStorePath: string | null  // null = default app data path
@@ -38,6 +40,8 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   bibleAutocompleteDelimiter: 'both',
   defaultTranslation: 'KJV',
+  projectionBodyFontScale: 1,
+  projectionReferenceFontScale: 1.55,
   shortcuts: [
     { key: 'space', action: 'advance' },
     { key: 'enter', action: 'advance' },
